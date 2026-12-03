@@ -1,0 +1,62 @@
+{
+  "method": "Chromium mobile emulation, headless, 390×844 CSS px, DPR 3, trusted touchscreen events and a CDP touch drag. Isolated save fixture unlocks Jongin Chapter 4 for a real interaction objective.",
+  "lobby": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "innerHeight": 844,
+    "maxTouchPoints": 1,
+    "coarsePointer": true
+  },
+  "battle": {
+    "innerWidth": 390,
+    "scrollWidth": 390,
+    "innerHeight": 844,
+    "maxTouchPoints": 1,
+    "coarsePointer": true
+  },
+  "horizontalOverflowPixels": {
+    "lobby": 0,
+    "battle": 0
+  },
+  "characterSelection": {
+    "from": "jinwoo",
+    "to": "jongin"
+  },
+  "visibleControls": [
+    "#stick",
+    "[data-action=\"dodge\"]",
+    "[data-action=\"skill\"]",
+    "[data-action=\"interact\"]"
+  ],
+  "movementGameUnits": 52.2,
+  "skill": {
+    "castCount": 1,
+    "manaBefore": 100,
+    "manaAfter": 60
+  },
+  "dodge": {
+    "pressed": 1,
+    "cooldownActive": true
+  },
+  "interact": {
+    "presses": 1,
+    "before": 0,
+    "after": 1
+  },
+  "pauseAndResume": {
+    "paused": "paused",
+    "resumed": "running",
+    "timeDidNotAdvanceDuringPause": true
+  },
+  "trustedTouchPresses": {
+    "jongin": 1,
+    "launch": 1,
+    "skill": 1,
+    "dodge": 1,
+    "stick": 16,
+    "pauseBtn": 1,
+    "resumeBtn": 1,
+    "interact": 1
+  },
+  "issues": []
+}
