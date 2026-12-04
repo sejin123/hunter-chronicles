@@ -10,10 +10,10 @@
 <section><h2>AI와 나의 판단</h2><ul>
 <li>AI에 맡긴 일은 이전판 문제 재현, 전투·성장·UI 수정, 브라우저 자동 조작 검증과 배포입니다.</li>
 <li>사용자는 네 헌터와 영구 성장을 유지하고, 키보드만으로 보상 선택부터 다음 출격까지 이어지도록 정했습니다.</li>
-<li>기존 마우스 방향 조준은 이동 방향 조준으로 교체했습니다. 추가 기획서에서 마우스를 사용하지 않는 조건을 우선했습니다.</li></ul></section>
+<li>사용자가 별도로 거절한 AI 제안은 기록에 없습니다. 마우스 방향 조준을 이동 방향 조준으로 바꾼 것은 사용자가 요청한 키보드 전용 조작을 따랐기 때문입니다.</li></ul></section>
 <section><h2>통합 개편 검증</h2><ul id="results"></ul>
 <p class="small">캠페인 반복 측정에는 고정 시드의 자동 플레이를, 키보드 경로와 화면 검사에는 Chromium을 사용했습니다. FPS와 클리어율은 해당 시험 조건의 측정값입니다.</p>
-<div class="links"><a href="./evidence/rebirth-battle-layouts.jpg">PC·모바일 전투 화면</a><a href="./evidence/rebirth-reward-layouts.jpg">PC·모바일 성장 보상 화면</a><a href="./evidence/rebirth-before-integration-route.json">개편 전 첫 훈련</a><a href="./evidence/rebirth-integration-keyboard.json">키보드 플레이·보류·복구</a><a href="./evidence/rebirth-integration-early-growth.json">네 헌터 1~3장</a><a href="./evidence/rebirth-integration-campaign-equipped.json">보통 43장</a><a href="./evidence/rebirth-integration-paired-prologue.json">동일 조건 난이도 전후 20판</a><a href="./evidence/rebirth-missions.json">선택 보급과 피해 기록</a><a href="./evidence/rebirth-field-before.json">E급 게이트 조정 전후</a><a href="./evidence/rebirth-integration-training.json">전투 보류·재접속 복구</a><a href="./evidence/rebirth-integration-browser.json">헌터 선택·실패·재도전</a><a href="./evidence/rebirth-integration-render-comparison.json">일반·혼잡 전장 성능 전후</a><a href="./evidence/rebirth-integration-10min.json">연속 입력 10분</a></div>
+<div class="links"><a href="./evidence/rebirth-battle-layouts.jpg">PC·모바일 전투 화면</a><a href="./evidence/rebirth-reward-layouts.jpg">PC·모바일 성장 보상 화면</a><a href="./evidence/rebirth-before-integration-route.json">개편 전 첫 훈련</a><a href="./evidence/rebirth-integration-keyboard.json">키보드 플레이·보류·복구</a><a href="./evidence/rebirth-integration-early-growth.json">네 헌터 1~3장</a><a href="./evidence/rebirth-integration-campaign-equipped.json">보통 43장</a><a href="./evidence/rebirth-integration-paired-prologue.json">동일 조건 난이도 전후 20판</a><a href="./evidence/rebirth-missions.json">선택 보급과 피해 기록</a><a href="./evidence/rebirth-field-before.json">E급 게이트 조정 전후</a><a href="./evidence/rebirth-integration-training.json">전투 보류·재접속 복구</a><a href="./evidence/rebirth-integration-browser.json">헌터 선택·실패·재도전</a><a href="./evidence/rebirth-integration-render-comparison.json">일반·혼잡 전장 성능 전후</a><a href="./evidence/rebirth-final-10min.json">최종 게임 파일 연속 입력 10분</a></div>
 </section>
 <details><summary>이전 리버스 공개판 시험 기록</summary>
 <p>앞서 배포한 리버스에서 수행한 시험입니다. 위의 통합 개편 측정과 버전별로 비교할 수 있습니다.</p>
@@ -33,6 +33,6 @@ await report('integration-render-comparison',d=>{
  const {before,after}=d.summary;
  return '960×540에서 판본별 두 번씩 측정했습니다. 일반 전투 평균 '+before.normalFps+' → '+after.normalFps+' FPS, 적 140마리·그림자·궁극기를 함께 표시한 장면 평균 '+before.stressFps+' → '+after.stressFps+' FPS입니다. 혼잡 장면의 하위 1%는 '+before.stress1PercentLowFps+' → '+after.stress1PercentLowFps+' FPS입니다.';
 });
-await report('integration-10min',d=>'연속 플레이 '+Math.floor(d.realElapsedMs/60000)+'분 · '+(d.status==='pass'?'통과':'미통과')+' · 종료 시 조작 '+(d.playableFinal?'가능':'불가')+' · 브라우저 오류 '+d.errors.length+'건.'+(d.sameOnDiskBuild===false?' 테스트가 실행되는 동안 디스크의 일부 파일이 갱신됐습니다. 최종 배포본의 공개 접속과 조작은 별도 검사했습니다.':''));
+await report('final-10min',d=>'연속 플레이 '+Math.floor(d.realElapsedMs/60000)+'분 · '+(d.status==='pass'?'통과':'미통과')+' · 종료 시 조작 '+(d.playableFinal?'가능':'불가')+' · 브라우저 오류 '+d.errors.length+'건.');
 try{const r=await fetch('./release.json');if(r.ok){const d=await r.json();document.querySelector('#source').href=d.sourceUrl;document.querySelector('#github').href='https://github.com/sejin123/hunter-chronicles/commit/'+d.source;}}catch{}
 </script></body></html>
