@@ -25,7 +25,7 @@ assert.equal(describeSkill('jinwoo_e1',1,false,{jobChange:false}).pattern,'steal
 function hero(hunter,legacy=false) {
   const p=createSave().profiles[hunter];
   if(!legacy)return p;
-  p.level=83;p.cleared=10;p.jobChange=hunter==='jinwoo';p.promotion.tier=3;
+  p.level=83;p.cleared=13;p.jobChange=hunter==='jinwoo';p.promotion.tier=3;
   if(p.jobChange){p.shadows=['igris','iron','tusk','tank','beru'];p.squad=['igris','iron','tusk'];}
   return p;
 }
@@ -39,13 +39,13 @@ function target(run) {
   return enemy;
 }
 let manualCount=0,autoCount=0;
-for(const s of SKILLS.filter(s=>s.hunter!=='common')){
+for(const s of SKILLS.filter(s=>s.slot!=='passive')){
   const p=hero(s.hunter,true);p.skillLevels[s.id]=5;
   if(s.slot==='auto')p.loadout.auto=[s.id];else p.loadout[s.slot]=s.id;
   const events=[];
   const run=runFor(p,{onEvent:e=>events.push(e)});
   const enemy=target(run);
-  run.setAim(enemy.x,enemy.y);
+
   if(s.slot==='auto') {
     run.autoAttack();
     assert(events.some(e=>e.type==='autoSkill'&&e.id===s.id),s.name+' equipped auto attack');

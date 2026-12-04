@@ -48,6 +48,15 @@ function renderBriefing(chapter, introArt) {
     element('h3', '', '작전 전 기록'),
     element('p', 'story-journal-copy', chapter.objective),
   );
+  const sequence=element('ol','story-mission-sequence');
+  for(const stage of chapter.stages){
+    const text=stage.text||stage.label;
+    const target=stage.seconds ? stage.seconds+'초' : stage.target>1 ? stage.target+'회' : '';
+    const extra=stage.requiredAction ? '장착한 '+({e:'전술기',w:'광역기',dodge:'회피'}[stage.requiredAction]||'기술')+' 1회 사용' : stage.burnBurst ? '화상 폭발 1회' : '';
+    const condition=target && !text.includes(String(stage.seconds||stage.target)) ? ' · '+target : '';
+    sequence.append(element('li','',text+condition+(extra?' · '+extra:'')));
+  }
+  section.append(sequence);
   if (illustration) section.append(artFigure(illustration));
   if (chapter.dialogue?.length) section.append(dialogueList(chapter.dialogue));
   return section;
@@ -75,10 +84,8 @@ function renderRewards(chapter, hunter, result) {
   const unlock = result?.unlocks || chapter.unlock || {};
   const add = label => rewards.append(element('li', '', label));
 
-  add('헌터 레벨 +1');
-  if (hunter === 'jinwoo') add('능력치 포인트 +1');
-  else add('공격 +1 · 체력 +2');
-  if (unlock.jobChange) add('전직 · 그림자 군주');
+  add('첫 클리어 경험치와 골드');
+  if (unlock.jobChange) add('그림자 추출 기록 · 전직 시험 완료 후 군단 편성');
   for (const [category, ids] of [['shadows', unlock.shadows], ['items', unlock.items]]) {
     for (const id of ids || []) add(artById.get(category + '/' + id)?.label || id);
   }
@@ -98,7 +105,6 @@ function createDialog() {
   const dialog = element('dialog', 'story-journal');
   dialog.id = 'storyJournalDialog';
   dialog.setAttribute('aria-labelledby', 'storyJournalTitle');
-  dialog.addEventListener('keydown', event => event.stopPropagation());
   document.body.append(dialog);
   return dialog;
 }
@@ -118,7 +124,7 @@ export function openStoryJournal(hunter, chapter, options = {}) {
   close.addEventListener('click', () => dialog.close());
 
   const heading = element('div', 'story-journal-heading');
-  heading.append(element('p', '', HUNTERS[hunter].name + '의 작전 기록'), title);
+  heading.append(element('p', '', HUNTERS[hunter].name+'의 작전 기록 · '+(hunter==='jinwoo'?'원작 사건을 재구성한 캠페인':'원작 배경의 헌터별 게임용 작전')), title);
   const header = element('header', 'story-journal-header');
   header.append(heading, close);
 

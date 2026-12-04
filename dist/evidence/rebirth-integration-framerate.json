@@ -1,0 +1,63 @@
+{
+  "method": "Same seed and timestamps for right/down/left/up movement, Q, W and dash; vary engine step input frequency between 30, 60 and 120 Hz for 5 real simulation seconds. Identical fixed-step outcomes at two decimals.",
+  "status": "pass",
+  "rows": [
+    {
+      "rate": 30,
+      "time": 5,
+      "hp": 100,
+      "position": [
+        739.33,
+        257.67
+      ],
+      "resource": 100,
+      "cooldowns": [
+        0,
+        5.6,
+        0,
+        0
+      ],
+      "kills": 0,
+      "enemies": 7,
+      "status": "running"
+    },
+    {
+      "rate": 60,
+      "time": 5,
+      "hp": 100,
+      "position": [
+        739.33,
+        257.67
+      ],
+      "resource": 100,
+      "cooldowns": [
+        0,
+        5.6,
+        0,
+        0
+      ],
+      "kills": 0,
+      "enemies": 7,
+      "status": "running"
+    },
+    {
+      "rate": 120,
+      "time": 5,
+      "hp": 100,
+      "position": [
+        739.33,
+        257.67
+      ],
+      "resource": 100,
+      "cooldowns": [
+        0,
+        5.6,
+        0,
+        0
+      ],
+      "kills": 0,
+      "enemies": 7,
+      "status": "running"
+    }
+  ]
+}

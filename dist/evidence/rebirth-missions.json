@@ -1,0 +1,1347 @@
+{
+  "method": "Fixed-step production engine; optional cache routes use normal movement, QWER, dodge, potion, level-up and interaction inputs from a fresh hunter. Focused assertions separately isolate exact mission and damage conditions.",
+  "routes": [
+    {
+      "hunter": "jinwoo",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": true,
+      "time": 6,
+      "kills": 1,
+      "rank": "S",
+      "materialBonus": 0
+    },
+    {
+      "hunter": "jinwoo",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 11.4,
+      "kills": 5,
+      "rank": "S",
+      "materialBonus": 3
+    },
+    {
+      "hunter": "haein",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": true,
+      "time": 4,
+      "kills": 1,
+      "rank": "S",
+      "materialBonus": 0
+    },
+    {
+      "hunter": "haein",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 13.3,
+      "kills": 4,
+      "rank": "S",
+      "materialBonus": 3
+    },
+    {
+      "hunter": "jongin",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": true,
+      "time": 4.3,
+      "kills": 1,
+      "rank": "S",
+      "materialBonus": 0
+    },
+    {
+      "hunter": "jongin",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 12.4,
+      "kills": 3,
+      "rank": "S",
+      "materialBonus": 3
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": true,
+      "time": 6,
+      "kills": 1,
+      "rank": "S",
+      "materialBonus": 0
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "free",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 9.1,
+      "kills": 3,
+      "rank": "S",
+      "materialBonus": 3
+    }
+  ],
+  "ranked": [
+    {
+      "hunter": "jinwoo",
+      "mode": "gate-e",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 339.4,
+      "kills": 387,
+      "rank": "A",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 88
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 163
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 174
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 176
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 336
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발",
+        "type": "circle",
+        "time": 262.0000000000904,
+        "damage": 14.896
+      }
+    },
+    {
+      "hunter": "jinwoo",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 338.6,
+      "kills": 475,
+      "rank": "B",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 85
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 160
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 170
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 173
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 333
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "돌진 예고",
+        "type": "strip",
+        "time": 260.7833333334248,
+        "damage": 11.5
+      }
+    },
+    {
+      "hunter": "haein",
+      "mode": "gate-e",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 332.2,
+      "kills": 391,
+      "rank": "S",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 86
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 161
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 166
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 168
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 328
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발",
+        "type": "circle",
+        "time": 295.3000000000601,
+        "damage": 11.200000000000003
+      }
+    },
+    {
+      "hunter": "haein",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 337.2,
+      "kills": 460,
+      "rank": "B",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 83
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 158
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 170
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 172
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 332
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "돌진 예고 · 지속 피해",
+        "type": "dot",
+        "time": 322.85000000003504,
+        "damage": 2.1999999999999993
+      }
+    },
+    {
+      "hunter": "jongin",
+      "mode": "gate-e",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 335.5,
+      "kills": 386,
+      "rank": "A",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 86
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 161
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 168
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 171
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 331
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "돌진 예고 · 지속 피해",
+        "type": "dot",
+        "time": 325.5000000000326,
+        "damage": 2.200000000000003
+      }
+    },
+    {
+      "hunter": "jongin",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 333.9,
+      "kills": 446,
+      "rank": "B",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 85
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 160
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 167
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 169
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 329
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "근접 공격",
+        "type": "cone",
+        "time": 324.9166666666998,
+        "damage": 10
+      }
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "gate-e",
+      "difficulty": "EASY",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 341.5,
+      "kills": 389,
+      "rank": "A",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 86
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 161
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 172
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 174
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 334
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "카사카",
+        "attack": "쌍독니",
+        "type": "strip",
+        "time": 341.1500000000184,
+        "damage": 12.347999999999985
+      }
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "claimed",
+      "won": true,
+      "time": 344,
+      "kills": 466,
+      "rank": "B",
+      "materialBonus": 3,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 86
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 161
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 171
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 173
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 333
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "근접 공격",
+        "type": "cone",
+        "time": 341.85000000001776,
+        "damage": 9.615384615384613
+      }
+    }
+  ],
+  "onramp": [
+    {
+      "hunter": "jinwoo",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": true,
+      "time": 334.9,
+      "kills": 470,
+      "rank": "B",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 84
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 159
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 167
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 169
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 329
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발",
+        "type": "circle",
+        "time": 319.5333333333714,
+        "damage": 15.384615384615385
+      }
+    },
+    {
+      "hunter": "jinwoo",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 8,
+      "entryChapters": 1,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 333.2,
+      "kills": 468,
+      "rank": "B",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 84
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 159
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 166
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 169
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 329
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "근접 공격",
+        "type": "cone",
+        "time": 301.43333333338785,
+        "damage": 9.107468123861565
+      }
+    },
+    {
+      "hunter": "jinwoo",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 17,
+      "entryChapters": 3,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 330.7,
+      "kills": 499,
+      "rank": "S",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 84
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 159
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 164
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 167
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 327
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": null
+    },
+    {
+      "hunter": "haein",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": false,
+      "time": 257.6,
+      "kills": 294,
+      "rank": "–",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 86
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 161
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 173
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 174
+        }
+      ],
+      "reason": "사망",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발",
+        "type": "circle",
+        "time": 257.61666666676103,
+        "damage": 8.639999999999969
+      }
+    },
+    {
+      "hunter": "haein",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 5,
+      "entryChapters": 1,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 335.9,
+      "kills": 451,
+      "rank": "B",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 88
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 163
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 170
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 172
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 332
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "돌진 예고",
+        "type": "strip",
+        "time": 303.11666666671965,
+        "damage": 11.341222879684423
+      }
+    },
+    {
+      "hunter": "haein",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 15,
+      "entryChapters": 3,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 330.8,
+      "kills": 495,
+      "rank": "S",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 83
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 158
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 163
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 165
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 325
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발 · 지속 피해",
+        "type": "dot",
+        "time": 307.3666666667158,
+        "damage": 2.146341463414629
+      }
+    },
+    {
+      "hunter": "jongin",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": false,
+      "time": 277.5,
+      "kills": 323,
+      "rank": "–",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 85
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 160
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 168
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 171
+        }
+      ],
+      "reason": "사망",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발",
+        "type": "circle",
+        "time": 277.5333333334096,
+        "damage": 13.800000000000026
+      }
+    },
+    {
+      "hunter": "jongin",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 5,
+      "entryChapters": 1,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 334,
+      "kills": 475,
+      "rank": "B",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 84
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 159
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 166
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 168
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 328
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "카사카",
+        "attack": "독 늪 · 지속 피해",
+        "type": "dot",
+        "time": 333.4166666666921,
+        "damage": 2.1696252465483212
+      }
+    },
+    {
+      "hunter": "jongin",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 15,
+      "entryChapters": 3,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 334.5,
+      "kills": 493,
+      "rank": "A",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 84
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 159
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 168
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 171
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 331
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "돌진 예고 · 지속 피해",
+        "type": "dot",
+        "time": 298.7666666667236,
+        "damage": 2.146341463414629
+      }
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 1,
+      "entryChapters": 0,
+      "armor": null,
+      "cache": "offered",
+      "won": true,
+      "time": 340.8,
+      "kills": 481,
+      "rank": "B",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 86
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 161
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 172
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 175
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 335
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "늑대",
+        "attack": "근접 공격",
+        "type": "cone",
+        "time": 338.4666666666875,
+        "damage": 10
+      }
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 5,
+      "entryChapters": 1,
+      "armor": "leather",
+      "cache": "offered",
+      "won": false,
+      "time": 348.4,
+      "kills": 456,
+      "rank": "–",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 88
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 163
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 178
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 182
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 342
+        }
+      ],
+      "reason": "사망",
+      "lastDamage": {
+        "attacker": "카사카",
+        "attack": "독 늪 · 지면 잔류",
+        "type": "hazard",
+        "time": 348.4000000000118,
+        "damage": 1.2058526708130266
+      }
+    },
+    {
+      "hunter": "yoonho",
+      "mode": "gate-e",
+      "difficulty": "NORMAL",
+      "seed": 79,
+      "entryLevel": 16,
+      "entryChapters": 3,
+      "armor": "leather",
+      "cache": "offered",
+      "won": true,
+      "time": 334.7,
+      "kills": 493,
+      "rank": "A",
+      "materialBonus": 0,
+      "stages": [
+        {
+          "stage": 1,
+          "type": "survive",
+          "time": 0
+        },
+        {
+          "stage": 2,
+          "type": "wave",
+          "time": 65
+        },
+        {
+          "stage": 3,
+          "type": "survive",
+          "time": 84
+        },
+        {
+          "stage": 4,
+          "type": "boss",
+          "time": 159
+        },
+        {
+          "stage": 5,
+          "type": "checkpoint",
+          "time": 166
+        },
+        {
+          "stage": 6,
+          "type": "survive",
+          "time": 168
+        },
+        {
+          "stage": 7,
+          "type": "boss",
+          "time": 328
+        }
+      ],
+      "reason": "목표 달성",
+      "lastDamage": {
+        "attacker": "지하 거미",
+        "attack": "독성 폭발",
+        "type": "circle",
+        "time": 291.000000000064,
+        "damage": 13.94943330427202
+      }
+    }
+  ],
+  "entryComparison": {
+    "method": "NORMAL gate E, same seed, same four hunters, optional challenge bypassed, one deterministic pilot. Log rows for all wins and losses. Each prepared hunter completed actual story chapters and purchased/equipped starter leather armour from earned gold. Rewards claimed through the production command.",
+    "scopedAdjustment": "EASY/NORMAL gate E only; at most 3 enemies per wave, 24% more time between waves, field crowd cap 12 growing to 28; all other ranks retain prior scaling.",
+    "groups": [
+      {
+        "storyClears": 0,
+        "before": 0,
+        "after": 2,
+        "runs": 4
+      },
+      {
+        "storyClears": 1,
+        "before": 0,
+        "after": 3,
+        "runs": 4
+      },
+      {
+        "storyClears": 3,
+        "before": 2,
+        "after": 4,
+        "runs": 4
+      }
+    ]
+  },
+  "checks": [
+    "43 chapter stage descriptions match handbook",
+    "statue survival then altar confirmation",
+    "Haein Q rejected / E accepted",
+    "guardian persists across stages",
+    "duplicate interaction and settlement rejected",
+    "loss cancels cache payout",
+    "three-second Hell reinforcements",
+    "fatal damage provenance and remaining potions"
+  ]
+}

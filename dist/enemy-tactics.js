@@ -76,7 +76,7 @@ export function enemyMotion(run,e,target,distance,dt){
 }
 function queue(run,e,shape,duration,amount,action,label,delay=0){
  const time=duration+delay;
- run.telegraphs.push({...shape,source:e.id,damage:amount,duration:time,remaining:time,action,label,sprite:'vfx/warn_'+shape.shape+'.webp'});
+ run.telegraphs.push({...shape,source:e.id,attacker:e.kind,damage:amount,duration:time,remaining:time,action,label,sprite:'vfx/warn_'+shape.shape+'.webp'});
 }
 function callAllies(run,e,kind,amount){
  const cap=Math.min(run.enemyCap(),e.boss?ENCOUNTER_RULES.bossRoomCap:42);
@@ -141,12 +141,19 @@ function queuePattern(run,e,t){
 export function resolveWarning(run,e,w,hitsPlayer,hitsObjective){
  const p=run.player;
  const danger=hitsPlayer && (w.action!=='gaze'||p.moving);
- if(danger && run.hurtPlayer(w.damage)){
+ const source={attacker:w.attacker||e.kind, attack:w.label, type:w.action==='gaze'?'gaze':w.shape};
+ if(danger && run.takeEncounterHit(w.damage,source)){
    if(e.eliteTrait==='drain')e.hp=Math.min(e.maxHp,e.hp+w.damage*.45);
    if(w.action==='frost'||e.eliteTrait==='frost')p.chillUntil=run.time+1.35;
-   if(w.action==='poison'||e.eliteTrait==='poison'||e.eliteTrait==='ember')p.dotUntil=run.time+2.8;
- }else if(danger&&p.dodging>0&&p.perfectAt!==run.time){p.perfectAt=run.time;p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.10);run.emit('perfectDodge');}
- if(hitsObjective)run.objective.hp=Math.max(0,run.objective.hp-w.damage*.42);
+   if(w.action==='poison'||e.eliteTrait==='poison'||e.eliteTrait==='ember'){
+     p.dotUntil=run.time+2.8;
+     p.dotSource={attacker:source.attacker,attack:w.label+' · 지속 피해',type:'dot'};
+   }
+ }else if(danger&&!run.adventureReady&&p.dodging>0&&p.perfectAt!==run.time){p.perfectAt=run.time;p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.10);run.emit('perfectDodge');}
+ if(hitsObjective){
+   run.objective.hp=Math.max(0,run.objective.hp-w.damage*.42);
+   run.objectiveHit={attacker:run.enemyLabel(source.attacker),attack:source.attack};
+ }
  switch(w.action){
    case 'dash':case 'doubleDash':
      run.moveUnit(e,Math.cos(w.angle)*Math.min(w.length,148),Math.sin(w.angle)*Math.min(w.length,148));break;
@@ -170,7 +177,7 @@ export function tickHazards(run,inShape,dt){
    if(run.time<h.next)continue;
    h.next=run.time+.62;
    run.addEffect(h,'danger',.57);
-   if(inShape(h,run.player)){run.hurtPlayer(h.damage);if(h.type==='frost')run.player.chillUntil=run.time+.8}
+   if(inShape(h,run.player)){run.takeEncounterHit(h.damage,{attacker:h.attacker,attack:h.label+' · 지면 잔류',type:'hazard'});if(h.type==='frost')run.player.chillUntil=run.time+.8}
  }
- if(run.player.dotUntil>run.time && !(run.player.dotTick>run.time)){run.player.dotTick=run.time+.9;run.hurtPlayer(2.2)}
+ if(run.player.dotUntil>run.time && !(run.player.dotTick>run.time)){run.player.dotTick=run.time+.9;run.takeEncounterHit(2.2,run.player.dotSource||{attacker:'지속 효과',attack:'지속 피해',type:'dot'})}
 }

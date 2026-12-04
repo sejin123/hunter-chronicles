@@ -3,6 +3,7 @@ const {performance} = require('node:perf_hooks');
 const {setTimeout:delay}=require('node:timers/promises');
 const { launch, trackErrors, writeEvidence }=require('./browser-support.cjs');
 const { BrowserDriver }=require('./browser-driver.cjs');
+const {activate}=require('./integration-keyboard.cjs');
 const arrows={w:'ArrowUp',s:'ArrowDown',a:'ArrowLeft',d:'ArrowRight'};
 const world = p=>p.evaluate(()=>window.gameStatus());
 const ready = p=>p.waitForFunction(()=>typeof window.gameStatus==='function');
@@ -11,6 +12,12 @@ const empty = async (browser, url, options) => {
  const ctx=await browser.newContext(options),page=await ctx.newPage(),errors=trackErrors(page);
  await page.goto(url);await ready(page);return {ctx,page,errors};
 };
+async function selectBattleOffer(page){
+  const keep=page.locator('#growthRewards[open] [data-reward-action="own"]');
+  if(await keep.isVisible()){await keep.click();return;}
+  await page.keyboard.press('1');
+  if(await keep.isVisible())await keep.click();
+}
 async function monitorLayout(p) {
  return p.evaluate(()=>{
   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right};};
@@ -80,15 +87,17 @@ async function focusAndDefeat({browser,url}){
   const stop=performance.now()+60000;let terminal;
   while(performance.now()<stop){const s=await world(page);
    if(s.status==='lost'){terminal=s;break;}
-   if(s.status==='choosing')await page.keyboard.press('1');
+   if(s.status==='choosing')await selectBattleOffer(page);
    await delay(100);
   }
   assert(terminal,'A stationary first-chapter hunter did not reach a defeat screen');
   assert.equal(terminal.player.hp,0);
-  await page.locator('#retryBtn').click();await running(page);const restarted=await world(page);
+  await activate(page,page.locator('#retryBtn'));
+  const defer=page.locator('#growthRewards[open] [data-reward-action=defer]');if(await defer.isVisible())await activate(page,defer);
+  await running(page);const restarted=await world(page);
   assert(restarted.time<1&&restarted.player.hp===restarted.player.maxHp&&restarted.kills===0);
   assert.deepEqual(errors,[]);
-  return {focusEvents:events,pauseSeconds:frozen.time,defeatSeconds:terminal.time,restartSeconds:restarted.time,restoredHP:restarted.player.hp};
+  return {focusEvents:events,pauseSeconds:frozen.time,keyboardRetry:true,defeatSeconds:terminal.time,restartSeconds:restarted.time,restoredHP:restarted.player.hp};
  }finally{await ctx.close();}
 }
 async function legacy({browser,url}){
@@ -123,7 +132,7 @@ async function completeStory({browser,url}){
   let wins=0,losses=0,upgrades=0,persisted;
   const deadline=performance.now()+180000;
   while(performance.now()<deadline){const s=await world(page);
-   if(s.status==='choosing'){await pilot.clear();await page.keyboard.press('1');upgrades++;}
+   if(s.status==='choosing'){await pilot.clear();await selectBattleOffer(page);upgrades++;}
    else if(s.status==='lost'){losses++;await pilot.retry();}
    else if(s.status==='won'){wins++;persisted=await page.evaluate(()=>JSON.parse(localStorage.getItem('gatechronicles.save.v2')).profiles.jinwoo);break;}
    else await pilot.run(s);
@@ -131,11 +140,12 @@ async function completeStory({browser,url}){
   }
   assert.equal(wins,1,'Could not finish first story mission within 3 minutes');
   assert.equal(persisted.cleared,1);assert(persisted.level>1);assert(persisted.inventory.length>=1);
-  await page.locator('#nextBtn').click();const next=await world(page);assert.equal(next.chapter,2);assert.equal(next.player.level,persisted.level);assert.equal(next.player.xp,persisted.xp);
+  const nextAction=page.locator(persisted.pendingTraining.length?'#deferNextBtn':'#nextBtn');
+  await nextAction.click();const next=await world(page);assert.equal(next.chapter,2);assert.equal(next.player.level,persisted.level);assert.equal(next.player.xp,persisted.xp);
   await page.reload();await ready(page);assert.equal((await world(page)).chapter,2);
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('gatechronicles.save.v2')).profiles.jinwoo);
   assert.equal(saved.level,persisted.level);assert.equal(saved.gold,persisted.gold);
-  assert.deepEqual(errors,[]);return {wins,losses,upgrades,nextChapter:next.chapter,level:saved.level,xp:saved.xp,gold:saved.gold,inventory:saved.inventory.length};
+  assert.deepEqual(errors,[]);return {wins,losses,upgrades,deferredAfterClear:persisted.pendingTraining.length,interactInputs:pilot.actions.interact,nextChapter:next.chapter,level:saved.level,xp:saved.xp,gold:saved.gold,inventory:saved.inventory.length};
  }finally{await pilot.clear().catch(()=>{});await ctx.close();}
 }
 async function mobile({browser,url}){
@@ -160,7 +170,7 @@ async function run(){
   for(const [name,check] of [['Desktop input and settings',pc],['Legacy migration, reload and isolation',legacy],['Focus loss, defeat and retry',focusAndDefeat],['Mobile orientation and skills',mobile],['Story settlement and next chapter',completeStory]]){
     try{results.checks.push({name,status:'pass',result:await check(instance)});}catch(e){results.checks.push({name,status:'fail',message:e.message.split(instance.url).join('[test origin]').slice(0,350)});}
     console.log(name,results.checks.at(-1).status,results.checks.at(-1).message||'');
-    await writeEvidence('rebirth-browser.json',results);
+    await writeEvidence(process.argv.includes('--integration')?'rebirth-integration-browser.json':'rebirth-browser.json',results);
   }
  }finally{await instance.close();}
  if(results.checks.some(c=>c.status!=='pass'))process.exitCode=1;

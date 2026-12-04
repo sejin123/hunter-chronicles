@@ -1,25 +1,38 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>헌터 연대기 리버스 · 제출 안내</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./report.css"></head>
-<body><header><a href="./">헌터 연대기 리버스</a><h1>제출 안내</h1><nav><a href="./">공개 게임</a><a id="source" href="./source/">버전 고정 전체 소스</a><a href="./manual.html">시스템·콘텐츠 명세</a><a href="../">기존판</a><a href="./offline/hunter-rebirth.html" download="hunter-rebirth.html">오프라인 게임 저장</a></nav></header>
-<section><h2>재현·통과 확인</h2><dl>
-<dt>① 접속 위치</dt><dd>시크릿 창에서 위의 공개 게임을 열면 작전 본부에 네 명의 헌터가 표시됩니다.</dd>
-<dt>② 실행 절차</dt><dd>성진우 선택 → 출격하기 → 방향키·Space로 동료의 퇴로를 62초간 지킵니다. 강화창은 1~3 중 하나로 닫고, 마지막에 제단에서 F로 시스템 제안을 수락합니다.</dd>
-<dt>③ 통과 시 표시</dt><dd>‘작전 성공’과 등급, 처치 수, 받은 피해, 경험치와 골드가 표시됩니다. 다음 챕터로 가거나 본부에서 누적 성장과 기록을 확인할 수 있습니다.</dd>
-<dt>④ 실패 시 표시</dt><dd>체력이 다하면 ‘작전 실패’에 원인과 ‘같은 작전 재도전’이 표시됩니다. 링크 접속 자체가 실패하면 작전 본부 대신 브라우저 오류 페이지가 표시됩니다.</dd></dl></section>
-<section><h2>AI와 나의 판단</h2><ul><li>AI에게 맡긴 일은 전투·성장·저장 설계와 구현, 이용자 역할별 검토, 자동 테스트와 배포입니다.</li><li>사용자가 정한 사항은 기존판을 보존하고, 네 헌터의 43개 캠페인을 바탕으로 영구 성장과 QWER를 도입하는 것입니다.</li><li>이번 개편에서 사용자가 거절한 AI 제안은 별도로 확인되지 않았습니다. 헌터 명단과 캠페인 수는 사용자가 첨부한 기획서의 유지 조건을 따랐습니다.</li></ul></section>
-<section><h2>플레이 검증 기록</h2><ul id="results"></ul><p class="small">브라우저 자동 조작 및 고정 시드 시뮬레이션의 기록입니다. 실제 사람의 첫 도전 성공률은 별도 측정 대상입니다.</p>
-<div class="links"><a href="./evidence/rebirth-paired-prologue.json">난이도 전후 20판</a><a href="./evidence/rebirth-balance.json">4난이도·9전략</a><a href="./evidence/rebirth-campaign.json">쉬움 43장</a><a href="./evidence/rebirth-campaign-equipped.json">보통 43장</a><a href="./evidence/rebirth-awakening.json">4인 최종 각성</a><a href="./evidence/rebirth-browser.json">입력·저장·재시작</a><a href="./evidence/rebirth-battle.json">PC·터치·사운드</a><a href="./evidence/rebirth-training.json">새로고침 후 강화 복구</a><a href="./evidence/rebirth-render.json">140마리 부하</a><a href="./evidence/rebirth-endurance.json">30분 실행</a><a href="./evidence/rebirth-endurance-release-10min.json">배포본 10분 실행</a></div></section>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헌터 연대기 리버스 · 제출 안내</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./report.css"></head>
+<body><header><a href="./">헌터 연대기 리버스</a><h1>제출 안내</h1><nav><a href="./">공개 게임</a><a id="github" href="https://github.com/sejin123/hunter-chronicles/tree/rebirth">GitHub 전체 소스</a><a id="source" href="./source/">소스 열람·복구</a><a href="./manual.html">시스템 명세</a><a href="../">클래식</a><a href="./offline/hunter-rebirth.html" download="hunter-rebirth.html">오프라인 게임 저장</a></nav></header>
+<section><h2>키보드로 확인하기</h2><dl>
+<dt>① 접속 위치</dt><dd>새 시크릿 창에서 공개 게임을 열면 작전 본부의 헌터 카드에 포커스가 표시됩니다.</dd>
+<dt>② 실행 절차</dt><dd>방향키와 Enter로 차해인을 선택합니다. Tab으로 ‘출격하기’에 이동해 Enter를 누릅니다. 표적 10기를 처치하고 장착한 E 기술을 한 번 사용합니다.</dd>
+<dt>③ 통과 시 표시</dt><dd>‘작전 성공’ 화면에서 XP·숙련 레벨·미선택 보상 수를 확인합니다. ‘성장 보상 선택’에서 1~3으로 고르고 장착 여부를 결정한 뒤 ‘다음 챕터’를 누르면 선택한 편성으로 2장이 시작됩니다.</dd>
+<dt>④ 실패 시 표시</dt><dd>HP가 0이 되면 ‘작전 실패’와 기록된 피해 정보가 표시됩니다. ‘같은 작전 재도전’ 또는 ‘본부로’를 선택할 수 있습니다.</dd></dl></section>
+<section><h2>AI와 나의 판단</h2><ul>
+<li>AI에 맡긴 일은 이전판 문제 재현, 전투·성장·UI 수정, 브라우저 자동 조작 검증과 배포입니다.</li>
+<li>사용자는 네 헌터와 영구 성장을 유지하고, 키보드만으로 보상 선택부터 다음 출격까지 이어지도록 정했습니다.</li>
+<li>사용자가 별도로 거절한 AI 제안은 기록에 없습니다. 마우스 방향 조준을 이동 방향 조준으로 바꾼 것은 사용자가 요청한 키보드 전용 조작을 따랐기 때문입니다.</li></ul></section>
+<section><h2>통합 개편 검증</h2><ul id="results"></ul>
+<p class="small">캠페인 반복 측정에는 고정 시드의 자동 플레이를, 키보드 경로와 화면 검사에는 Chromium을 사용했습니다. FPS와 클리어율은 해당 시험 조건의 측정값입니다.</p>
+<div class="links"><a href="./evidence/rebirth-battle-layouts.jpg">PC·모바일 전투 화면</a><a href="./evidence/rebirth-reward-layouts.jpg">PC·모바일 성장 보상 화면</a><a href="./evidence/rebirth-before-integration-route.json">개편 전 첫 훈련</a><a href="./evidence/rebirth-integration-keyboard.json">키보드 플레이·보류·복구</a><a href="./evidence/rebirth-integration-early-growth.json">네 헌터 1~3장</a><a href="./evidence/rebirth-integration-campaign-equipped.json">보통 43장</a><a href="./evidence/rebirth-integration-paired-prologue.json">동일 조건 난이도 전후 20판</a><a href="./evidence/rebirth-missions.json">선택 보급과 피해 기록</a><a href="./evidence/rebirth-field-before.json">E급 게이트 조정 전후</a><a href="./evidence/rebirth-integration-training.json">전투 보류·재접속 복구</a><a href="./evidence/rebirth-integration-browser.json">헌터 선택·실패·재도전</a><a href="./evidence/rebirth-integration-render-comparison.json">일반·혼잡 전장 성능 전후</a><a href="./evidence/rebirth-final-10min.json">최종 게임 파일 연속 입력 10분</a></div>
+</section>
+<details><summary>이전 리버스 공개판 시험 기록</summary>
+<p>앞서 배포한 리버스에서 수행한 시험입니다. 위의 통합 개편 측정과 버전별로 비교할 수 있습니다.</p>
+<div class="links"><a href="./evidence/rebirth-endurance.json">이전판 30분</a><a href="./evidence/rebirth-before-integration-render.json">개편 전 일반·부하 장면</a><a href="./evidence/rebirth-before-early-growth.json">개편 전 성장</a><a href="./evidence/rebirth-balance.json">이전판 4난이도·9전략</a></div></details>
 <script type="module">
-const show=text=>{const li=document.createElement('li');li.textContent=text;document.querySelector('#results').append(li)};
-async function data(name){const r=await fetch('./evidence/rebirth-'+name+'.json');if(!r.ok)throw Error();return r.json()}
-try{
-const [c,b,paired,render,session,releaseCheck]=await Promise.all(['campaign-equipped','balance','paired-prologue','render','endurance','endurance-release-10min'].map(data));
-show('보통 난이도 캠페인 '+c.cleared+'/'+c.total+'장 클리어. 캐릭터별 첫 장에서 진행하고 획득한 경험치와 보상을 다음 장에 적용했습니다.');
-show('보통 난이도 진우 1장. 동일한 10개 시드에서 보스 피해 배율 '+paired.values.join(' → ')+', 평균 받은 피해 '+paired.before.meanDamage+' → '+paired.after.meanDamage+'.');
-show('최종 배율은 '+paired.values[1]+'입니다. 두 설정 모두 '+paired.before.n+'판 중 '+paired.before.wins+'판을 클리어했고, 받은 피해 중앙값은 '+paired.before.medianDamage+'에서 '+paired.after.medianDamage+'로 올랐습니다. 첫 장을 끝까지 진행하면서 석상의 공격을 피할 이유가 생기는 값을 채택했습니다.');
-show('진우 2장 '+b.rows.length+'회. 평균 장비·QWER 전략의 자동 조작 성공률은 '+['EASY','NORMAL','HARD','HELL'].map(k=>k+' '+b.groups[k+'-average'].winRate+'%').join(' · ')+'.');
-show('960×540 렌더링 측정. 일반 전투 '+render.normal.fpsMean+' FPS, 140마리와 그림자·궁극기 부하 장면 '+render.stress.fpsMean+' FPS.');
-const last=session.checkpoints.at(-1);show('연속 플레이 '+(session.status==='pass'?'30분 통과':session.status==='fail'?'검사 미통과':'측정 중')+' · '+Math.floor((session.realElapsedMs/1000||last?.wallSeconds||0)/60)+'분 시점 · 기록된 오류 '+(session.errors||[]).length+'건.');
-if(releaseCheck.status==='pass'&&releaseCheck.sameOnDiskBuild)show('최종 배포 코드로 10분 연속 입력을 재검사했습니다. 끝까지 전투를 조작할 수 있었고 브라우저 오류는 '+releaseCheck.errors.length+'건이었습니다.');
-}catch{show('검증 파일을 표시할 수 없습니다. 아래 원본 기록을 확인하세요.')}
-try{const r=await fetch('./release.json');if(r.ok){const d=await r.json();document.querySelector('#source').href=d.sourceUrl;}}catch{}
+const list=document.querySelector('#results');
+const line=text=>{const item=document.createElement('li');item.textContent=text;list.append(item);};
+async function read(name){const reply=await fetch('./evidence/rebirth-'+name+'.json');if(!reply.ok)throw Error(name);return reply.json();}
+const report=async(name,format)=>{try{line(format(await read(name)));}catch{line('원본 기록을 확인하세요 · '+name);}};
+await report('integration-keyboard',d=>{
+ const r=d.results.find(c=>c.name==='keyboard-only fresh campaign').result;
+ return '키보드 전용 첫 훈련에서 미선택 보상 '+r.pendingAtResult+'개를 받아 '+r.nextChapter+'장에 진입했습니다. 포인터 입력 '+r.pointerCount+'회, 브라우저 오류 '+r.errors.length+'건.';
+});
+await report('integration-campaign-equipped',d=>'보통 난이도에서 네 헌터로 '+d.cleared+'/'+d.total+'장을 클리어했습니다. 획득 자원으로 정비한 뒤 다음 장에 들어갔습니다.');
+await report('integration-paired-prologue',d=>'성진우 첫 장의 석상 피해 배율만 '+d.values.join(' → ')+'로 바꾸고 같은 시드로 각 10판을 실행했습니다. 받은 피해 중앙값은 '+d.before.medianDamage+' → '+d.after.medianDamage+', 클리어 수는 '+d.before.wins+' → '+d.after.wins+'입니다. 첫 장 완주를 유지하면서 피격 부담을 주기 위해 '+d.values[1]+'을 선택했습니다.');
+await report('integration-render-comparison',d=>{
+ const {before,after}=d.summary;
+ return '960×540에서 판본별 두 번씩 측정했습니다. 일반 전투 평균 '+before.normalFps+' → '+after.normalFps+' FPS, 적 140마리·그림자·궁극기를 함께 표시한 장면 평균 '+before.stressFps+' → '+after.stressFps+' FPS입니다. 혼잡 장면의 하위 1%는 '+before.stress1PercentLowFps+' → '+after.stress1PercentLowFps+' FPS입니다.';
+});
+await report('final-10min',d=>'연속 플레이 '+Math.floor(d.realElapsedMs/60000)+'분 · '+(d.status==='pass'?'통과':'미통과')+' · 종료 시 조작 '+(d.playableFinal?'가능':'불가')+' · 브라우저 오류 '+d.errors.length+'건.');
+try{const r=await fetch('./release.json');if(r.ok){const d=await r.json();document.querySelector('#source').href=d.sourceUrl;document.querySelector('#github').href='https://github.com/sejin123/hunter-chronicles/commit/'+d.source;}}catch{}
 </script></body></html>

@@ -7,6 +7,14 @@ export const DIFFICULTIES = Object.fromEntries([
   ['HELL','지옥','복합 예고와 기습조 출현',1.8,1.65,1.65,1.25,2,1.6],
 ].map(([id,name,description,hp,damage,spawn,speed,bossHp,reward],index)=>[id,{id,name,description,hp,damage,spawn,speed,bossHp,reward,index}]));
 
+// Composition and timing progress independently of hunter level.
+export const FIELD_REINFORCEMENTS = {
+  EASY:null,
+  NORMAL:{interval:52,first:32,label:'추격조',enemies:['wolf','goblin']},
+  HARD:{interval:44,first:26,label:'돌진·원거리 협공',enemies:['wolf','ice_elf','ice_elf']},
+  HELL:{interval:36,first:20,label:'지원병을 동반한 기습조',enemies:['high_orc','raider_blade','ice_elf']}
+};
+
 export const ENCOUNTER_RULES = Object.freeze({
   hp:1.30,damage:1.25,speed:1.50,spawn:1.50,eliteChance:.32,
   bossHp:2,bossDamage:1.4,bossFrequency:1.30,healingDrop:.06,
@@ -25,8 +33,8 @@ export const BOSS_TACTICS = {
 };
 const rows = [
   ['story','스토리 캠페인','STORY',1,'챕터별','헌터의 고유 캠페인과 원작 사건을 진행합니다.'],
-  ['free','역류하는 배수장','E',1,'1~3분','배수 밸브를 열고 갑각수를 처치합니다.'],
-  ...['E','D','C','B','A','S'].map((rank,i)=>['gate-'+rank.toLowerCase(),rank+'급 일반 게이트',rank,1+i*9,'8~12분','여섯 구간의 마물 공세에서 중간 보스와 게이트 주인을 공략합니다.']),
+  ['free','역류하는 배수장','E',1,'밸브와 보스 2구간','배수 밸브를 열고 갑각수를 처치합니다.'],
+  ...['E','D','C','B','A','S'].map((rank,i)=>['gate-'+rank.toLowerCase(),rank+'급 일반 게이트',rank,i===0?5:1+i*9,'5~8분','공세를 견디고 중간 보스와 게이트 주인을 격파합니다. 봉인 보급함을 열면 정예와 추가로 싸웁니다.']),
   ['red','붉은 설원의 고립','RED',24,'10~15분','빙결 전장에서 동료와 구조 지점을 방어한 뒤 바루카를 쓰러뜨립니다.'],
   ['castle','악마성 층별 공략','층계',30,'3~8분','층마다 달라지는 경비대와 문지기를 처치합니다.'],
   ['endless','무한 던전','생존',1,'무제한','시간이 지날수록 공세가 강해집니다. 60초 후 귀환하거나 계속 싸우세요.'],
@@ -36,7 +44,24 @@ const rows = [
   ['jeju','제주도 합동 레이드','RAID',50,'15~20분','해안을 확보하고 방어선을 지킨 뒤 여왕과 개미왕을 상대합니다.'],
   ['trial','전직 시험','전직',20,'5~10분','헌터 전용 시험과 관문 보스를 클리어합니다.'],
 ];
-export const GATES = rows.map(([id,title,rank,recommendedLevel,minutes,description])=>({id,name:title,title,rank,recommendedLevel,minutes,description}));
+const gatePurpose={
+  story:'헌터별 이야기 진행',free:'짧은 탐색·장비 수집',red:'빙결 대응·거점 방어',castle:'층별 공략',
+  endless:'생존 기록 도전','boss-rush':'보스 패턴 연습',random:'변칙 대응',challenge:'시간 제한 정예 토벌',jeju:'합동 레이드',trial:'직업·숙련 단계 승급'
+};
+const gateFinish={
+  story:'표시된 챕터 목표 전부 완료',free:'밸브 개방 후 갑각수 처치',red:'바루카 처치',castle:'선택한 층의 문지기 처치',
+  endless:'60초 이후 정지 메뉴에서 귀환', 'boss-rush':'카사카·이그리트·바란 처치',random:'변칙 구간 돌파 후 보스 처치',
+  challenge:'90초 안에 정예 12마리 및 지휘관 처치',jeju:'여왕개미와 개미왕 처치',trial:'시험의 최종 문지기 처치'
+};
+export const GATES = rows.map(([id,title,rank,recommendedLevel,minutes,description])=>{
+  const field=id.startsWith('gate-')||id==='free';
+  return {id,name:title,title,rank,recommendedLevel,minutes,description:id==='gate-e'?description+' 보통은 스토리 1장 보상과 방호복을 준비하세요. 처음에는 배수장에서 보급품 회수를 익힐 수 있습니다.':description,
+    purpose:gatePurpose[id]||'장기 공세·장비 및 재료 수집', finish:gateFinish[id]||'거점 경유 후 게이트 주인 격파',
+    rewards:id==='story'?'헌터 경험치·골드·챕터 해금':field?'경험치·골드·전리품, 선택 보급품 회수 시 승리 재료 +3':'경험치·골드·전리품',
+    repeat:id==='story'?'첫 승리는 다음 장과 첫 클리어 경험치 보너스를 개방합니다. 재도전은 전투 경험치와 정산 보상을 줍니다.':
+      id==='trial'?'조건을 충족한 첫 승리는 다음 직업·숙련 단계를 엽니다.':'처치와 난이도에 따라 출격마다 보상을 정산합니다.',
+    storyLink:id==='story'?'캠페인 진행':id==='trial'?'승급 조건은 본부에서 확인':'독립 게이트 · 캠페인 장수 유지'};
+});
 export const getGate = id => GATES.find(gate=>gate.id===id);
 export const recommendedForChapter = chapter => Math.max(1, 1 + (chapter-1)*6);
 const threats = [
@@ -49,17 +74,11 @@ const boss = id => phase('boss',(BOSS_TACTICS[id]?.[0]||({cerberus:'켈베로스
 const waves = (n,text='출현한 마물을 처치') => phase('wave',text,n);
 const defend = sec => phase('defend',sec+'초간 방어 거점 보호',sec);
 const survive = sec => phase('survive',sec+'초간 공세에서 생존',sec);
-const interact = n => phase('interact','봉인 장치 작동 · F',n);
+const interact = n => phase('interact','봉인 장치 작동',n);
 export function buildEncounter({mode,hunter,chapter,seed=1,floor=1,trialTier=1}){
   if(mode==='story'){
     const source=CHAPTERS[hunter]?.[chapter-1];
     if(!source) throw new RangeError('Unknown story chapter');
-    if (hunter === 'jinwoo' && chapter === 1) {
-      const text = '62초 동안 석상의 공세에서 동료 엄호';
-      const offer = '신전 제단에서 시스템 제안 수락 · F';
-      return {...source, goal:'interact', objective:'동료들의 탈출을 엄호한 뒤 제단에서 시스템의 제안을 수락하세요.',
-        stages:[{...source.stages[0],text,label:text,seconds:62,duration:62}, {type:'interact',label:offer,text:offer,target:1,altar:true}]};
-    }
     return source;
   }
   if(mode==='free')return FREE_GATE;
@@ -69,7 +88,8 @@ export function buildEncounter({mode,hunter,chapter,seed=1,floor=1,trialTier=1})
   let theme=threats[Math.min(rank,5)];
   let stages, affix='', deadline=0;
   if(mode.startsWith('gate-')){
-    stages=[survive(60),waves(28+rank*4),survive(95),boss(theme[1]),survive(160),survive(140),boss(theme[1])];
+    stages=[survive(65),waves(18+rank*4,'전초 부대 처치'),survive(75),boss(rank<3?'hwang_dongsuk':'vulcan'),
+      {...phase('checkpoint','보급로의 집결 표식에 도착'),label:'다음 전장 집결'},survive(160),boss(theme[1])];
   }else switch(mode){
     case 'red': theme=threats[2]; stages=[survive(130),interact(2),defend(105),survive(220),defend(100),boss('baruka')];affix='빙결';break;
     case 'castle': {
@@ -86,7 +106,7 @@ export function buildEncounter({mode,hunter,chapter,seed=1,floor=1,trialTier=1})
     case 'trial': {
       const tier=Math.min(4,Math.max(1,Math.trunc(trialTier)||1));
       const training={jinwoo:['throne_room','igris_crimson','knight','stone_guard','기사단의 공세 돌파'],haein:['guild_training','igris','knight','raider_blade','검격 분신을 상대로 참격 적중'],jongin:['demon_castle','vulcan','demon_sentry','wolf','화염 기술로 마력 통제'],yoonho:['beast_cavern','beast_monarch','wolf','ice_bear','분노를 모아 야수화']}[hunter];
-      theme=training;stages=[phase('trial',training[4],10+tier*3),survive(130+tier*18),interact(1),defend(112+tier*14),waves(20+tier*4),{...boss(training[1]),...(training[1]==='igris'?{bossCategory:'shadows'}:{})}];break;
+      theme=training;stages=[{...phase('trial','시험 표적 '+(10+tier*3)+'기 처치',10+tier*3),requiredAction:hunter==='jinwoo'?'dodge':'e'},survive(130+tier*18),interact(1),defend(112+tier*14),waves(20+tier*4),{...boss(training[1]),...(training[1]==='igris'?{bossCategory:'shadows'}:{})}];break;
     }
     default: throw new RangeError('Unknown gate: '+mode);
   }

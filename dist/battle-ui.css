@@ -114,3 +114,23 @@ body.playing .top{display:none}
   .expedition-shell #arena{grid-area:arena;width:100%;height:100%;aspect-ratio:auto}
   .expedition-shell .battle-deck{grid-area:deck}
 }
+
+.battle-next-goal{display:block;color:#b8b5c6;font-size:.71rem;line-height:1.2}
+.battle-next-goal:empty{display:none}
+.battle-aim-mode{color:#bfd8ec}
+.battle-compass{color:#aedecf}
+.battle-tool[data-available="true"][data-action="interact"]{border-color:#9bdcc2!important;color:#dcffeb!important}
+.battle-tool[data-available="false"]{opacity:.75}
+.battle-boss[hidden],.boss-meter[hidden]{display:none}
+.battle-boss:has(.boss-meter[hidden]){grid-template-columns:1fr auto}
+.battle-tool .tool-label{overflow-wrap:anywhere}
+.battle-skill[data-state="locked"]{border-style:dashed}
+@media(max-height:560px) and (orientation:landscape){.battle-next-goal{font-size:.65rem}.battle-tools .tool-label{line-height:1.1}}
+
+.battle-tutorial{grid-column:1/-1;display:flex;gap:.45rem;align-items:center;justify-content:center;color:#e3d9bf;font-size:.77rem;line-height:1.25}
+.battle-tutorial[hidden],.battle-tutorial kbd:empty{display:none}
+.battle-tutorial kbd{color:#feefbd;border:1px solid #655943;border-radius:3px;padding:1px 4px}
+@media(max-height:560px) and (orientation:landscape){.battle-tutorial{grid-area:4/1/5/2;align-self:start;text-align:center;display:block;font-size:.67rem}.battle-tutorial kbd{margin-right:3px}}
+
+.battle-instruments .hud[data-health="low"] #hpLabel{color:#ffb7af;font-weight:800}
+.battle-instruments .hud[data-health="low"] #hpLabel::before{content:"! ";font-weight:900}

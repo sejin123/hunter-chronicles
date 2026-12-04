@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { describeSkill } from '../dist/skills.js';
 import {
   SAVE_KEY, BACKUP_KEY, LEGACY_KEY, createSave, readSave, writeSave, beginExpedition,
-  awardBattleXp, finishExpedition, applyCommand, hubModel, combatStats, battleProfile, xpNeeded, rememberTrainingChoices
+  awardBattleXp, finishExpedition, applyCommand, hubModel, combatStats, battleProfile, xpNeeded, rememberTrainingChoices, trainingOffers
 } from '../dist/progression.js';
 
 class MemoryStorage {
@@ -27,7 +27,8 @@ assert.equal(empty.version,2);
 assert.equal(Object.keys(empty.profiles).length,4);
 for(const [hunter,p] of Object.entries(empty.profiles)){
   const model=hubModel(p);
-  assert.equal(model.sections.skills.length,37);
+  assert.equal(model.sections.skills.length,hunter==='jinwoo'?37:36);
+  assert.equal(model.sections.skills.some(c=>c.id==='passive_command'),hunter==='jinwoo');
   assert.equal(model.sections.equipment.length,1);
   assert.equal(model.sections.talents.length,6);
   assert.equal(model.sections.promotion[0].actions[0].disabled,true);
@@ -129,11 +130,14 @@ assert.equal(applyCommand(other,'stat',{id:'strength'}).ok,false);
 const saveBeforeTrial={level:other.level,skills:structuredClone(other.skillLevels),inventory:structuredClone(other.inventory)};
 assert.equal(round(other,{mode:'trial',trialTier:1},lose).trial,false);
 assert.deepEqual(other.skillLevels,saveBeforeTrial.skills);
-assert.equal(round(other,{mode:'trial',trialTier:1}).trial,true);
+const specialization=round(other,{mode:'trial',trialTier:1});
+assert.equal(specialization.trial,true);
+assert.match(specialization.masteryReward,/반격 자세/);
 assert.equal(other.promotion.path,1);
 assert.match(hubModel(other).status.job,/빛의 검사/);
 assert.ok(other.level>=saveBeforeTrial.level);
-assert.deepEqual(other.skillLevels,saveBeforeTrial.skills);
+assert.deepEqual(other.skillLevels,{...saveBeforeTrial.skills,haein_e2:1});
+assert.equal(other.loadout.e,'haein_e1');
 assert.equal(applyCommand(other,'path',{path:0}).ok,false);
 assert.equal(round(other,{mode:'trial',trialTier:1}).trial,false);
 assert.deepEqual(other.shadows,[]);
@@ -237,3 +241,57 @@ ledgerStore.setItem(SAVE_KEY,JSON.stringify(old));
 assert.deepEqual(readSave(ledgerStore).profiles.jinwoo.pendingTraining,[]);
 console.log('PASS: interrupted choices, payout multi-level claims, skip, fallback, replay, restart and pre-ledger migration.');
 console.log('PASS: 4 independent profiles, 100-skill catalogue, migration/recovery, persisted story growth, idempotent settlement, gear, quests, advancement, talents, exclusive army, slots, evolution and cross-tab conflict handling.');
+
+// One-time first-clear acceleration is smaller only in chapter one.
+// A clean training clear now introduces three decisions (previously six).
+const trainingSave=createSave(),student=trainingSave.profiles.haein;
+const lesson=beginExpedition(student,{mode:'story',chapter:1,difficulty:'NORMAL'});
+const lessonResult=finishExpedition(student,lesson,{won:true,bosses:0,kills:0});
+assert.deepEqual([lessonResult.xp,lessonResult.bonusXp,student.level,student.pendingTraining.length],[138,93,4,3]);
+assert.equal(finishExpedition(student,lesson,{won:true}).applied,false);
+assert.equal(round(student,{mode:'story',chapter:1,difficulty:'NORMAL'},{won:true,bosses:0,kills:0}).bonusXp,0);
+const later=finishExpedition(student,beginExpedition(student,{mode:'story',chapter:2,difficulty:'NORMAL'}),{won:true,bosses:0,kills:0});
+assert.equal(later.bonusXp,Math.round(3.6*xpNeeded(10)));
+
+// Claiming a new Q technique can leave the existing selection intact, or equip
+// the technique in the same transaction. Old button arguments cannot spend twice.
+for(const equip of [false,true]){
+ const testSave=createSave(),swordswoman=testSave.profiles.haein;
+ swordswoman.level=3;swordswoman.pendingTraining=[{level:3,choices:['haein_q2','haein_q1','passive_power']}];
+ const choice=trainingOffers(swordswoman)[0];
+ assert.equal(choice.args.id,'haein_q2');
+ const args={...choice.args,equip};
+ assert.equal(applyCommand(swordswoman,'claimTraining',{...args,hunter:'jinwoo'}).ok,false);
+ assert.ok(applyCommand(swordswoman,'claimTraining',args).ok);
+ assert.equal(applyCommand(swordswoman,'claimTraining',args).ok,false);
+ const storage=new MemoryStorage();writeSave(testSave,storage);
+ const reopened=readSave(storage).profiles.haein;
+ assert.equal(reopened.skillLevels.haein_q2,1);
+ assert.equal(reopened.loadout.q,equip?'haein_q2':'haein_q1');
+ assert.equal(reopened.pendingTraining.length,0);
+}
+
+const obsolete=createSave(),oldFighter=obsolete.profiles.jongin;
+oldFighter.level=21;oldFighter.gold=18;
+oldFighter.promotion.tier=1;delete oldFighter.masteryLessons;
+oldFighter.skillLevels.jongin_q2=2;
+oldFighter.skillLevels.passive_command=3;oldFighter.loadout.passive=['passive_command'];
+const obsoleteStore=new MemoryStorage();obsoleteStore.setItem(SAVE_KEY,JSON.stringify(obsolete));
+const repaired=readSave(obsoleteStore),mage=repaired.profiles.jongin;
+assert.equal(mage.level,21);assert.equal(mage.refundedGold,30+54+78);
+assert.equal(mage.gold,18+mage.refundedGold);
+assert(!mage.skillLevels.passive_command);assert(!mage.loadout.passive.includes('passive_command'));
+assert(writeSave(repaired,obsoleteStore));
+assert.equal(readSave(obsoleteStore).profiles.jongin.gold,mage.gold);
+assert.equal(mage.masteryLessons,1);assert.equal(mage.skillLevels.jongin_q2,3);
+assert.equal(readSave(obsoleteStore).profiles.jongin.skillLevels.jongin_q2,3);
+
+const scout=createSave().profiles.yoonho;
+const venture=beginExpedition(scout,{mode:'gate-e',difficulty:'NORMAL'});
+const exploration={state:'claimed',materialBonus:3};
+const bonus=finishExpedition(scout,venture,{won:true,exploration,seed:3});
+assert.equal(bonus.explorationMaterials,3);assert.equal(bonus.materials,3);
+assert.equal(finishExpedition(scout,venture,{won:true,exploration}).materials,0);
+assert.equal(round(scout,{mode:'free'},{won:false,exploration}).explorationMaterials,0);
+assert.equal(round(scout,{mode:'story',chapter:1},{won:true,exploration}).explorationMaterials,0);
+console.log('PASS: first-clear XP 138, multi-claim queue, explicit slot choices, army skill reimbursement and optional gate settlement.');

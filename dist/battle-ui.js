@@ -1,8 +1,9 @@
 import { ART } from './data.js';
+import { ENCOUNTER_RULES } from './gates.js';
 
 const sprite = new Map(ART.map(entry => [entry.category + '/' + entry.id, entry]));
 const SLOTS = ['q', 'w', 'e', 'r'];
-const DEFAULT_KEYS = { q:'KeyQ', w:'KeyW', e:'KeyE', r:'KeyR', dodge:'Space', interact:'KeyF', stats:'Tab' };
+const DEFAULT_KEYS = { q:'KeyQ', w:'KeyW', e:'KeyE', r:'KeyR', dodge:'Space', interact:'KeyF', potion:'KeyC', stats:'Tab', up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight' };
 const directions = ['동쪽', '남동쪽', '남쪽', '남서쪽', '서쪽', '북서쪽', '북쪽', '북동쪽'];
 const labels = { dodge:'회피', interact:'상호작용', potion:'포션' };
 const id = name => document.getElementById(name);
@@ -81,12 +82,14 @@ export function mountBattleUI(callbacks = {}) {
   const experienceBar = node('div','battle-mini-meter');
   progression.append(level, experience, experienceBar);
   const compass = node('small','battle-compass');
-  objective.append(compass);
+  const nextGoal = node('small','battle-next-goal');
+  objective.append(compass, nextGoal);
   const telemetry = node('div','battle-telemetry');
   const kills = node('span','hunter-count');
   const combo = node('span','hunter-count');
   const gold = node('span','hunter-count');
-  telemetry.append(kills, combo, gold);
+  const aim = node('span','battle-aim-mode');
+  telemetry.append(aim, kills, combo, gold);
   instruments.append(vitals, objective, progression, telemetry);
   arena.before(instruments);
 
@@ -144,10 +147,15 @@ export function mountBattleUI(callbacks = {}) {
   controls = { ...skills, ...toolButtons, stats:{key:statusKey} };
   deck.append(tools, rack);
   const conditions = node('div','battle-conditions');
-  deck.append(conditions);
+  const lesson = node('div','battle-tutorial');
+  lesson.setAttribute('aria-live','polite');
+  const lessonKey = node('kbd','tool-key');
+  const lessonText = node('span','tutorial-text');
+  lesson.append(lessonKey,lessonText);
+  deck.append(conditions, lesson);
   arena.after(deck);
-  hud = {instruments, vitals, resource, portrait, level, experience, experienceBar, kills, combo, gold, compass,
-    bossPanel, bossName, bossPhase, bossHP, skills, toolButtons, conditions, feedback, feedbackPortrait, feedbackLine};
+  hud = {instruments, vitals, resource, portrait, level, experience, experienceBar, kills, combo, gold, compass, nextGoal, aim,
+    bossPanel, bossName, bossPhase, bossHP, skills, toolButtons, conditions, lesson, lessonKey, lessonText, feedback, feedbackPortrait, feedbackLine};
   setBattleBindings(bindings);
 }
 
@@ -161,12 +169,24 @@ function iconURL(icon, key, hunter) {
 
 function objectiveBearing(run) {
   const goal = run.objective;
-  if (!goal || !Number.isFinite(goal.x) || !Number.isFinite(goal.y)) return '';
-  if (!['extract','checkpoint','interact','escape','escort','defend'].includes(goal.type)) return '';
-  const dx = goal.x - run.player.x, dy = goal.y - run.player.y;
-  if (Math.hypot(dx,dy) < (goal.r || 24) + 24)
-    return ['extract','interact'].includes(goal.type) ? keyLabel(bindings.interact) + ' · 상호작용 가능' : '목표 지점';
-  return '목표 ' + directions[(Math.round(Math.atan2(dy,dx) / (Math.PI / 4)) + 8) % 8];
+  if (!goal) return '';
+  const hint = run.interactionHint?.();
+  if (hint) return keyLabel(bindings.interact) + ' · ' + hint;
+  if (goal.type === 'survive' || goal.type === 'defend') {
+    const left = Math.max(0, Math.ceil(goal.target - goal.progress));
+    return '남은 시간 ' + Math.floor(left/60) + '분 ' + String(left%60).padStart(2,'0') + '초';
+  }
+  if (['extract','checkpoint','interact','escape','escort'].includes(goal.type)) {
+    const dx = goal.x - run.player.x, dy = goal.y - run.player.y;
+    if (Math.hypot(dx,dy) <= (goal.r || 24)) return '목표 지점';
+    return '목표 ' + directions[(Math.round(Math.atan2(dy,dx) / (Math.PI / 4)) + 8) % 8];
+  }
+  const site = run.exploration;
+  if (site && ['offered','ready'].includes(site.state)) {
+    const bearing = Math.atan2(site.y-run.player.y,site.x-run.player.x);
+    return (site.label || '봉인 상자')+' · '+directions[(Math.round(bearing/(Math.PI/4))+8)%8];
+  }
+  return '';
 }
 
 function updateSkills(run) {
@@ -179,15 +199,18 @@ function updateSkills(run) {
     if (view.image.getAttribute('src') !== imageURL) view.image.src = imageURL;
     const cooldown = Number(slot.remaining) || 0;
     const charge = Math.max(0, Math.ceil((slot.cost || 0) - run.player.resource));
+    const locked = slot.blockedReason || (run.status !== 'running' ? '전투 정지' : '조건 대기');
     const mode = cooldown > .05 ? 'cooldown' : charge > 0 ? 'empty' : slot.ready ? 'ready' : 'locked';
     const state = mode === 'cooldown' ? (cooldown < 3 ? cooldown.toFixed(1) : Math.ceil(cooldown)) + '초'
-      : mode === 'empty' ? run.player.resourceName + ' ' + charge + ' 부족' : mode === 'ready' ? '준비' : '대기';
+      : mode === 'empty' ? run.player.resourceName + ' ' + charge + ' 부족' : mode === 'ready' ? '준비' : locked;
     text(view.title, label);
     text(view.state, state);
     text(view.info, (slot.evolved ? '진화' : 'Lv.' + (slot.level || 1)) + ' · 소모 ' + (slot.cost || 0));
     if (view.button.dataset.state !== mode) view.button.dataset.state = mode;
     const aria = keyLabel(bindings[key]) + ' ' + label + ', ' + state;
     if (view.button.getAttribute('aria-label') !== aria) view.button.setAttribute('aria-label',aria);
+    const details = label+' · '+(slot.aimLabel || '자동 조준')+' · '+run.player.resourceName+' '+slot.cost+' 소모';
+    if (view.button.title !== details) view.button.title = details;
     gauge(view.button, Math.max(0, slot.cooldown - cooldown), slot.cooldown);
   }
 }
@@ -200,15 +223,16 @@ function renderConditions(run) {
   const flags = [];
   if (p.transformed > 0) flags.push('야수화 ' + duration(p.transformed));
   if (p.invulnerable > .12) flags.push('무적 ' + duration(p.invulnerable));
-  if (buffs.shield > 0) flags.push('보호막 ' + Math.ceil(buffs.shield));
+  if (buffs.shield > 0) flags.push('보호막 ' + Math.ceil(buffs.shield) + ' · ' + duration(buffs.shieldUntil-run.time));
   for (const [field,label] of [['hasteUntil','가속'],['counterUntil','반격'],['ambushUntil','은신']]) {
     if (buffs[field] > run.time) flags.push(label+' '+duration(buffs[field]-run.time));
   }
   if (run.hunter === 'jinwoo' && run.jobChanged) flags.push('그림자 ' + (run.shadows?.length || 0));
-  const automatic = run.activeAutos ?? run.profile?.loadout?.auto;
-  const passive = run.activePassives ?? run.profile?.loadout?.passive;
-  if (Array.isArray(automatic)) flags.push('자동 공격 ' + automatic.length);
-  if (Array.isArray(passive)) flags.push('패시브 ' + passive.length);
+  const target = run.aimTarget;
+  if (target?.burnStacks > 0) flags.push('표적 · 화상 ×'+target.burnStacks+' '+duration(target.burnRemaining || 0));
+  if (target?.rootUntil>run.time) flags.push('표적 · 경직 '+duration(target.rootUntil-run.time));
+  if (target?.exposedUntil>run.time) flags.push('표적 · 방어 약화 '+duration(target.exposedUntil-run.time));
+  if (run.domain?.until>run.time) flags.push('군주 영역 '+duration(run.domain.until-run.time));
   text(hud.conditions, flags.join('　·　'));
 }
 
@@ -225,6 +249,7 @@ export function updateBattleUI(run, settings = {}) {
   nextUpdate = now + 100;
   lastStatus = run.status;
   const p = run.player;
+  hud.vitals.dataset.health = p.hp <= p.maxHp*.25 ? 'low' : 'normal';
   const progress = run.progressView ?? p;
   text(hud.level,'Lv.' + (progress.level || 1));
   const nextXp = progress.nextXp ?? p.nextXp;
@@ -239,6 +264,8 @@ export function updateBattleUI(run, settings = {}) {
   );
   text(hud.gold, '전투 보상 ' + (Number.isFinite(earned) ? earned : 0) + ' G');
   text(hud.compass, objectiveBearing(run));
+  text(hud.nextGoal, run.objective?.nextText ? '다음 · '+run.objective.nextText : '');
+  text(hud.aim,(run.aimMode ?? settings.aim) === 'direction' ? '이동 방향 조준' : '자동 조준');
   const boss = run.enemies.find(e => e.boss && e.hp > 0);
   hud.bossPanel.hidden = !boss;
   if (boss) {
@@ -247,17 +274,32 @@ export function updateBattleUI(run, settings = {}) {
     const pct = Math.ceil(boss.hp / Math.max(1, boss.maxHp) * 100);
     const phase = boss.phase ?? (pct > 70 ? 1 : pct > 30 ? 2 : 3);
     text(hud.bossPhase, boss.invincible ? '위협 · 생존 목표' : '페이즈 ' + phase + ' · ' + pct + '%');
-    gauge(hud.bossHP,boss.hp,boss.maxHp);
+    hud.bossHP.hidden = boss.invincible === true;
+    if (!boss.invincible) gauge(hud.bossHP,boss.hp,boss.maxHp);
   }
   updateSkills(run);
   const dodge = p.dodgeCooldown;
   text(hud.toolButtons.dodge.label, dodge > .05 ? '회피 ' + duration(dodge) : labels.dodge);
   const potions = run.potions ?? p.potions;
   hud.toolButtons.potion.button.hidden = !Number.isFinite(potions);
-  if (Number.isFinite(potions)) text(hud.toolButtons.potion.label, '포션 ' + potions);
+  if (Number.isFinite(potions)) {
+    const reason = run.potionsUsed >= ENCOUNTER_RULES.potionLimit ? '사용 한도' : !potions ? '소진' : p.hp >= p.maxHp ? 'HP 최대' : '';
+    text(hud.toolButtons.potion.label, '포션 '+potions+(reason?' · '+reason:''));
+    hud.toolButtons.potion.button.dataset.available = String(!reason);
+  }
+  const interaction = run.interactionHint?.() || '';
+  text(hud.toolButtons.interact.label, interaction || labels.interact);
+  hud.toolButtons.interact.button.dataset.available = String(!!interaction);
+  hud.toolButtons.interact.button.title = interaction || '상호작용할 대상 가까이로 이동하세요.';
   for (const view of Object.values(hud.skills)) view.button.disabled = run.status !== 'running';
   for (const view of Object.values(hud.toolButtons)) view.button.disabled = run.status !== 'running';
   renderConditions(run);
+  const tip=run.tutorialHint?.();
+  hud.lesson.hidden=!tip || run.status!=='running';
+  const firstMove=tip && !tip.key && run.tutorial && !run.tutorial.has('move');
+  const movementKeys=['left','up','down','right'].map(key=>keyLabel(bindings[key])).join(' ');
+  text(hud.lessonKey,tip?.key?keyLabel(bindings[tip.key]):firstMove?movementKeys:'');
+  text(hud.lessonText,tip?.text || '');
   if (settings.cutIns === false && hud.feedback.dataset.kind === 'ultimate') hud.feedbackPortrait.hidden = true;
 }
 
@@ -267,7 +309,7 @@ export function battleFeedback(event, settings = {}) {
   switch (kind) {
     case 'ultimate': message = event.name || '궁극기'; break;
     case 'skillBlocked': message = event.reason; break;
-    case 'stagger': message = '보스 그로기'; break;
+    case 'stagger': message = '공격 지연'; break;
     case 'perfectDodge': message = '완벽 회피'; break;
     case 'promotion': message = event.name || '전직 완료'; break;
     case 'elite': message = '정예 출현'; break;

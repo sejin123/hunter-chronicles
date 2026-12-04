@@ -1,0 +1,2131 @@
+{
+  "difficulty": "NORMAL",
+  "equipmentPolicy": "Spend earned resources at headquarters to equip dropped or shop items, allocate earned stat/talent points, train skills and enter unlocked trials.",
+  "method": "Continuous per-hunter campaign from a new profile on the specified single difficulty, using ordinary actions, production XP collection, reward selection, settlement and chapter unlocks. At most six fixed seeds per chapter. Failures and retry XP are retained. A blocked chapter stops that hunter route.",
+  "status": "pass",
+  "cleared": 43,
+  "total": 43,
+  "executedAt": "2026-12-04T11:28:59.245Z",
+  "campaigns": {
+    "jinwoo": {
+      "cleared": 13,
+      "total": 13,
+      "finalLevel": 60,
+      "attempts": [
+        {
+          "mode": "story",
+          "chapter": 1,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 62.6,
+          "stage": 2,
+          "objective": "interact",
+          "damageTaken": 0,
+          "hp": 100,
+          "maxHP": 100,
+          "kills": 79,
+          "levelUps": 6,
+          "casts": {
+            "q": 14,
+            "w": 7,
+            "e": 5,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 10,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 94.87,
+          "nextChapter": 2
+        },
+        {
+          "mode": "story",
+          "chapter": 2,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 8,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 14.95,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 157,
+          "maxHP": 157,
+          "kills": 14,
+          "levelUps": 1,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 1,
+          "healingPickups": 0,
+          "bossKillSeconds": [
+            2.88
+          ],
+          "dps": 85.62,
+          "nextChapter": 3
+        },
+        {
+          "mode": "story",
+          "chapter": 3,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 13,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 28.17,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 181,
+          "maxHP": 181,
+          "kills": 33,
+          "levelUps": 0,
+          "casts": {
+            "q": 6,
+            "w": 4,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            4.15
+          ],
+          "dps": 99.58,
+          "nextChapter": 4
+        },
+        {
+          "mode": "story",
+          "chapter": 4,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 17,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 29.37,
+          "stage": 3,
+          "objective": "extract",
+          "damageTaken": 0,
+          "hp": 198,
+          "maxHP": 198,
+          "kills": 34,
+          "levelUps": 1,
+          "casts": {
+            "q": 6,
+            "w": 3,
+            "e": 3,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            0.3
+          ],
+          "dps": 115.55,
+          "nextChapter": 5
+        },
+        {
+          "mode": "story",
+          "chapter": 5,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 29,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 27.45,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 242,
+          "maxHP": 242,
+          "kills": 36,
+          "levelUps": 1,
+          "casts": {
+            "q": 6,
+            "w": 4,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 1,
+          "bossKillSeconds": [
+            1.42
+          ],
+          "dps": 131.7,
+          "nextChapter": 6
+        },
+        {
+          "mode": "story",
+          "chapter": 6,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 32,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 3.72,
+          "stage": 3,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 273,
+          "maxHP": 273,
+          "kills": 3,
+          "levelUps": 0,
+          "casts": {
+            "q": 1,
+            "w": 1,
+            "e": 1,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 1,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            0.17,
+            1.1,
+            2.43
+          ],
+          "dps": 782.96,
+          "nextChapter": 7
+        },
+        {
+          "mode": "story",
+          "chapter": 7,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 35,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 13.58,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 289,
+          "maxHP": 289,
+          "kills": 16,
+          "levelUps": 0,
+          "casts": {
+            "q": 3,
+            "w": 2,
+            "e": 1,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [
+            2.28
+          ],
+          "dps": 185.61,
+          "nextChapter": 8
+        },
+        {
+          "mode": "story",
+          "chapter": 8,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 38,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 1.68,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 304,
+          "maxHP": 304,
+          "kills": 1,
+          "levelUps": 0,
+          "casts": {
+            "q": 1,
+            "w": 0,
+            "e": 1,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [
+            0.08
+          ],
+          "dps": 645.15,
+          "nextChapter": 9
+        },
+        {
+          "mode": "story",
+          "chapter": 9,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 45,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 34.58,
+          "stage": 4,
+          "objective": "escort",
+          "damageTaken": 0,
+          "hp": 336,
+          "maxHP": 336,
+          "kills": 59,
+          "levelUps": 0,
+          "casts": {
+            "q": 7,
+            "w": 4,
+            "e": 3,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            0.23
+          ],
+          "dps": 180.72,
+          "nextChapter": 10
+        },
+        {
+          "mode": "story",
+          "chapter": 10,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 48,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 25.35,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 359,
+          "maxHP": 359,
+          "kills": 49,
+          "levelUps": 0,
+          "casts": {
+            "q": 6,
+            "w": 4,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            1.32
+          ],
+          "dps": 230.3,
+          "nextChapter": 11
+        },
+        {
+          "mode": "story",
+          "chapter": 11,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 51,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 0.42,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 374,
+          "maxHP": 374,
+          "kills": 2,
+          "levelUps": 0,
+          "casts": {
+            "q": 1,
+            "w": 0,
+            "e": 1,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [
+            0,
+            0.4
+          ],
+          "dps": 6048,
+          "nextChapter": 12
+        },
+        {
+          "mode": "story",
+          "chapter": 12,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 54,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 1.22,
+          "stage": 3,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 389,
+          "maxHP": 389,
+          "kills": 3,
+          "levelUps": 0,
+          "casts": {
+            "q": 1,
+            "w": 0,
+            "e": 1,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [
+            0,
+            0.4,
+            0.8
+          ],
+          "dps": 3249.86,
+          "nextChapter": 13
+        },
+        {
+          "mode": "story",
+          "chapter": 13,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 57,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 21.07,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 41.93,
+          "hp": 362.07,
+          "maxHP": 404,
+          "kills": 38,
+          "levelUps": 0,
+          "casts": {
+            "q": 6,
+            "w": 3,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 2,
+          "healingPickups": 0,
+          "bossKillSeconds": [
+            1.07
+          ],
+          "dps": 257.48,
+          "nextChapter": null
+        }
+      ],
+      "tier": 2,
+      "maintenance": [
+        {
+          "chapter": 1,
+          "actions": {
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 2,
+          "actions": {
+            "quest": 1,
+            "buy": 2,
+            "equipGear": 3,
+            "stat": 14,
+            "talent": 7,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 3,
+          "actions": {
+            "stat": 10,
+            "talent": 3,
+            "trainSkill": 2,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 4,
+          "actions": {
+            "buy": 1,
+            "equipGear": 1,
+            "stat": 8,
+            "talent": 2,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 5,
+          "actions": {
+            "buy": 1,
+            "equipGear": 1,
+            "stat": 8,
+            "talent": 4,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 6,
+          "actions": {
+            "quest": 1,
+            "equipGear": 1,
+            "stat": 22,
+            "talent": 9,
+            "trainSkill": 5,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 7,
+          "actions": {
+            "stat": 6,
+            "talent": 1,
+            "trainSkill": 4,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 8,
+          "actions": {
+            "stat": 6,
+            "talent": 2,
+            "trainSkill": 3,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 9,
+          "actions": {
+            "stat": 6,
+            "talent": 1,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 10,
+          "actions": {
+            "stat": 14,
+            "talent": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 11,
+          "actions": {
+            "quest": 1,
+            "stat": 6,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 12,
+          "actions": {
+            "stat": 6,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 13,
+          "actions": {
+            "stat": 6,
+            "equipSkill": 2
+          }
+        }
+      ],
+      "trials": [
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 21,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 309.28,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 244,
+          "maxHP": 244,
+          "kills": 1038,
+          "levelUps": 38,
+          "casts": {
+            "q": 68,
+            "w": 34,
+            "e": 25,
+            "r": 4
+          },
+          "ultimates": 4,
+          "dodgeUses": 1,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            1.65
+          ],
+          "dps": 251.11,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "jinwoo",
+          "initialLevel": 41,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 346.7,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 360,
+          "maxHP": 360,
+          "kills": 1256,
+          "levelUps": 37,
+          "casts": {
+            "q": 79,
+            "w": 43,
+            "e": 28,
+            "r": 5
+          },
+          "ultimates": 5,
+          "dodgeUses": 2,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            2.23
+          ],
+          "dps": 289.13,
+          "nextChapter": null
+        }
+      ]
+    },
+    "haein": {
+      "cleared": 10,
+      "total": 10,
+      "finalLevel": 52,
+      "attempts": [
+        {
+          "mode": "story",
+          "chapter": 1,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 14.62,
+          "stage": 1,
+          "objective": "trial",
+          "damageTaken": 0,
+          "hp": 112,
+          "maxHP": 112,
+          "kills": 10,
+          "levelUps": 1,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 40.02,
+          "nextChapter": 2
+        },
+        {
+          "mode": "story",
+          "chapter": 2,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 5,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 17.6,
+          "stage": 1,
+          "objective": "trial",
+          "damageTaken": 0,
+          "hp": 146,
+          "maxHP": 146,
+          "kills": 14,
+          "levelUps": 0,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 47.64,
+          "nextChapter": 3
+        },
+        {
+          "mode": "story",
+          "chapter": 3,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 10,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 19.88,
+          "stage": 1,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 158,
+          "maxHP": 158,
+          "kills": 16,
+          "levelUps": 1,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 62.26,
+          "nextChapter": 4
+        },
+        {
+          "mode": "story",
+          "chapter": 4,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 15,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 13.68,
+          "stage": 2,
+          "objective": "escort",
+          "damageTaken": 0,
+          "hp": 170,
+          "maxHP": 170,
+          "kills": 8,
+          "levelUps": 0,
+          "casts": {
+            "q": 3,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 47.12,
+          "nextChapter": 5
+        },
+        {
+          "mode": "story",
+          "chapter": 5,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 19,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 23.68,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 179,
+          "maxHP": 179,
+          "kills": 25,
+          "levelUps": 0,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 66.39,
+          "nextChapter": 6
+        },
+        {
+          "mode": "story",
+          "chapter": 6,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 29,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 43.92,
+          "stage": 4,
+          "objective": "survive",
+          "damageTaken": 0,
+          "hp": 203,
+          "maxHP": 203,
+          "kills": 45,
+          "levelUps": 0,
+          "casts": {
+            "q": 7,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 2,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            4.83
+          ],
+          "dps": 105.89,
+          "nextChapter": 7
+        },
+        {
+          "mode": "story",
+          "chapter": 7,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 37,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 4.4,
+          "stage": 2,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 229,
+          "maxHP": 229,
+          "kills": 2,
+          "levelUps": 0,
+          "casts": {
+            "q": 1,
+            "w": 0,
+            "e": 1,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 1,
+          "healingPickups": 1,
+          "bossKillSeconds": [
+            0.85,
+            3.55
+          ],
+          "dps": 467.27,
+          "nextChapter": 8
+        },
+        {
+          "mode": "story",
+          "chapter": 8,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 45,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 25.73,
+          "stage": 2,
+          "objective": "checkpoint",
+          "damageTaken": 0,
+          "hp": 256,
+          "maxHP": 256,
+          "kills": 44,
+          "levelUps": 0,
+          "casts": {
+            "q": 5,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 1,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 158.76,
+          "nextChapter": 9
+        },
+        {
+          "mode": "story",
+          "chapter": 9,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 47,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 36.32,
+          "stage": 2,
+          "objective": "defend",
+          "damageTaken": 0,
+          "hp": 260,
+          "maxHP": 260,
+          "kills": 61,
+          "levelUps": 0,
+          "casts": {
+            "q": 6,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 3,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 147.72,
+          "nextChapter": 10
+        },
+        {
+          "mode": "story",
+          "chapter": 10,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 50,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 44.57,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 268,
+          "maxHP": 268,
+          "kills": 95,
+          "levelUps": 0,
+          "casts": {
+            "q": 7,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 197.22,
+          "nextChapter": null
+        }
+      ],
+      "tier": 2,
+      "maintenance": [
+        {
+          "chapter": 1,
+          "actions": {
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 2,
+          "actions": {
+            "quest": 1,
+            "buy": 1,
+            "equipGear": 2,
+            "talent": 5,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 3,
+          "actions": {
+            "equipGear": 1,
+            "talent": 3,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 4,
+          "actions": {
+            "buy": 1,
+            "equipGear": 1,
+            "talent": 3,
+            "equipSkill": 3
+          }
+        },
+        {
+          "chapter": 5,
+          "actions": {
+            "talent": 3,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 6,
+          "actions": {
+            "talent": 3,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 7,
+          "actions": {
+            "quest": 1,
+            "buy": 2,
+            "equipGear": 2,
+            "talent": 6,
+            "trainSkill": 5,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 8,
+          "actions": {
+            "equipGear": 1,
+            "talent": 6,
+            "trainSkill": 5,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 9,
+          "actions": {
+            "talent": 1,
+            "trainSkill": 3,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 10,
+          "actions": {
+            "equipSkill": 2,
+            "trainSkill": 2
+          }
+        }
+      ],
+      "trials": [
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 23,
+          "won": false,
+          "reason": "목표 상실",
+          "time": 230.17,
+          "stage": 4,
+          "objective": "defend",
+          "damageTaken": 79.16,
+          "hp": 133.84,
+          "maxHP": 213,
+          "kills": 721,
+          "levelUps": 32,
+          "casts": {
+            "q": 27,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 31,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 204.63,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 32,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 309.4,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 26.29,
+          "hp": 183.71,
+          "maxHP": 210,
+          "kills": 1045,
+          "levelUps": 39,
+          "casts": {
+            "q": 35,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 25,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            1.38
+          ],
+          "dps": 221.94,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "haein",
+          "initialLevel": 40,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 345.18,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 237,
+          "maxHP": 237,
+          "kills": 1257,
+          "levelUps": 38,
+          "casts": {
+            "q": 45,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 13,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            1.33
+          ],
+          "dps": 259.47,
+          "nextChapter": null
+        }
+      ]
+    },
+    "jongin": {
+      "cleared": 10,
+      "total": 10,
+      "finalLevel": 51,
+      "attempts": [
+        {
+          "mode": "story",
+          "chapter": 1,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 14.65,
+          "stage": 1,
+          "objective": "trial",
+          "damageTaken": 0,
+          "hp": 93,
+          "maxHP": 93,
+          "kills": 12,
+          "levelUps": 0,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 2,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 42.15,
+          "nextChapter": 2
+        },
+        {
+          "mode": "story",
+          "chapter": 2,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 4,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 17.13,
+          "stage": 1,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 124,
+          "maxHP": 124,
+          "kills": 15,
+          "levelUps": 1,
+          "casts": {
+            "q": 4,
+            "w": 2,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 65.14,
+          "nextChapter": 3
+        },
+        {
+          "mode": "story",
+          "chapter": 3,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 10,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 25.9,
+          "stage": 1,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 139,
+          "maxHP": 139,
+          "kills": 26,
+          "levelUps": 1,
+          "casts": {
+            "q": 6,
+            "w": 3,
+            "e": 2,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 77.59,
+          "nextChapter": 4
+        },
+        {
+          "mode": "story",
+          "chapter": 4,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 15,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 8.1,
+          "stage": 2,
+          "objective": "interact",
+          "damageTaken": 0,
+          "hp": 151,
+          "maxHP": 151,
+          "kills": 5,
+          "levelUps": 0,
+          "casts": {
+            "q": 1,
+            "w": 1,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 29.15,
+          "nextChapter": 5
+        },
+        {
+          "mode": "story",
+          "chapter": 5,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 19,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 40.38,
+          "stage": 2,
+          "objective": "defend",
+          "damageTaken": 0,
+          "hp": 160,
+          "maxHP": 160,
+          "kills": 41,
+          "levelUps": 0,
+          "casts": {
+            "q": 8,
+            "w": 5,
+            "e": 3,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 99.71,
+          "nextChapter": 6
+        },
+        {
+          "mode": "story",
+          "chapter": 6,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 32,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 29.02,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 198,
+          "maxHP": 198,
+          "kills": 33,
+          "levelUps": 0,
+          "casts": {
+            "q": 5,
+            "w": 4,
+            "e": 3,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 77.52,
+          "nextChapter": 7
+        },
+        {
+          "mode": "story",
+          "chapter": 7,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 35,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 38.15,
+          "stage": 4,
+          "objective": "escort",
+          "damageTaken": 0,
+          "hp": 206,
+          "maxHP": 206,
+          "kills": 38,
+          "levelUps": 0,
+          "casts": {
+            "q": 6,
+            "w": 4,
+            "e": 2,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 83.24,
+          "nextChapter": 8
+        },
+        {
+          "mode": "story",
+          "chapter": 8,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 38,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 38.07,
+          "stage": 2,
+          "objective": "defend",
+          "damageTaken": 0,
+          "hp": 213,
+          "maxHP": 213,
+          "kills": 71,
+          "levelUps": 0,
+          "casts": {
+            "q": 7,
+            "w": 5,
+            "e": 3,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 140.53,
+          "nextChapter": 9
+        },
+        {
+          "mode": "story",
+          "chapter": 9,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 46,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 45.98,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 239,
+          "maxHP": 239,
+          "kills": 91,
+          "levelUps": 0,
+          "casts": {
+            "q": 8,
+            "w": 5,
+            "e": 3,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 1,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 165.34,
+          "nextChapter": 10
+        },
+        {
+          "mode": "story",
+          "chapter": 10,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 48,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 53.47,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 244,
+          "maxHP": 244,
+          "kills": 115,
+          "levelUps": 1,
+          "casts": {
+            "q": 11,
+            "w": 7,
+            "e": 4,
+            "r": 1
+          },
+          "ultimates": 1,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 205.04,
+          "nextChapter": null
+        }
+      ],
+      "tier": 2,
+      "maintenance": [
+        {
+          "chapter": 1,
+          "actions": {
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 2,
+          "actions": {
+            "quest": 1,
+            "buy": 1,
+            "equipGear": 2,
+            "talent": 4,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 3,
+          "actions": {
+            "talent": 4,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 4,
+          "actions": {
+            "buy": 1,
+            "equipGear": 2,
+            "talent": 3,
+            "equipSkill": 3
+          }
+        },
+        {
+          "chapter": 5,
+          "actions": {
+            "talent": 3,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 6,
+          "actions": {
+            "talent": 3,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 7,
+          "actions": {
+            "quest": 1,
+            "buy": 1,
+            "equipGear": 3,
+            "talent": 9,
+            "trainSkill": 5,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 8,
+          "actions": {
+            "talent": 2,
+            "trainSkill": 4,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 9,
+          "actions": {
+            "talent": 1,
+            "trainSkill": 4,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 10,
+          "actions": {
+            "talent": 1,
+            "trainSkill": 2,
+            "equipSkill": 2
+          }
+        }
+      ],
+      "trials": [
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 23,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 310.98,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 46.42,
+          "hp": 123.58,
+          "maxHP": 170,
+          "kills": 1263,
+          "levelUps": 42,
+          "casts": {
+            "q": 67,
+            "w": 36,
+            "e": 24,
+            "r": 4
+          },
+          "ultimates": 4,
+          "dodgeUses": 21,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            2.92
+          ],
+          "dps": 255.6,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "jongin",
+          "initialLevel": 41,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 344.32,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 220,
+          "maxHP": 220,
+          "kills": 1401,
+          "levelUps": 40,
+          "casts": {
+            "q": 74,
+            "w": 40,
+            "e": 25,
+            "r": 4
+          },
+          "ultimates": 4,
+          "dodgeUses": 10,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            1.75
+          ],
+          "dps": 278.91,
+          "nextChapter": null
+        }
+      ]
+    },
+    "yoonho": {
+      "cleared": 10,
+      "total": 10,
+      "finalLevel": 58,
+      "attempts": [
+        {
+          "mode": "story",
+          "chapter": 1,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 11.7,
+          "stage": 1,
+          "objective": "trial",
+          "damageTaken": 0,
+          "hp": 133,
+          "maxHP": 133,
+          "kills": 10,
+          "levelUps": 0,
+          "casts": {
+            "q": 3,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 34.44,
+          "nextChapter": 2
+        },
+        {
+          "mode": "story",
+          "chapter": 2,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 5,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 33.13,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 167,
+          "maxHP": 167,
+          "kills": 29,
+          "levelUps": 1,
+          "casts": {
+            "q": 7,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 50.33,
+          "nextChapter": 3
+        },
+        {
+          "mode": "story",
+          "chapter": 3,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 11,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 34.38,
+          "stage": 2,
+          "objective": "defend",
+          "damageTaken": 0,
+          "hp": 181,
+          "maxHP": 181,
+          "kills": 32,
+          "levelUps": 1,
+          "casts": {
+            "q": 6,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 1,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 53.66,
+          "nextChapter": 4
+        },
+        {
+          "mode": "story",
+          "chapter": 4,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 16,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 13.67,
+          "stage": 2,
+          "objective": "escort",
+          "damageTaken": 0,
+          "hp": 203,
+          "maxHP": 203,
+          "kills": 10,
+          "levelUps": 0,
+          "casts": {
+            "q": 3,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 34.55,
+          "nextChapter": 5
+        },
+        {
+          "mode": "story",
+          "chapter": 5,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 26,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 13.17,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 267,
+          "maxHP": 267,
+          "kills": 12,
+          "levelUps": 0,
+          "casts": {
+            "q": 2,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 59.07,
+          "nextChapter": 6
+        },
+        {
+          "mode": "story",
+          "chapter": 6,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 34,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 36.65,
+          "stage": 2,
+          "objective": "defend",
+          "damageTaken": 0,
+          "hp": 286,
+          "maxHP": 286,
+          "kills": 45,
+          "levelUps": 0,
+          "casts": {
+            "q": 5,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 93.08,
+          "nextChapter": 7
+        },
+        {
+          "mode": "story",
+          "chapter": 7,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 41,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 37.2,
+          "stage": 4,
+          "objective": "interact",
+          "damageTaken": 0,
+          "hp": 310,
+          "maxHP": 310,
+          "kills": 39,
+          "levelUps": 0,
+          "casts": {
+            "q": 5,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 91.67,
+          "nextChapter": 8
+        },
+        {
+          "mode": "story",
+          "chapter": 8,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 47,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 12.97,
+          "stage": 2,
+          "objective": "escape",
+          "damageTaken": 0,
+          "hp": 324,
+          "maxHP": 324,
+          "kills": 18,
+          "levelUps": 0,
+          "casts": {
+            "q": 3,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 0,
+          "bossKillSeconds": [],
+          "dps": 86.75,
+          "nextChapter": 9
+        },
+        {
+          "mode": "story",
+          "chapter": 9,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 53,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 38.38,
+          "stage": 2,
+          "objective": "defend",
+          "damageTaken": 0,
+          "hp": 346,
+          "maxHP": 346,
+          "kills": 60,
+          "levelUps": 0,
+          "casts": {
+            "q": 5,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 1,
+          "healingPickups": 1,
+          "bossKillSeconds": [],
+          "dps": 134.76,
+          "nextChapter": 10
+        },
+        {
+          "mode": "story",
+          "chapter": 10,
+          "seed": 37,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 55,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 49.98,
+          "stage": 2,
+          "objective": "wave",
+          "damageTaken": 0,
+          "hp": 351,
+          "maxHP": 351,
+          "kills": 99,
+          "levelUps": 0,
+          "casts": {
+            "q": 7,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 0,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 200.18,
+          "nextChapter": null
+        }
+      ],
+      "tier": 2,
+      "maintenance": [
+        {
+          "chapter": 1,
+          "actions": {
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 2,
+          "actions": {
+            "quest": 1,
+            "buy": 1,
+            "equipGear": 2,
+            "talent": 5,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 3,
+          "actions": {
+            "equipGear": 1,
+            "talent": 3,
+            "trainSkill": 2,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 4,
+          "actions": {
+            "talent": 3,
+            "trainSkill": 1,
+            "equipSkill": 3
+          }
+        },
+        {
+          "chapter": 5,
+          "actions": {
+            "talent": 4,
+            "trainSkill": 1,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 6,
+          "actions": {
+            "quest": 1,
+            "buy": 2,
+            "equipGear": 3,
+            "talent": 5,
+            "trainSkill": 5,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 7,
+          "actions": {
+            "talent": 6,
+            "trainSkill": 5,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 8,
+          "actions": {
+            "equipGear": 1,
+            "talent": 4,
+            "trainSkill": 3,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 9,
+          "actions": {
+            "trainSkill": 2,
+            "equipSkill": 2
+          }
+        },
+        {
+          "chapter": 10,
+          "actions": {
+            "equipSkill": 2
+          }
+        }
+      ],
+      "trials": [
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 20,
+          "won": false,
+          "reason": "목표 상실",
+          "time": 230.77,
+          "stage": 4,
+          "objective": "defend",
+          "damageTaken": 170.51,
+          "hp": 158.39,
+          "maxHP": 253,
+          "kills": 709,
+          "levelUps": 32,
+          "casts": {
+            "q": 31,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 39,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 216.04,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 29,
+          "won": false,
+          "reason": "목표 상실",
+          "time": 266.98,
+          "stage": 4,
+          "objective": "defend",
+          "damageTaken": 14.99,
+          "hp": 274,
+          "maxHP": 274,
+          "kills": 897,
+          "levelUps": 35,
+          "casts": {
+            "q": 35,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 31,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 234.19,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 37,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 310.47,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 14.39,
+          "hp": 351,
+          "maxHP": 351,
+          "kills": 1053,
+          "levelUps": 39,
+          "casts": {
+            "q": 34,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 27,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            2.83
+          ],
+          "dps": 237.74,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 43,
+          "won": false,
+          "reason": "목표 상실",
+          "time": 317.55,
+          "stage": 4,
+          "objective": "defend",
+          "damageTaken": 75.8,
+          "hp": 376,
+          "maxHP": 376,
+          "kills": 1191,
+          "levelUps": 41,
+          "casts": {
+            "q": 34,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 30,
+          "healingPickups": 2,
+          "bossKillSeconds": [],
+          "dps": 282.33,
+          "nextChapter": null
+        },
+        {
+          "mode": "trial",
+          "chapter": 0,
+          "seed": 79,
+          "difficulty": "NORMAL",
+          "hunter": "yoonho",
+          "initialLevel": 49,
+          "won": true,
+          "reason": "목표 달성",
+          "time": 346.4,
+          "stage": 6,
+          "objective": "boss",
+          "damageTaken": 0,
+          "hp": 329,
+          "maxHP": 329,
+          "kills": 1260,
+          "levelUps": 44,
+          "casts": {
+            "q": 36,
+            "w": 2,
+            "e": 1,
+            "r": 0
+          },
+          "ultimates": 0,
+          "dodgeUses": 20,
+          "healingPickups": 2,
+          "bossKillSeconds": [
+            1.92
+          ],
+          "dps": 276.09,
+          "nextChapter": null
+        }
+      ]
+    }
+  }
+}

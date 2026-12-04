@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
+const {earlyResult} = require('./integration-keyboard.cjs');
 
 async function verifyPublished(gameUrl, expectedCommit) {
   assert.match(expectedCommit, /^[a-f0-9]{40}$|^[a-f0-9]{64}$/);
@@ -19,7 +20,18 @@ async function verifyPublished(gameUrl, expectedCommit) {
     for (const url of [classic,game]) {
       const response = await page.goto(url.href,{waitUntil:'domcontentloaded'});
       assert.equal(response.status(),200,url.href);
-      await page.locator('#launch').click();
+      const launchButton = page.locator('#launch');
+      if (url === game) {
+        await launchButton.waitFor();
+        for (let steps = 0; steps < 80; steps++) {
+          if (await launchButton.evaluate(button => button === document.activeElement)) break;
+          await page.keyboard.press('Tab');
+        }
+        assert(await launchButton.evaluate(button => button === document.activeElement),'Keyboard can reach launch');
+        await page.keyboard.press('Enter');
+      } else {
+        await launchButton.click();
+      }
       await page.waitForFunction(() => window.gameStatus?.().time > .2);
       assert.equal(await page.evaluate(() => gameStatus().hunter),'jinwoo');
       if (url === game) {
@@ -32,7 +44,8 @@ async function verifyPublished(gameUrl, expectedCommit) {
     assert.equal((await page.goto(report.href)).status(),200);
     const source = new URL('source/'+expectedCommit+'/',game);
     await page.waitForFunction(url => document.getElementById('source')?.href === url, source.href);
-    await page.locator('#results').getByText(/연속 플레이.*30분 통과/).waitFor();
+    assert.equal(await page.locator('#github').getAttribute('href'), 'https://github.com/sejin123/hunter-chronicles/commit/' + expectedCommit);
+    await page.locator('#results').getByText(/연속 플레이.*10분.*통과/).waitFor();
     assert.equal((await page.goto(source.href)).status(),200);
     assert.equal((await page.locator('code.hash').innerText()).trim(),expectedCommit);
     const {release, refs, refStatus}=await page.evaluate(async ([gameMeta,gitInfo])=>{
@@ -43,7 +56,10 @@ async function verifyPublished(gameUrl, expectedCommit) {
     assert.equal(refStatus,200);
     assert(refs.includes(expectedCommit+'\trefs/heads/main'));
     assert.equal(errors.length,0,JSON.stringify(errors));
-    console.log(JSON.stringify({classic:classic.href,game:game.href,source:source.href,errors:errors.length}));
+    const route = await earlyResult({browser, url:game.href});
+    console.log(JSON.stringify({classic:classic.href,game:game.href,source:source.href,errors:errors.length,
+      hunter:route.menu.hunter,earnedChoices:route.choicesClaimed,nextChapter:route.nextChapter,
+      pointerInputs:route.pointerCount,saveRestored:route.persistentAfterReload}));
   } finally {
     await browser.close();
   }

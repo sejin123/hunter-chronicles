@@ -28,9 +28,10 @@ async function measure(page, classic, stress) {
       Object.assign(profile, rpg.battleProfile(p));
     }
     const newRun = () => new Run({ hunter:'jinwoo', chapter:stress?10:1, mode:'story', seed:43, difficultyId:'NORMAL',
-        profile:stress?profile:{}, onEvent:e=>{events[e.type]=(events[e.type]||0)+1;} });
+        profile:stress?profile:{}, onEvent:e=>{events[e.type]=(events[e.type]||0)+1;renderer.onBattleEvent?.(e);} });
     let run = newRun(), frames = 0, resets = 0, peak = 0, minStress = Infinity, shadows=0, simultaneous=false;
     const deltas=[], cpu=[];
+    const peakFx={damageNumbers:0,bursts:0,warnings:0,zones:0,overlapFrames:0};
     const poolTotals = {};
     function collectPools() {
       if (!run.pools) return;
@@ -72,6 +73,11 @@ async function measure(page, classic, stress) {
           peak=Math.max(peak,run.enemies.length);shadows=Math.max(shadows,run.shadows.length);
           run.step(Math.min(.1,delta/1000),{x:Math.cos((now-started)/2500),y:Math.sin((now-started)/2500)});
           renderer.draw(run,{reducedMotion:false});
+          peakFx.damageNumbers=Math.max(peakFx.damageNumbers,renderer.damage?.length||0);
+          peakFx.bursts=Math.max(peakFx.bursts,renderer.bursts?.length||0);
+          peakFx.warnings=Math.max(peakFx.warnings,run.telegraphs.length);
+          peakFx.zones=Math.max(peakFx.zones,run.effects.length);
+          if(stress&&run.shadows.length>=3&&run.telegraphs.length&&run.effects.length&&renderer.damage?.length)peakFx.overlapFrames++;
           lastState={time:run.time,status:run.status,hp:run.player.hp};
           if(now-started>=1500){
             if(observed===undefined)observed=now;
@@ -91,12 +97,14 @@ async function measure(page, classic, stress) {
       sampleMs:Math.round(sum),fpsMean:+(1000*deltas.length/sum).toFixed(2),
       fpsMinimumFrame:+(1000/Math.max(...deltas)).toFixed(2),fps1PercentLow:+(1000/quant(deltas,.99)).toFixed(2),
       frameMsP95:+quant(deltas,.95).toFixed(2),cpuMsP95:+quant(cpu,.95).toFixed(2),peakEnemies:peak,minEnemiesBeforeStep:stress?minStress:null,
-      pools:poolTotals,peakShadows:shadows,ultimateWith140AndShadows:classic?null:simultaneous,resets,lastState,events };
+      pools:poolTotals,peakShadows:shadows,ultimateWith140AndShadows:classic?null:simultaneous,resets,lastState,events,peakFx };
   }, {classic,stress});
 }
 (async()=>{
   const classic=process.argv.includes('--classic');
-  const launcher=classic?require(path.resolve(process.argv[process.argv.indexOf('--classic')+1], 'checks/browser-support.cjs')):{launch};
+  const reference=process.argv.includes('--reference');
+  const directoryOption=classic?'--classic':reference?'--reference':null;
+  const launcher=directoryOption ? require(path.resolve(process.argv[process.argv.indexOf(directoryOption)+1], 'checks/browser-support.cjs')) : {launch};
   const instance=await launcher.launch();
   try {
     const p=await instance.browser.newPage({viewport:{width:1366,height:768}});
@@ -105,8 +113,11 @@ async function measure(page, classic, stress) {
     await p.goto(instance.url+'/__render_probe.html');
     const c=await p.context().newCDPSession(p);await c.send('Performance.enable');
     const before=await metrics(c),normal=await measure(p,classic,false),stress=await measure(p,classic,true),after=await metrics(c);
+    if(process.env.HUNTER_RENDER_FRAME)await p.locator('canvas').screenshot({path:process.env.HUNTER_RENDER_FRAME});
     const evidence={checkedAt:new Date().toISOString(),build:classic?'classic':'rebirth',browser:await instance.browser.version(),method:'Headless Chromium, 960×540 Canvas, DPR 1. 1.5 s warm-up plus 8 s sampling per scene. Dense scene seeds actual enemies through spawnEnemy and uses an unlocked shadow profile; no invulnerability or test damage modifiers. Heap delta includes decoded assets and can fluctuate with GC.',before,normal,stress,after,errors};
-    await writeEvidence('rebirth-'+(classic?'classic-':'')+'render.json',evidence);
+    const name=process.argv.includes('--before-integration')?'before-integration-render':process.argv.includes('--integration')?'integration-render':(classic?'classic-':'')+'render';
+    if(process.argv.includes('--before-integration'))evidence.source='9f6100e911b3b8c8927e5c1de55112f3f3f4430f';
+    await writeEvidence('rebirth-'+name+'.json',evidence);
     console.log(JSON.stringify({normalFPS:normal.fpsMean,stressFPS:stress.fpsMean,peak:stress.peakEnemies,squad:stress.peakShadows,ultimate:stress.ultimateWith140AndShadows,errors},null,2));
     if(errors.length || stress.peakEnemies<140 || (!classic && (!stress.ultimateWith140AndShadows || !stress.pools.enemies?.reused || !stress.pools.effects?.reused))) process.exitCode=1;
   }finally{await instance.close();}

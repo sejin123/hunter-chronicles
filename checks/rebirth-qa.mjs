@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { AdventureRun } from '../dist/adventure-run.js';
 import { CHAPTERS } from '../dist/data.js';
 import { GATES,recommendedForChapter } from '../dist/gates.js';
 import { createSave, beginExpedition, awardBattleXp, rememberTrainingChoices, finishExpedition, battleProfile, applyCommand, GEAR, TALENTS, hubModel } from '../dist/progression.js';
 
-const out = name => new URL('../dist/evidence/rebirth-'+name+'.json',import.meta.url);
+const prefix=process.argv.includes('--integration')?'rebirth-integration-':'rebirth-';
+const out = name => new URL('../dist/evidence/'+prefix+name+'.json',import.meta.url);
 const STEP=1/30;
 const SEEDS=[37,79,173,311,521,887];
 const strategies = {
@@ -64,7 +66,7 @@ function pilot(run,style,frame,variant){
  if(style.dodge && (run.telegraphs.some(w=>w.remaining<.11&&inWarning(w,p)) || (frame%80===0 && enemy?.d<42) || (g.subgoal?.includes('회피')&&!g.secondaryProgress)))run.action('dodge');
  if(style.skills && frame%5===0){
    const near=run.enemies.filter(e=>toward(p,e).d<270);
-   if(target)run.setAim(target.x,target.y);
+   // Attack skills use the production automatic target selection.
    if(style.ultimate && (near.some(e=>e.boss&&!e.invincible)||near.length>=4))run.action('r');
    if(near.length || g.subgoal && !g.secondaryProgress) {
      // Casting the class mechanic before lower-priority casts preserves a resource reserve for it.
@@ -80,7 +82,7 @@ function rewardIndex(run) {
  let best=0;for(let i=1;i<eligible.length;i++)if(priority(eligible[i])>priority(eligible[best]))best=i;
  return best;
 }
-function exercise({profile,chapter,seed,difficulty,style,variant=0,limit=240,bossDamage,mode='story',trialTier=1,floor=1,endlessWithdraw=null}) {
+function exercise({profile,chapter,seed,difficulty,style,variant=0,limit=240,bossDamage,mode='story',trialTier=1,floor=1,endlessWithdraw=null,onSettlement=null}) {
  const p=profile, hunter=p.hunter;
  const id=beginExpedition(p,{mode,chapter,difficulty,gateId:mode,trialTier});
  let bossSince=null;
@@ -112,7 +114,15 @@ function exercise({profile,chapter,seed,difficulty,style,variant=0,limit=240,bos
    run.step(STEP,move);
  }
  const r=run.result, time=run.time;
- if(r)finishExpedition(p,id,r);
+ if(r){
+   const preLevel=p.level, prePending=p.pendingTraining.length;
+   const payout=finishExpedition(p,id,r);
+   if(onSettlement){
+     const replay=finishExpedition(p,id,r);
+     onSettlement({preLevel,prePending,combatXp:p.activeRun.xp,xp:payout.xp,
+       newLevels:payout.levelUps,pending:p.pendingTraining.length,level:p.level,replayApplied:replay.applied});
+   }
+ }
  return {mode,chapter,seed,difficulty,hunter,initialLevel,won:r?.won??false,reason:r?.reason??'timeout',time:num(time),stage:run.stage+1,objective:run.objective.type,damageTaken:num(run.damageTaken),hp:num(run.player.hp),maxHP:run.player.maxHp,kills:run.kills,levelUps:events.choose??run.metrics.levelUps,casts:run.metrics.casts,ultimates:run.metrics.ultimates,dodgeUses:events.dodge||0,healingPickups:run.potionsCollected||0,bossKillSeconds:bossTimes,dps:num((run.metrics.totalDamage||0)/Math.max(.01,time)),nextChapter:r?.nextChapter??null};
 }
 function fixture(hunter,chapter,style){
@@ -203,7 +213,8 @@ async function pairedPrologue(){
  await writeFile(out('paired-prologue'),JSON.stringify(data,null,2)+'\n');
  console.log('paired prologue',data.before.wins,data.after.wins,data.before.meanDamage,data.after.meanDamage,data.before.medianDamage,data.after.medianDamage);
 }
-const target=process.argv[2]||'all';
+export {exercise,strategies};
+const target=fileURLToPath(import.meta.url)===process.argv[1]?(process.argv[2]||'all'):'';
 async function assessReplayModes(){
  const scenarios=GATES.filter(g=>g.id!=='story').map(g=>({hunter:'jinwoo',mode:g.id,level:g.recommendedLevel}));
  for(const hunter of ['haein','jongin','yoonho'])scenarios.push({hunter,mode:'trial',level:20});
@@ -215,6 +226,26 @@ async function assessReplayModes(){
    runs.push(sample);
  }
  await writeFile(out('gates'),JSON.stringify({method:'Independent gate smoke runs with a standard recommended-level profile and starter equipment. Start with the same seed on NORMAL, use the real actions and track wins, defeats and timeouts. Withdraw requested after 61s in endless mode. Trials are exercised for every hunter. One run per gate distinguishes an observed attempt from a statistical estimate.',time:new Date().toISOString(),runs},null,2)+'\n');
+}
+if(target==='early-growth'){
+ const rows=[];
+ for(const hunter of Object.keys(CHAPTERS))for(const seed of [37,79,173]){
+   const p=createSave().profiles[hunter];
+   for(let chapter=1;chapter<=3;chapter++){
+     let settlement;
+     const sample=exercise({profile:p,chapter,seed,difficulty:'NORMAL',style:strategies.ultimate,
+       limit:360,onSettlement:detail=>settlement=detail});
+     if(settlement){
+       assert.equal(settlement.pending-settlement.prePending,settlement.newLevels);
+       assert.equal(settlement.replayApplied,false);
+     }
+     rows.push({hunter,seed,chapter,won:sample.won,reason:sample.reason,time:sample.time,
+       damageTaken:sample.damageTaken,kills:sample.kills,entryLevel:sample.initialLevel,settlement});
+     if(!sample.won)break;
+   }
+ }
+ await writeFile(out('early-growth'),JSON.stringify({method:'Three independent fresh NORMAL profiles per hunter (seeds 37, 79, 173), three sequential chapters. Same pilot, 30 input samples/s, base equipment and no between-stage spending. Battle choices taken and settlement choices deferred. Repeat settlement called once per mission to verify idempotence. A failed chapter stops its trajectory.',rows},null,2)+'\n');
+ console.log('Early stages:',rows.length,'runs,',rows.filter(r=>r.won).length,'clears');
 }
 if(target==='all'||target==='gates')await assessReplayModes();
 if(target==='all'||target==='paired')await pairedPrologue();

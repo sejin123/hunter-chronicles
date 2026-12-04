@@ -1,4 +1,6 @@
 import { ART, CHAPTERS, FREE_GATE, HUNTERS } from './data.js';
+import { buildEncounter } from './gates.js';
+import { DEFAULT_BINDINGS, keyLabel, missionKeys } from './hub.js';
 
 const TITLES = {
   campaign: '캠페인',
@@ -30,7 +32,7 @@ const STORY_CHAPTERS = [...Object.values(CHAPTERS).flat(), FREE_GATE];
 
 const CONTROL_GROUPS = [
   ['이동',['up','left','down','right']], ['전투 기술',['q','w','e']], ['궁극기',['r']],
-  ['회피',['dodge']], ['상호작용',['interact']], ['능력치 정보',['info']], ['일시정지 · 재개',['pause']],
+  ['회피',['dodge']], ['포션 사용',['potion']], ['상호작용',['interact']], ['능력치 정보',['info']], ['일시정지 · 재개',['pause']],
 ];
 
 function element(tag, className, content) {
@@ -95,8 +97,9 @@ function renderCampaign(body, dialog, options) {
       element('strong', 'library-chapter-name', chapter.title),
       element('span', `library-status${completed ? ' is-completed' : ''}`, status),
     );
-    copy.append(heading, element('span', 'library-chapter-objective', chapter.objective));
-    const personal = options.save.profiles[id]?.records?.['story:'+chapter.number+':'+(options.difficulty || 'NORMAL')];
+    const mission=free?chapter:buildEncounter({mode:'story',hunter:hunter.id,chapter:chapter.number});
+    copy.append(heading,element('span','library-chapter-objective',missionKeys(mission.objective,options.settings?.bindings)));
+    const personal = options.save?.profiles?.[id]?.records?.['story:'+chapter.number+':'+(options.difficulty || 'NORMAL')];
     if(personal?.clears)copy.append(element('span','library-locked-reason','최고 '+personal.rank+' · 최소 피해 '+personal.damage+' · 최단 '+Math.round(personal.time)+'초'));
     if (locked) copy.append(element('span', 'library-locked-reason', `${chapter.number - 1}장 완료 후 해금`));
     if (cover) target.append(cover);
@@ -169,7 +172,8 @@ function renderArchive(body) {
       control.setAttribute('aria-pressed', String(key === category));
     }
     const cards = assets.map(asset => {
-      const card = element('li', 'library-asset');
+      const card=element('li','library-asset');
+      card.tabIndex=0;
       const imageFrame = element('div', 'library-asset-frame');
       imageFrame.dataset.category = asset.category;
       imageFrame.append(entryImage(asset.src, 'library-asset-image'));
@@ -200,9 +204,9 @@ function renderArchive(body) {
 }
 
 function renderGuide(body, options) {
-  const keyText = code => ({ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',Escape:'Esc',Space:'Space'}[code] || String(code).replace(/^Key|^Digit/g,''));
-  const rows = CONTROL_GROUPS.map(([label,actions]) => [label, actions.map(action=>keyText(options.settings.bindings[action]))]);
-  rows.push(['강화 선택',['1','2','3']]);
+  const bindings={...DEFAULT_BINDINGS,...options.settings?.bindings};
+  const rows=CONTROL_GROUPS.map(([label,actions])=>[label,actions.map(action=>keyLabel(bindings[action]))]);
+  rows.push(['성장 보상 선택',['1','2','3']],['메뉴 이동 및 선택',['↑','↓','←','→','Enter']],['다음 · 이전 항목',['Tab','Shift+Tab']],['이전 화면',['Esc']]);
   const list = element('dl', 'library-controls');
   for (const [action, ...groups] of rows) {
     const row = element('div', 'library-control-row');
@@ -218,7 +222,10 @@ function renderGuide(body, options) {
     list.append(row);
   }
   const hint = element('p', 'library-guide-note', '기본 공격은 자동입니다. 전장 목표를 모두 달성하면 승리합니다. 체력이 0이 되거나 보호 대상을 잃으면 실패합니다. 공격 예고를 피하고, 문이나 추출 대상에 가까이 가서 상호작용하세요. 터치 화면에서는 패드로 이동하고 기술 버튼을 누릅니다.');
-  body.append(list, hint);
+  const aim=element('p','library-guide-note',options.settings?.aim==='direction'
+    ? '이동 방향 조준 중입니다. 정지하면 마지막 이동 방향으로 기술을 사용합니다.'
+    : '자동 조준 중입니다. 공격할 수 있는 적은 전장에 표식이 생깁니다. 회피와 돌진은 입력 중인 이동 방향을 따르며, 정지 중에는 마지막 방향을 사용합니다.');
+  body.append(list,hint,aim);
 }
 
 function renderSettings(body, dialog, options) {
@@ -269,6 +276,7 @@ function renderSettings(body, dialog, options) {
 export function openPanel(kind, options = {}) {
   const dialog = document.querySelector('#panelDialog');
   if (!dialog || !Object.hasOwn(TITLES, kind)) return;
+  const opener=document.activeElement;
   dialog.classList.add('library-dialog');
   dialog.dataset.panel = kind;
   dialog.setAttribute('aria-labelledby', 'libraryPanelTitle');
@@ -290,6 +298,13 @@ export function openPanel(kind, options = {}) {
     settings: () => renderSettings(body, dialog, options),
   };
   render[kind]();
-  if (!dialog.open) dialog.showModal();
-  close.focus();
+  if(!dialog.open){
+    dialog.addEventListener('close',()=>{
+      if(opener?.isConnected&&!opener.closest('[hidden]')&&!document.querySelector('dialog[open]'))opener.focus({preventScroll:true});
+    },{once:true});
+    dialog.showModal();
+  }
+  const initial=kind==='campaign'?body.querySelector('button[data-chapter]:not(:disabled):not(:has(.is-completed))'):
+    kind==='archive'?body.querySelector('[aria-pressed=true]'):null;
+  (initial||close).focus();
 }

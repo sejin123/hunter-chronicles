@@ -1,11 +1,18 @@
-import { HUNTERS, CHAPTERS, FREE_GATE } from './data.js';
+import { ART, HUNTERS, CHAPTERS, FREE_GATE } from './data.js';
 
-import { DIFFICULTIES, ENCOUNTER_RULES, buildEncounter, getGate } from './gates.js';
-import { armEnemy, adjustIncoming, enemyMotion, tryEnemyAttack, resolveWarning, tickHazards } from './enemy-tactics.js';
+import { DIFFICULTIES, ENCOUNTER_RULES, FIELD_REINFORCEMENTS, buildEncounter, getGate } from './gates.js';
+import { ENEMY_ROLES, armEnemy, adjustIncoming, enemyMotion, tryEnemyAttack, resolveWarning, tickHazards } from './enemy-tactics.js';
 
 export { HUNTERS, CHAPTERS, FREE_GATE };
 export const CAMPAIGN = CHAPTERS;
 
+const enemyLabels = new Map(ART.filter(art=>['enemies','bosses','shadows'].includes(art.category)).map(art=>[art.id,art.label]));
+const dangerAdvice = {
+  gaze:'시선 고정 원 안에서는 이동을 멈추세요.', strip:'직선 예고에서 옆으로 이동하세요.',
+  cone:'부채꼴 예고가 멈추면 적의 등 뒤로 이동하세요.', circle:'원형 예고의 테두리 밖으로 이동하세요.',
+  hazard:'바닥에 남은 장판의 범위를 벗어나세요.', affix:'피의 계약은 자원을 회복할 때 생명력을 소비합니다.',
+  dot:'독·화상은 적중한 뒤에도 잠시 피해가 이어집니다.'
+};
 const WIDTH = 960;
 const HEIGHT = 540;
 const FIXED_STEP = 1 / 60;
@@ -125,7 +132,7 @@ function normalized(x, y) {
   return magnitude > 0 ? { x: x / magnitude, y: y / magnitude } : { x: 0, y: 0 };
 }
 
-function inShape(shape, unit) {
+export function inShape(shape, unit) {
   const dx = unit.x - shape.x;
   const dy = unit.y - shape.y;
   const buffer = unit.r || 0;
@@ -187,6 +194,7 @@ export class Run {
     this.chapter = this.mode === 'story' ? Math.max(1, Math.floor(Number(chapter) || 1)) : 0;
     this.rules = Object.hasOwn(DIFFICULTIES, difficultyId) ? DIFFICULTIES[difficultyId] : DIFFICULTIES.NORMAL;
     this.difficultyId = this.rules.id;
+    this.entryField = this.mode==='gate-e' && this.rules.index<=1;
     this.gateInfo = getGate(this.mode);
     this.floor = clamp(Math.trunc(floor) || 1, 1, 100);
     this.trialTier = clamp(Math.trunc(trialTier) || 1, 1, 4);
@@ -212,6 +220,7 @@ export class Run {
     this.idCounter = 0;
     this.status = 'running';
     this.result = null;
+    this.tutorial = this.mode==='story' && this.chapter===1 && !(this.profile?.cleared>=1) ? new Set() : null;
     this.time = 0;
     this.accumulator = 0;
     this.title = info.title || '자유 게이트';
@@ -235,7 +244,15 @@ export class Run {
     this.spatialBuckets = Array.from({length: 16*10}, () => []);
     this.affix = info.affix || '';
     this.nextAffixAt = 7;
+    this.fieldSquad = this.mode.startsWith('gate-') ? FIELD_REINFORCEMENTS[this.difficultyId] : null;
+    this.nextSquadAt = this.fieldSquad?.first ?? Infinity;
+    this.squadAnnounced = false;
     this.damageTaken = 0;
+    this.recentDamage = [];
+    this.objectiveHit = null;
+    this.exploration = this.mode === 'free' || this.mode.startsWith('gate-')
+      ? {x: WIDTH * .80, y: HEIGHT * .70, r: 28, state:'offered', label:'봉인 보급함', guardId:null}
+      : null;
     this.choices = [];
     this.enemies = [];
     this.shadows = [];
@@ -271,6 +288,9 @@ export class Run {
   }
 
   emit(type, details = {}) {
+    if(this.tutorial && ['attack','dodge','potion','skill','ultimate','upgrade'].includes(type)){
+      this.tutorial.add((type==='skill'||type==='ultimate') ? details.key || 'e' : type);
+    }
     this.onEvent({ type, hunter: this.hunter, chapter: this.chapter, time: this.time, ...details });
   }
 
@@ -308,7 +328,7 @@ export class Run {
       type, text: stage.text || stage.label || (this.stages.length === 1 && info.objective) || GOAL_TEXT[type],
       progress: 0, target, x: WIDTH * .78, y: HEIGHT * .30, r: 34,
       active: ['defend', 'escort'].includes(type) || scripted,
-      hp: 0, maxHp: 0, sprite: null,
+      hp: 0, maxHp: 0, sprite: null, nextText: this.stages[this.stage+1]?.text || this.stages[this.stage+1]?.label || '',
     };
     this.stageTime = 0;
     this.stageKills = 0;
@@ -316,20 +336,27 @@ export class Run {
     this.hazards.length = 0;
     this.stageBossKills = 0;
     this.stageSkills = 0;
+    this.stageSkillCasts = {q:0,w:0,e:0,r:0};
     this.stageEvades = 0;
     this.stageBurnBursts = 0;
     this.trialBurn = this.hunter === 'jongin' && type === 'trial' && stage.burnBurst === true;
-    this.trialSkill = type === 'trial' && !this.trialBurn && /참격|화염|연쇄|야수화|각성/.test(objective.text);
-    this.trialEvade = type === 'trial' && /회피/.test(objective.text);
-    if (this.trialBurn || this.trialSkill || this.trialEvade) {
-      objective.subgoal = this.trialBurn ? '화상 폭발' : this.trialSkill ? '고유 행동 1회' : '회피 1회';
+    this.requiredAction = type==='trial' ? stage.requiredAction : null;
+    this.trialSkill = !!this.requiredAction && this.requiredAction!=='dodge';
+    this.trialEvade = this.requiredAction==='dodge';
+    if (this.trialBurn || this.requiredAction) {
+      objective.subgoal = this.trialBurn ? '불붙은 표적의 화상 폭발' : this.trialEvade ? '회피 사용' : '장착한 기술 사용';
+      objective.subgoalKey = this.requiredAction;
       objective.secondaryProgress = 0;
     }
     this.spawnClock = 1;
     this.objective = objective;
+    this.objectiveHit = null;
     this.stageData = stage;
-    for (const enemy of this.enemies) this.queueRetirement(enemy);
+    // An optional guardian can follow the hunter through a required stage transition.
+    const guardian = this.exploration?.state==='fighting' ? this.enemies.find(enemy=>enemy.id===this.exploration.guardId) : null;
+    for (const enemy of this.enemies) if(enemy!==guardian)this.queueRetirement(enemy);
     this.enemies.length = 0;
+    if(guardian){guardian.warning=0;this.enemies.push(guardian);}
     if (this.hunter === 'jongin') {
       for (const effect of this.effects) if (effect.type === 'firefield') effect.remaining = 0;
       recycleExpired(this.effects, this.pools.effects);
@@ -452,7 +479,7 @@ export class Run {
     if(this.time >= this.nextAffixAt && this.affix) {
       if(this.affix === '마력 누출') p.resource = Math.max(0,p.resource - p.maxResource*.08);
       if(this.affix === '빙결') p.chillUntil=this.time+1.2;
-      if(this.affix === '피의 계약') {p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.10);this.hurtPlayer(3)}
+      if(this.affix === '피의 계약') {p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.10);this.takeEncounterHit(3,{attacker:'게이트 변칙',attack:'피의 계약',type:'affix'})}
       this.nextAffixAt=this.time+10;
       this.emit('affix',{label:this.affix});
     }
@@ -475,6 +502,7 @@ export class Run {
     p.vx = (p.x - previousX) / dt;
     p.vy = (p.y - previousY) / dt;
     p.moving = !!(movement.x || movement.y);
+    if(this.tutorial && p.moving)this.tutorial.add('move');
 
     this.updateEffects(dt);
     if (this.hunter === 'jongin') this.updateBurns(dt);
@@ -488,6 +516,7 @@ export class Run {
     this.collectPickups(dt);
     this.updateObjective(dt);
     if (this.status !== 'running') return;
+    this.updateFieldReinforcements();
     this.spawnClock -= dt;
     if (this.spawnClock <= 0 && this.enemies.length < this.enemyCap()) this.spawnWave();
     if (p.xp >= p.nextXp) this.offerUpgrades();
@@ -567,6 +596,7 @@ export class Run {
     if (!this.skillReady()) return false;
     p.skillCooldown = p.skillInterval;
     this.stageSkills += 1;
+    this.stageSkillCasts.e++;
     p.resource -= p.skillCost;
     p.skillReady = false;
     p.attacking = .27;
@@ -775,6 +805,11 @@ export class Run {
     this.stageKills += 1;
     if (enemy.boss) {this.stageBossKills++;this.bosses++;}
     if (enemy.elite) {this.elites++;this.stageEliteKills++;}
+    if(this.exploration?.guardId===enemy.id && this.exploration.state==='fighting'){
+      this.exploration.state='ready';
+      this.exploration.label='보급품 회수';
+      this.emit('exploration',{text:'정예 처치 · 봉인 보급함으로 돌아가 보급품을 회수하세요.'});
+    }
     this.removeEnemy(enemy);
     this.pickups.push({ x: enemy.x, y: enemy.y, r: 5, type: 'xp', amount: enemy.boss ? 22 : enemy.elite ? 9 : 4, sprite: asset('icons', 'xp'), id: this.idCounter++ });
     if (this.potionsUsed < ENCOUNTER_RULES.potionLimit && (enemy.boss || this.kills % ENCOUNTER_RULES.guaranteedPotionKills === 0 || this.random() < ENCOUNTER_RULES.healingDrop)) {
@@ -795,8 +830,21 @@ export class Run {
     return true;
   }
 
+  enemyLabel(kind) { return enemyLabels.get(kind)||kind; }
+
+  takeEncounterHit(damage, source) {
+    const before=this.player.hp;
+    if(!this.hurtPlayer(damage))return false;
+    const entry={attacker:this.enemyLabel(source.attacker),attack:source.attack,
+      type:source.type,time:this.time,damage:Math.max(0,before-this.player.hp)};
+    this.recentDamage.push(entry);
+    if(this.recentDamage.length>8)this.recentDamage.shift();
+    return true;
+  }
+
   enemyCap() {
     if (this.enemies.some(e=>e.boss)) return ENCOUNTER_RULES.bossRoomCap;
+    if(this.entryField)return Math.min(28,12+Math.floor(this.time/18));
     if(this.mode==='story'||this.mode==='trial') return Math.min(60,16+this.threatTier*2+Math.floor(this.stageTime/4));
     return Math.min(ENCOUNTER_RULES.cap, 12+Math.floor(this.time/3.6));
   }
@@ -811,14 +859,36 @@ export class Run {
     const tier = this.threatTier + (this.mode==='endless'?Math.min(45,Math.floor(this.time/70)):0);
     const wave = Math.max(0, Math.floor(this.stageTime / 12));
     const bossRoom = type === 'boss';
-    const count = bossRoom ? 2 + Math.min(2, wave) : 2 + Math.min(4, wave) + (tier >= 7 ? 1 : 0);
+    const waveSize = bossRoom ? 2 + Math.min(2, wave) : 2 + Math.min(4, wave) + (tier >= 7 ? 1 : 0);
+    const count = this.entryField ? Math.min(waveSize,3) : waveSize;
     const elite = (this.stageTime >= 10 && this.random() < ENCOUNTER_RULES.eliteChance * (1 + this.rules.index*.16)) || (type === 'trial' && this.stageTime >= 5 && this.stageKills < 2);
     const cap=this.enemyCap();
     for (let index = 0; index < count && this.enemies.length < cap; index += 1) {
       const addon=index===1 && this.rules.index>=2 && wave%3===2;
       this.spawnEnemy(addon?(this.rules.index===3?'raider_blade':'ice_elf'):this.pickEnemy(), { elite: (elite || this.mode==='challenge') && index === 0 });
     }
-    this.spawnClock = Math.max(.65, ((bossRoom ? 3.65 : 2.6) - .09 * Math.min(wave,10) - .018 * tier)/(ENCOUNTER_RULES.spawn*this.rules.spawn));
+    const interval=Math.max(.65,((bossRoom?3.65:2.6)-.09*Math.min(wave,10)-.018*tier)/(ENCOUNTER_RULES.spawn*this.rules.spawn));
+    this.spawnClock=interval*(this.entryField?1.24:1);
+  }
+
+  updateFieldReinforcements() {
+    const squad=this.fieldSquad;
+    if(!squad || this.time<this.nextSquadAt-3 || !['survive','wave'].includes(this.objective.type))return;
+    if(!this.squadAnnounced){
+      this.squadAnnounced=true;
+      this.nextSquadAt=Math.max(this.nextSquadAt,this.time+3);
+      this.emit('reinforcement',{text:squad.label+' 접근 · 3초 뒤 동쪽 경계로 진입'});
+      return;
+    }
+    if(this.time<this.nextSquadAt || this.enemies.length>=this.enemyCap())return;
+    for(const [i,kind] of squad.enemies.entries()){
+      if(this.enemies.length>=this.enemyCap())break;
+      // Pick a different section of the same edge if the hunter is already camping there.
+      const y=this.player.y<HEIGHT/2 ? HEIGHT*.79-i*20 : HEIGHT*.21+i*20;
+      this.spawnEnemy(kind,{x:WIDTH-25,y});
+    }
+    this.nextSquadAt=this.time+squad.interval;
+    this.squadAnnounced=false;
   }
 
   pickEnemy() {
@@ -1017,8 +1087,13 @@ export class Run {
     if (goal.type==='endless') {goal.progress=Math.floor(this.time);goal.target=Math.max(60,Math.ceil((this.time+.001)/60)*60);return;}
     if (goal.type === 'boss') goal.progress = this.stageBossKills;
     if (goal.type === 'wave' || goal.type === 'trial') goal.progress = Math.min(goal.target, this.mode==='challenge' ? this.stageEliteKills : this.stageKills);
+    const equipped=this.trialSkill && this.loadout?.[this.requiredAction];
+    if(equipped && goal.equippedSkill!==equipped && this.slotInfo){
+      goal.equippedSkill=equipped;
+      goal.subgoal=this.slotInfo(this.requiredAction).name+' 사용';
+    }
     if (this.trialBurn) goal.secondaryProgress = Math.min(1, this.stageBurnBursts);
-    if (this.trialSkill || this.trialEvade) goal.secondaryProgress = Math.min(1, this.trialSkill ? this.stageSkills : this.stageEvades);
+    if (this.trialSkill || this.trialEvade) goal.secondaryProgress = Math.min(1, this.trialSkill ? this.stageSkillCasts[this.requiredAction] : this.stageEvades);
     if (goal.type === 'survive' || goal.type === 'defend') goal.progress = Math.min(goal.target, this.stageTime);
     if ((goal.type === 'escape' || goal.type === 'checkpoint') && between(goal, this.player) <= goal.r) goal.progress = 1;
     if (goal.type === 'escort') {
@@ -1040,10 +1115,54 @@ export class Run {
     if (goal.progress >= goal.target && (!goal.subgoal || goal.secondaryProgress >= 1)) this.completeStage();
   }
 
+  tutorialHint() {
+    const done=this.tutorial;
+    if(!done)return null;
+    if(this.objective.type==='interact'||this.objective.type==='extract')return {key:'interact',text:'빛나는 목표 가까이에서 상호작용'};
+    if(!done.has('move'))return {key:null,text:'이동 키로 전장을 둘러보세요.'};
+    if(!done.has('attack') && this.time<5)return {key:null,text:'적이 사거리에 들어오면 기본 공격이 자동으로 나갑니다.'};
+    if(this.player.hp<this.player.maxHp*.68 && this.potions>0 && !done.has('potion'))return {key:'potion',text:'포션으로 최대 체력의 30% 회복'};
+    if(this.telegraphs.length && !done.has('dodge'))return {key:'dodge',text:'예고 범위를 가로질러 회피'};
+    if(this.requiredAction && !done.has(this.requiredAction))return {key:this.requiredAction,text:'장착한 기술로 훈련 조건 달성'};
+    for(const [key,text] of [['q','가까운 우선 표적 공격'],['w','뭉친 적에게 광역기 사용'],['e','전술기로 자리 잡기'],['r','정예나 밀집된 적에게 궁극기 사용']]){
+      if(!done.has(key))return {key,text};
+    }
+    return null;
+  }
+
+  interactionHint() {
+    const g=this.objective;
+    if(['interact','extract'].includes(g.type) && between(g,this.player)<=g.r+25)
+      return this.stageData.actionLabel || (g.type==='extract'?'그림자 추출':g.text);
+    const chest=this.exploration;
+    if(chest && between(chest,this.player)<=chest.r+25){
+      if(chest.state==='offered')return '선택 · 보급함 봉인 해제 (정예 출현)';
+      if(chest.state==='ready')return '보급품 회수 · 승리 시 재료 3';
+    }
+    return '';
+  }
+
+  interactExploration() {
+    const chest=this.exploration;
+    if(!chest || between(chest,this.player)>chest.r+25)return false;
+    if(chest.state==='offered'){
+      const kind=this.chapterInfo.enemies.find(id=>ENEMY_ROLES[id]!=='detonate')||'knight';
+      const guard=this.spawnEnemy(kind,{elite:true,x:chest.x-148,y:chest.y-72});
+      if(!guard)return false;
+      chest.guardId=guard.id; chest.state='fighting'; chest.label='봉인 수호 정예 격파';
+      this.emit('exploration',{text:'봉인 수호 정예 출현 · 처치 후 상자로 복귀'});
+      return true;
+    }
+    if(chest.state!=='ready')return false;
+    chest.state='claimed'; chest.label='보급품 확보';
+    this.emit('exploration',{text:'보급품 확보 · 이번 작전 승리 시 강화 재료 +3'});
+    return true;
+  }
+
   interact() {
     const objective = this.objective;
     if (!['extract', 'interact'].includes(objective.type) || between(objective, this.player) > objective.r + 25) {
-      return false;
+      return this.interactExploration();
     }
     objective.progress += 1;
     if (objective.type === 'extract' && this.hunter === 'jinwoo' && this.mode==='story' && this.chapter===4) {
@@ -1124,6 +1243,24 @@ export class Run {
         if (id) this.unlockedShadows.add(id);
       }
     }
+    const last=this.recentDamage.at(-1);
+    const recent=this.recentDamage.filter(hit=>this.time-hit.time<=10);
+    const worst=recent.reduce((largest,hit)=>!largest || hit.damage>largest.damage?hit:largest,null);
+    const feedback=[];
+    if(!won){
+      if(reason==='목표 상실'){
+        if(this.objectiveHit)feedback.push('거점 마지막 피해 · '+this.objectiveHit.attacker+' / '+this.objectiveHit.attack);
+        feedback.push('호위 대상이나 거점 주변의 마물을 먼저 차단하세요.');
+      }else if(reason==='도전 제한 시간 종료'){
+        feedback.push('종료 단계 · '+this.objective.text+' ('+Math.floor(this.objective.progress)+'/'+this.objective.target+')');
+      }else if(last){
+        feedback.push('마지막 피해 · '+last.attacker+' / '+last.attack+' · HP −'+Math.ceil(last.damage));
+        if(worst && worst!==last)feedback.push('최근 10초 최대 피해 · '+worst.attack+' · HP −'+Math.ceil(worst.damage));
+        if(dangerAdvice[last.type])feedback.push(dangerAdvice[last.type]);
+        if(this.potions>0 && this.potionsUsed<ENCOUNTER_RULES.potionLimit)feedback.push('종료 시 남은 포션 '+this.potions+'개');
+      }
+    }
+    const rank=won ? this.damageTaken<this.player.maxHp*.28 ? 'S' : this.damageTaken<this.player.maxHp*.78 ? 'A' : 'B' : '–';
     this.result = {
       won, status: this.status, reason, hunter: this.hunter, chapter: this.chapter,
       level: this.player.level, time: Math.round(this.time * 10) / 10,
@@ -1131,7 +1268,9 @@ export class Run {
       mode:this.mode, difficultyId:this.difficultyId, floor:this.floor, elites:this.elites, bosses:this.bosses,
       potions:this.potionsUsed, potionsCollected:this.potionsCollected, wave:this.wave,
       seed: this.seed, shadows: [...this.unlockedShadows], unlocks, nextChapter,
-      rank: won ? this.damageTaken < this.player.maxHp * .28 ? 'S' : this.damageTaken < this.player.maxHp * .78 ? 'A' : 'B' : '–',
+      rank, rankExplanation:won ? '누적 피격 '+(100*this.damageTaken/this.player.maxHp).toFixed(1)+'% · 종료 최대 체력 기준 28% 미만 S, 78% 미만 A, 그 이상 B' : '작전 미완료 · 등급 미산정',
+      feedback:feedback.join(' · '), recentDamage:this.recentDamage.map(hit=>({...hit})),
+      exploration:this.exploration?{state:this.exploration.state,materialBonus:won && this.exploration.state==='claimed'?3:0}:null,
       reward: won && this.chapter ? (info.items || []) : [],
     };
     this.emit('result', this.result);

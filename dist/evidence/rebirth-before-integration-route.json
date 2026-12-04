@@ -1,0 +1,18 @@
+{
+  "source": "9f6100e911b3b8c8927e5c1de55112f3f3f4430f",
+  "method": "Fresh normal Haein, keyboard tab navigation, QWER in range and Space evasion, no fixture or modified timer. Enter on the old next chapter button.",
+  "played": {
+    "time": 16.0833333333337,
+    "kills": 10,
+    "cards": 0
+  },
+  "result": "OPERATION CLEAR\n작전 성공 · A\n\n목표 달성 · 00:16 · 처치 10 · 받은 피해 33\n정산 경험치 +311 · 골드 +71 · 헌터 Lv.7\n미선택 레벨 보상 6개 · 본부의 스킬 또는 퀘스트에서 선택하세요.\n획득 장비 · 카사카의 독니\n\n다음 챕터\n작전 기록\n같은 작전 재도전\n본부로",
+  "level": 7,
+  "pendingBefore": 6,
+  "nextChapter": 2,
+  "nextState": "running",
+  "nextLevel": 7,
+  "pendingAfter": 6,
+  "pointerCount": 0,
+  "errors": []
+}

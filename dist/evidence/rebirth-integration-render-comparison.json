@@ -1,0 +1,134 @@
+{
+  "reference": "9f6100e911b3b8c8927e5c1de55112f3f3f4430f",
+  "method": "Two independent runs per build, order before/after/after/before. Each sample uses the same benchmark file and the two original game directories. Only one benchmark process at a time. 960 × 540, DPR 1, headless Chromium, 1.5-second warm-up, 8-second sample. Median of the two samples. All hits are sent to the production renderer. Frame timing depends on host load and does not measure a physical phone or discrete GPU.",
+  "summary": {
+    "before": {
+      "normalFps": 59.5,
+      "stressFps": 53.63,
+      "stress1PercentLowFps": 24.93
+    },
+    "after": {
+      "normalFps": 59.88,
+      "stressFps": 60,
+      "stress1PercentLowFps": 59.52
+    }
+  },
+  "runs": {
+    "before": [
+      {
+        "utc": "2026-12-04T11:36:37.805Z",
+        "browser": "156.0.8078.79",
+        "normal": {
+          "fps": 59,
+          "low1": 30.03,
+          "p95ms": 16.8,
+          "frames": 471,
+          "sampledMs": 7983
+        },
+        "stress": {
+          "fps": 53.38,
+          "low1": 29.85,
+          "p95ms": 33.3,
+          "frames": 427,
+          "sampledMs": 8000
+        },
+        "enemies": 140,
+        "shadows": 3,
+        "peakFx": {
+          "damageNumbers": 16,
+          "bursts": 14,
+          "warnings": 11,
+          "zones": 12,
+          "overlapFrames": 262
+        },
+        "errors": []
+      },
+      {
+        "utc": "2026-12-04T11:37:38.403Z",
+        "browser": "156.0.8078.79",
+        "normal": {
+          "fps": 60,
+          "low1": 59.52,
+          "p95ms": 16.7,
+          "frames": 480,
+          "sampledMs": 8000
+        },
+        "stress": {
+          "fps": 53.88,
+          "low1": 20,
+          "p95ms": 33.3,
+          "frames": 431,
+          "sampledMs": 8000
+        },
+        "enemies": 140,
+        "shadows": 3,
+        "peakFx": {
+          "damageNumbers": 16,
+          "bursts": 14,
+          "warnings": 11,
+          "zones": 13,
+          "overlapFrames": 265
+        },
+        "errors": []
+      }
+    ],
+    "after": [
+      {
+        "utc": "2026-12-04T11:36:57.921Z",
+        "browser": "156.0.8078.79",
+        "normal": {
+          "fps": 59.75,
+          "low1": 59.52,
+          "p95ms": 16.7,
+          "frames": 477,
+          "sampledMs": 7983
+        },
+        "stress": {
+          "fps": 60,
+          "low1": 59.52,
+          "p95ms": 16.7,
+          "frames": 480,
+          "sampledMs": 8000
+        },
+        "enemies": 140,
+        "shadows": 3,
+        "peakFx": {
+          "damageNumbers": 29,
+          "bursts": 22,
+          "warnings": 8,
+          "zones": 10,
+          "overlapFrames": 334
+        },
+        "errors": []
+      },
+      {
+        "utc": "2026-12-04T11:37:18.170Z",
+        "browser": "156.0.8078.79",
+        "normal": {
+          "fps": 60,
+          "low1": 59.52,
+          "p95ms": 16.8,
+          "frames": 480,
+          "sampledMs": 8000
+        },
+        "stress": {
+          "fps": 60,
+          "low1": 59.52,
+          "p95ms": 16.8,
+          "frames": 479,
+          "sampledMs": 7983
+        },
+        "enemies": 140,
+        "shadows": 3,
+        "peakFx": {
+          "damageNumbers": 29,
+          "bursts": 21,
+          "warnings": 8,
+          "zones": 9,
+          "overlapFrames": 374
+        },
+        "errors": []
+      }
+    ]
+  }
+}

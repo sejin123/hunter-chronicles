@@ -2,7 +2,7 @@
   "status": "pass",
   "method": "single renamed HTML document in an offline browser context; in-memory document route only",
   "networkOnline": false,
-  "singleFileSize": 13788147,
+  "singleFileSize": 13909463,
   "art": {
     "images": 222,
     "firstShadowWidth": 627

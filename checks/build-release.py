@@ -77,6 +77,13 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
                 subprocess.run([sys.executable, str(tools/"package-source.py"), commit,
                                 "--repo", str(ROOT), "--output", str(new/"source")], check=True)
         subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html")],check=True)
+        report = new / "submission.html"
+        report_html = report.read_text(encoding="utf-8")
+        report_html = report_html.replace('id="source" href="./source/"',
+            f'id="source" href="./source/{source}/"').replace(
+            'id="github" href="https://github.com/sejin123/hunter-chronicles/tree/rebirth"',
+            f'id="github" href="https://github.com/sejin123/hunter-chronicles/commit/{source}"')
+        report.write_text(report_html, encoding="utf-8")
         (new/"release.json").write_text(json.dumps({"version":"rebirth","source":source,"sourceUrl":"./source/"+source+"/","classicUrl":"../"},indent=2)+"\n")
     dest=output_parent/"hunter-site.tar.gz"
     with tarfile.open(dest,"w:gz",compresslevel=5) as tar:

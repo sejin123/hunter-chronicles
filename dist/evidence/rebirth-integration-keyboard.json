@@ -1,0 +1,149 @@
+{
+  "checkedAt": "2026-12-04T11:36:17.633Z",
+  "results": [
+    {
+      "name": "keyboard-only fresh campaign",
+      "status": "pass",
+      "result": {
+        "method": "Fresh normal save, keyboard-only DOM navigation and real-time combat; no clock, combat-state or character fixture.",
+        "menu": {
+          "hunter": "haein",
+          "equipment": "leather",
+          "skillsDetail": true,
+          "settingsMute": true,
+          "gateDifficulty": "NORMAL",
+          "menus": [
+            "skills",
+            "shop",
+            "equipment",
+            "talents",
+            "promotion",
+            "settings",
+            "gates"
+          ]
+        },
+        "battle": {
+          "time": 15.983333333333707,
+          "kills": 10,
+          "controls": {
+            "movement": 1,
+            "dodge": 5,
+            "skill": 352,
+            "interact": 0,
+            "potion": 0,
+            "q": 88,
+            "w": 88,
+            "e": 88,
+            "r": 88
+          },
+          "heldEnter": true,
+          "dodges": 5,
+          "potions": 0
+        },
+        "result": "OPERATION CLEAR\n작전 성공 · S\n목표 달성 · 00:16 · 처치 10 · 받은 피해 0\n누적 피격 0.0% · 종료 최대 체력 기준 28% 미만 S, 78% 미만 A, 그 이상 B\n숙련 Lv.1 → 4 · 정산 XP +138 · 골드 +71\n첫 클리어 성장 보너스 93 XP 포함\n획득 장비 · 질풍의 반지\n다음 작전 개방 · 헌터스 길드 입단\n새로 배울 수 있는 기술 · 빛의 검격, 유성 검, 반월 검광 외 4개\n미선택 성장 보상 3개 · 선택한 강화는 다음 작전부터 적용됩니다.\n성장 보상 선택 · 3개\n보상 보류하고 다음 챕터\n작전 기록\n같은 작전 재도전\n본부로",
+        "startingLevel": 1,
+        "endingLevel": 4,
+        "pendingAtResult": 3,
+        "choicesClaimed": 3,
+        "nextChapter": 2,
+        "keyboardRetry": true,
+        "remaining": 0,
+        "questClaimed": true,
+        "upgradedEquipment": true,
+        "heldEnterConsumedExactlyOne": true,
+        "persistentAfterReload": true,
+        "pointerCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "defer, acquisition only and migration",
+      "status": "pass",
+      "result": {
+        "fixture": "Fresh Haein plus XP from the save module sufficient for three pending levels; stored v2 pointer aim.",
+        "pendingAtStart": 3,
+        "acquiredSkillLevel": 1,
+        "decision": "own",
+        "actualCast": "haein_q1",
+        "resourceAfter": 91.7,
+        "previousQ": "haein_q1",
+        "afterQ": "haein_q1",
+        "pendingAfterDeferAndReload": 2,
+        "aimAfterMigration": "auto",
+        "bindingsAfterMigration": {
+          "q": "C",
+          "r": "X",
+          "potion": "V"
+        },
+        "pointerCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "equip acquired Q, cast and defer",
+      "status": "pass",
+      "result": {
+        "fixture": "Fresh Haein plus XP from the save module sufficient for three pending levels; stored v2 pointer aim.",
+        "pendingAtStart": 3,
+        "acquiredSkillLevel": 1,
+        "decision": "equip",
+        "actualCast": "haein_q2",
+        "resourceAfter": 91.7,
+        "previousQ": "haein_q1",
+        "afterQ": "haein_q2",
+        "pendingAfterDeferAndReload": 2,
+        "aimAfterMigration": "auto",
+        "bindingsAfterMigration": {
+          "q": "C",
+          "r": "X",
+          "potion": "V"
+        },
+        "pointerCount": 0,
+        "errors": []
+      }
+    },
+    {
+      "name": "keyboard-only prologue and potion",
+      "status": "pass",
+      "result": {
+        "method": "Fresh easy Sung Jinwoo, keyboard-only menus, actual 62-second survival followed by the altar and F confirmation.",
+        "time": 62.799999999997716,
+        "controls": {
+          "movement": 48,
+          "dodge": 19,
+          "skill": 27,
+          "interact": 1,
+          "potion": 1,
+          "q": 14,
+          "w": 7,
+          "e": 5,
+          "r": 1
+        },
+        "altarText": "신전 제단에 접근해 시스템 제안 수락 · 0/1",
+        "potionUsed": {
+          "hpBefore": 91.25,
+          "hpAfter": 100,
+          "hudBefore": "C\n포션 2",
+          "input": "C"
+        },
+        "nextChapter": 2,
+        "explicitlyDeferred": 2,
+        "errors": []
+      }
+    },
+    {
+      "name": "keyboard-only talents and shadow squad",
+      "status": "pass",
+      "result": {
+        "fixture": "Chapter nine and the first promotion trial already completed, level 45, four talent points, original save module. Story-derived shadow unlocks are normalized on load.",
+        "investedPoints": 1,
+        "igrisRemovedAndReequipped": true,
+        "squad": [
+          "igris"
+        ],
+        "postReload": true,
+        "errors": []
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const {launch,trackErrors,writeEvidence} = require('./browser-support.cjs');
 
-const keyButtons = ['q','w','e','r','dodge','interact','stats'];
+const keyButtons = ['q','w','e','r','dodge','interact','potion','stats'];
 
 async function bounds(page) {
   return page.evaluate(keys=>{
