@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "fixture": "Empty isolated profile one XP short of reaching level two; ordinary first-chapter keyboard inputs, real pickup and manual reload at choosing",
+  "stage": {
+    "status": "choosing",
+    "level": 2,
+    "objective": "survive"
+  },
+  "offered": [
+    "jinwoo_r1",
+    "passive_haste",
+    "passive_impact"
+  ],
+  "hub": [
+    "극한 집중 · Lv.2",
+    "공격 속도 강화 · Lv.1",
+    "정밀 타격 · Lv.1"
+  ],
+  "remaining": 0,
+  "reopenDuplicateAvailable": false,
+  "selected": "jinwoo_r1",
+  "levelBefore": 1,
+  "levelAfterReload": 2,
+  "errors": []
+}

@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "method": "single renamed HTML document in an offline browser context; in-memory document route only",
+  "networkOnline": false,
+  "singleFileSize": 13788147,
+  "art": {
+    "images": 222,
+    "firstShadowWidth": 627
+  },
+  "roster": 4,
+  "checked": [
+    "lobby art",
+    "skill inventory",
+    "equipment",
+    "gate selection",
+    "chapter journal",
+    "art catalog",
+    "Q and R keyboard casts",
+    "ultimate portrait",
+    "pause",
+    "saved hunter after reload"
+  ],
+  "ultimate": "대재앙의 메테오",
+  "errors": []
+}

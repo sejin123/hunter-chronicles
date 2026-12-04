@@ -1,0 +1,302 @@
+{
+  "source": "57537ba6220cad6020b41bc7062bfe52a49e740c",
+  "reproducedAt": "2026-12-04T02:46:29.536Z",
+  "campaign": {
+    "cleared": 43,
+    "failures": [],
+    "clears": [
+      {
+        "hunter": "jinwoo",
+        "chapter": 1,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 2,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 3,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 4,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 5,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 6,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 7,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 8,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 9,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 10,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 11,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 12,
+        "seed": 37
+      },
+      {
+        "hunter": "jinwoo",
+        "chapter": 13,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 1,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 2,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 3,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 4,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 5,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 6,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 7,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 8,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 9,
+        "seed": 37
+      },
+      {
+        "hunter": "haein",
+        "chapter": 10,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 1,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 2,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 3,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 4,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 5,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 6,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 7,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 8,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 9,
+        "seed": 37
+      },
+      {
+        "hunter": "jongin",
+        "chapter": 10,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 1,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 2,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 3,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 4,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 5,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 6,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 7,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 8,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 9,
+        "seed": 37
+      },
+      {
+        "hunter": "yoonho",
+        "chapter": 10,
+        "seed": 37
+      }
+    ]
+  },
+  "prologue": {
+    "seeds": [
+      37,
+      43,
+      79,
+      113,
+      173,
+      229,
+      311,
+      433,
+      577,
+      701
+    ],
+    "settings": {
+      "parameter": "bossDamage",
+      "baseline": 1,
+      "candidate": 1.2,
+      "selected": 1.2,
+      "appliedScope": "성진우 캠페인 1장 이중 던전. Other chapters retain 1.00.",
+      "verifiedDefaults": {
+        "testedChapter": 1.2,
+        "adjacentChapter": 1
+      },
+      "decisionRule": "Retain all baseline clears and a mean ending HP of at least 60 with an empty profile.",
+      "rationale": "The selected setting raised average damage while retaining every paired clear and leaving enough sample HP for an opening stage. Neither setting produced a loss."
+    },
+    "summary": {
+      "baseline": {
+        "trials": 10,
+        "wins": 10,
+        "losses": 0,
+        "timeouts": 0,
+        "winRate": 1,
+        "meanSeconds": 28.84,
+        "meanWinSeconds": 28.84,
+        "meanLossSeconds": null,
+        "meanDamage": 35.2,
+        "meanEndHP": 91.2,
+        "lowestEndHP": 63,
+        "wallContactFrames": 0,
+        "ranks": {
+          "A": 6,
+          "S": 4
+        },
+        "failureReasons": {}
+      },
+      "candidate": {
+        "trials": 10,
+        "wins": 10,
+        "losses": 0,
+        "timeouts": 0,
+        "winRate": 1,
+        "meanSeconds": 28.84,
+        "meanWinSeconds": 28.84,
+        "meanLossSeconds": null,
+        "meanDamage": 42.04,
+        "meanEndHP": 85.8,
+        "lowestEndHP": 52.2,
+        "wallContactFrames": 0,
+        "ranks": {
+          "A": 6,
+          "S": 4
+        },
+        "failureReasons": {}
+      },
+      "lossToWin": [],
+      "winToLoss": []
+    },
+    "playtype": "Move toward active interactions. Otherwise approach, retreat or circle the closest living enemy at fixed distance thresholds. Request dodge and skill on fixed tick schedules. Always select the first offered upgrade."
+  },
+  "releaseBrowserEndurance": {
+    "measuredAt": "2026-12-03T13:44:13.478Z",
+    "wallMs": 600101,
+    "seconds": 590.38,
+    "consoleErrors": 0,
+    "terminalRuns": 20
+  }
+}

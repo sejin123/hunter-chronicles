@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-04T03:53:09.180973+00:00",
+  "method": "Same gameplay code and 43-chapter NORMAL equipment campaign harness in two isolated source copies, before and after pooling. Fingerprints cover the whole JSON including RNG-dependent outcome metrics and omit only executedAt. Separate synthetic stress retires 140 enemies, 200 simulation effects and 200 projectiles twelve times. Counts report physical allocations/reuses; maximum retained counts apply to idle records, not simultaneous live effects.",
+  "before": {
+    "engineSha256": "5c9b6ca7614656377cdaf9722e5172de813e804aa70e02f7ef8576441d3f7d54",
+    "stableResultSha256": "24b6b41431792e8a7b03eb8d40ae55be7f574a8f85bd281d6ea532475088cfa8",
+    "cleared": 43,
+    "total": 43
+  },
+  "after": {
+    "engineSha256": "7d1b6777995a71122bd812f40f38830ff1d113fec01c80abc245e994ecc824c1",
+    "stableResultSha256": "24b6b41431792e8a7b03eb8d40ae55be7f574a8f85bd281d6ea532475088cfa8",
+    "cleared": 43,
+    "total": 43
+  },
+  "identicalResults": true,
+  "rounds": 12,
+  "poolStress": {
+    "enemies": {
+      "created": 140,
+      "reused": 1540,
+      "maxRetained": 140
+    },
+    "projectiles": {
+      "created": 640,
+      "reused": 1760,
+      "maxRetained": 160
+    },
+    "effects": {
+      "created": 288,
+      "reused": 2112,
+      "maxRetained": 192
+    }
+  }
+}

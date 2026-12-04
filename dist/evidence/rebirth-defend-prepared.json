@@ -1,0 +1,429 @@
+{
+  "method": "Use snapshots actually earned by the Jinwoo NORMAL campaign pilot at the first chapter lobby meeting each raid recommendation. Learned skills, equipment, points and all movement/skill actions use the production rules. For each saved build replay 6 fixed gate seeds with no gameplay exceptions.",
+  "gear": {
+    "red": {
+      "level": 27,
+      "cleared": 4,
+      "tier": 1,
+      "gear": {
+        "weapon": "d2c57e85-f5f8-4d94-9c6e-5ccaa85f2e6e",
+        "armor": "b033fe54-711e-4c43-b13c-272f29cf477b",
+        "ring": "198866b0-ad40-4e7e-8d60-ca7c82aed760",
+        "necklace": "18b1d940-56be-422e-9b22-8e28ebcf9564",
+        "rune": "b39e61fd-06da-4d1d-a78c-a952148faffd"
+      },
+      "stats": {
+        "strength": 11,
+        "agility": 10,
+        "vitality": 11,
+        "intellect": 0,
+        "sense": 10
+      }
+    },
+    "jeju": {
+      "level": 51,
+      "cleared": 11,
+      "tier": 2,
+      "gear": {
+        "weapon": "9d942c8e-8801-4bc2-ae96-7adf222a73c9",
+        "armor": "b033fe54-711e-4c43-b13c-272f29cf477b",
+        "ring": "198866b0-ad40-4e7e-8d60-ca7c82aed760",
+        "necklace": "18b1d940-56be-422e-9b22-8e28ebcf9564",
+        "rune": "b39e61fd-06da-4d1d-a78c-a952148faffd"
+      },
+      "stats": {
+        "strength": 28,
+        "agility": 22,
+        "vitality": 28,
+        "intellect": 0,
+        "sense": 22
+      }
+    }
+  },
+  "data": [
+    {
+      "mode": "red",
+      "chapter": 0,
+      "seed": 37,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 27,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 561.27,
+      "stage": 6,
+      "objective": "boss",
+      "damageTaken": 58.88,
+      "hp": 178.12,
+      "maxHP": 237,
+      "kills": 2099,
+      "levelUps": 51,
+      "casts": {
+        "q": 128,
+        "w": 64,
+        "e": 46,
+        "r": 9
+      },
+      "ultimates": 9,
+      "dodgeUses": 65,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        1.2
+      ],
+      "dps": 285.63,
+      "nextChapter": null
+    },
+    {
+      "mode": "red",
+      "chapter": 0,
+      "seed": 79,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 27,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 561.75,
+      "stage": 6,
+      "objective": "boss",
+      "damageTaken": 23.55,
+      "hp": 213.45,
+      "maxHP": 237,
+      "kills": 2107,
+      "levelUps": 52,
+      "casts": {
+        "q": 128,
+        "w": 63,
+        "e": 46,
+        "r": 8
+      },
+      "ultimates": 8,
+      "dodgeUses": 59,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        1.12
+      ],
+      "dps": 285.03,
+      "nextChapter": null
+    },
+    {
+      "mode": "red",
+      "chapter": 0,
+      "seed": 173,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 27,
+      "won": false,
+      "reason": "목표 상실",
+      "time": 238.45,
+      "stage": 3,
+      "objective": "defend",
+      "damageTaken": 16.55,
+      "hp": 220.45,
+      "maxHP": 237,
+      "kills": 809,
+      "levelUps": 30,
+      "casts": {
+        "q": 51,
+        "w": 27,
+        "e": 20,
+        "r": 4
+      },
+      "ultimates": 4,
+      "dodgeUses": 32,
+      "healingPickups": 2,
+      "bossKillSeconds": [],
+      "dps": 253.1,
+      "nextChapter": null
+    },
+    {
+      "mode": "red",
+      "chapter": 0,
+      "seed": 311,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 27,
+      "won": false,
+      "reason": "목표 상실",
+      "time": 222.55,
+      "stage": 3,
+      "objective": "defend",
+      "damageTaken": 63.65,
+      "hp": 173.35,
+      "maxHP": 237,
+      "kills": 726,
+      "levelUps": 30,
+      "casts": {
+        "q": 48,
+        "w": 25,
+        "e": 18,
+        "r": 3
+      },
+      "ultimates": 3,
+      "dodgeUses": 37,
+      "healingPickups": 2,
+      "bossKillSeconds": [],
+      "dps": 251.4,
+      "nextChapter": null
+    },
+    {
+      "mode": "red",
+      "chapter": 0,
+      "seed": 521,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 27,
+      "won": false,
+      "reason": "목표 상실",
+      "time": 237.58,
+      "stage": 3,
+      "objective": "defend",
+      "damageTaken": 51.88,
+      "hp": 228,
+      "maxHP": 237,
+      "kills": 790,
+      "levelUps": 29,
+      "casts": {
+        "q": 53,
+        "w": 27,
+        "e": 19,
+        "r": 3
+      },
+      "ultimates": 3,
+      "dodgeUses": 25,
+      "healingPickups": 2,
+      "bossKillSeconds": [],
+      "dps": 255.2,
+      "nextChapter": null
+    },
+    {
+      "mode": "red",
+      "chapter": 0,
+      "seed": 887,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 27,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 561.65,
+      "stage": 6,
+      "objective": "boss",
+      "damageTaken": 11.78,
+      "hp": 237,
+      "maxHP": 237,
+      "kills": 2107,
+      "levelUps": 53,
+      "casts": {
+        "q": 128,
+        "w": 68,
+        "e": 45,
+        "r": 8
+      },
+      "ultimates": 8,
+      "dodgeUses": 66,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        1.55
+      ],
+      "dps": 289.45,
+      "nextChapter": null
+    },
+    {
+      "mode": "jeju",
+      "chapter": 0,
+      "seed": 37,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 51,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 870.25,
+      "stage": 8,
+      "objective": "boss",
+      "damageTaken": 0,
+      "hp": 370,
+      "maxHP": 370,
+      "kills": 4441,
+      "levelUps": 72,
+      "casts": {
+        "q": 204,
+        "w": 110,
+        "e": 71,
+        "r": 13
+      },
+      "ultimates": 13,
+      "dodgeUses": 0,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        2.15,
+        0.62
+      ],
+      "dps": 483.67,
+      "nextChapter": null
+    },
+    {
+      "mode": "jeju",
+      "chapter": 0,
+      "seed": 79,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 51,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 869.33,
+      "stage": 8,
+      "objective": "boss",
+      "damageTaken": 0,
+      "hp": 490,
+      "maxHP": 490,
+      "kills": 4437,
+      "levelUps": 64,
+      "casts": {
+        "q": 204,
+        "w": 109,
+        "e": 71,
+        "r": 13
+      },
+      "ultimates": 13,
+      "dodgeUses": 0,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        0.68,
+        1.65
+      ],
+      "dps": 486.99,
+      "nextChapter": null
+    },
+    {
+      "mode": "jeju",
+      "chapter": 0,
+      "seed": 173,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 51,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 867.95,
+      "stage": 8,
+      "objective": "boss",
+      "damageTaken": 0,
+      "hp": 370,
+      "maxHP": 370,
+      "kills": 4419,
+      "levelUps": 72,
+      "casts": {
+        "q": 203,
+        "w": 108,
+        "e": 70,
+        "r": 12
+      },
+      "ultimates": 12,
+      "dodgeUses": 0,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        0.23,
+        0.58
+      ],
+      "dps": 482.43,
+      "nextChapter": null
+    },
+    {
+      "mode": "jeju",
+      "chapter": 0,
+      "seed": 311,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 51,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 869.07,
+      "stage": 8,
+      "objective": "boss",
+      "damageTaken": 0,
+      "hp": 466,
+      "maxHP": 466,
+      "kills": 4443,
+      "levelUps": 67,
+      "casts": {
+        "q": 203,
+        "w": 110,
+        "e": 71,
+        "r": 13
+      },
+      "ultimates": 13,
+      "dodgeUses": 0,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        0.8,
+        0.67
+      ],
+      "dps": 484.33,
+      "nextChapter": null
+    },
+    {
+      "mode": "jeju",
+      "chapter": 0,
+      "seed": 521,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 51,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 868.18,
+      "stage": 8,
+      "objective": "boss",
+      "damageTaken": 0,
+      "hp": 370,
+      "maxHP": 370,
+      "kills": 4434,
+      "levelUps": 74,
+      "casts": {
+        "q": 198,
+        "w": 109,
+        "e": 70,
+        "r": 12
+      },
+      "ultimates": 12,
+      "dodgeUses": 0,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        1.05,
+        0.15
+      ],
+      "dps": 486.59,
+      "nextChapter": null
+    },
+    {
+      "mode": "jeju",
+      "chapter": 0,
+      "seed": 887,
+      "difficulty": "NORMAL",
+      "hunter": "jinwoo",
+      "initialLevel": 51,
+      "won": true,
+      "reason": "목표 달성",
+      "time": 868.92,
+      "stage": 8,
+      "objective": "boss",
+      "damageTaken": 0,
+      "hp": 370,
+      "maxHP": 370,
+      "kills": 4444,
+      "levelUps": 62,
+      "casts": {
+        "q": 198,
+        "w": 109,
+        "e": 71,
+        "r": 12
+      },
+      "ultimates": 12,
+      "dodgeUses": 0,
+      "healingPickups": 2,
+      "bossKillSeconds": [
+        0.68,
+        0.53
+      ],
+      "dps": 487.49,
+      "nextChapter": null
+    }
+  ]
+}
