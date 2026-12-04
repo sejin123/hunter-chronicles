@@ -1,0 +1,6 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>헌터 연대기 리버스 · 시스템 명세</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./report.css"></head><body>
+<header><a href="./">작전 본부</a><h1>시스템·콘텐츠 명세</h1><nav><a href="./submission.html">제출·검증 기록</a><a href="./source/">전체 소스</a><a href="../">기존판</a></nav></header>
+<section><h2>성장과 저장</h2><p>스토리 전투에서 얻은 경험치와 스킬 강화는 해당 헌터에게 남습니다. 다른 게이트에서는 임시 빌드를 사용하고 종료 시 경험치와 골드, 장비를 정산합니다. 다음 출격은 본부에서 회복한 상태로 시작합니다.</p><p>다음 레벨에 필요한 경험치는 <code>⌊22 + 7 × 레벨 + 0.28 × 레벨²⌋</code>입니다. 레벨 상한은 100이며, 레벨업마다 능력치 포인트 2개와 특성 포인트 1개를 지급합니다. 장비·특성·전직 효과는 출격 시 원래 수치로부터 계산합니다.</p><p>동일 브라우저에서 개편판을 처음 열면 기존판의 헌터별 진행과 그림자를 읽어 별도 v2 키에 저장합니다. 손상된 저장은 백업, 기존판 저장, 새 프로필 순서로 복구합니다. 계정 간 동기화는 제공하지 않습니다.</p></section>
+<div id="catalog"></div>
+<section><h2>표현과 검증 범위</h2><p>기존 222개 이미지를 로컬 게임 리소스로 사용합니다. 전직 외형은 기존 캐릭터와 오라, 기술과 궁극기 연출을 조합합니다. 일반 전투와 140마리 부하의 FPS는 제출 안내에서 확인할 수 있습니다. 성능은 기기와 브라우저에 따라 달라집니다.</p><a href="./submission.html">측정값과 원본 기록 보기</a></section>
+<script type="module" src="./manual.js"></script></body></html>

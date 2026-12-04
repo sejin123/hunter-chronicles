@@ -1,0 +1,116 @@
+body.playing .top{display:none}
+.expedition-shell{
+  width:min(96vw,max(710px,calc((100dvh - 230px)*1.7778)),1500px);min-width:0;margin:0 auto;
+  padding:10px 0;display:grid;gap:6px;--panel:#141523;--edge:#39374b;--soft:#c3bdd4;
+}
+.expedition-shell .battle-top{position:relative;padding:0;min-height:34px}
+.expedition-shell .battle-top h2{margin:0;font-size:clamp(15px,1.5vw,22px)}
+.expedition-shell .battle-top>div:nth-child(2){display:flex;align-items:center;gap:10px}
+.expedition-shell .battle-top .eyebrow{font-size:11px;margin:0 0 2px}
+.battle-instruments{display:grid;grid-template-columns:minmax(155px,1.1fr) minmax(155px,1.75fr) minmax(100px,.9fr) minmax(82px,.7fr);gap:12px;align-items:center;padding:6px 12px;border:1px solid var(--edge);border-radius:6px;background:var(--panel)}
+.battle-instruments .hud,.battle-instruments #missionHud{position:static;inset:auto;width:auto;max-width:none;border:0;background:transparent;padding:0;color:#f4f1fc}
+.battle-vitals{display:flex;align-items:center;gap:8px}
+.battle-portrait{width:36px;height:42px;border-radius:4px;object-fit:cover;object-position:center 30%;border:1px solid #595269}
+.hunter-meters{flex:1;min-width:0;display:grid;gap:2px}
+.battle-instruments #hudName,.battle-level,.battle-instruments #clock{font-size:.83rem;line-height:1.1;font-weight:750}
+.battle-instruments .hud span,.battle-instruments #goalNow,.battle-compass,.battle-exp,.battle-telemetry{font:500 .75rem/1.25 system-ui,sans-serif;letter-spacing:0}
+.battle-instruments #missionHud{display:grid;text-align:left;gap:2px}
+.battle-instruments #missionHud span{max-width:none}
+.hunter-resource,.battle-exp,.battle-compass,.battle-telemetry{color:var(--soft)}
+.hunter-meters .meter{margin:0;height:4px}.hunter-meters .meter.resource{height:3px}
+.battle-progress{display:grid;gap:3px}
+.battle-mini-meter{border-radius:4px;height:4px;background:linear-gradient(90deg,#bda5ff 0 var(--fill,0%),#353344 var(--fill,0%) 100%)}
+.battle-telemetry{display:grid;justify-content:end;text-align:right;gap:2px;font-variant-numeric:tabular-nums}
+.hunter-count:empty,.battle-compass:empty{display:none}
+.battle-boss{padding:3px 9px;display:grid;grid-template-columns:auto minmax(50px,1fr) auto;align-items:center;gap:9px;color:#ffd2c1;font-size:.76rem;line-height:1.1;background:#201a23;border-radius:3px}
+.boss-phase{grid-column:3}.boss-meter{grid-area:1 / 2;background:linear-gradient(90deg,#eea38f 0 var(--fill,0%),#44323a var(--fill,0%) 100%)}
+.expedition-shell #arena{min-width:0;min-height:0}
+.battle-deck{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;border:1px solid var(--edge);border-radius:7px;background:var(--panel);padding:7px}
+.battle-rack{grid-row:1;grid-column:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.battle-skill{position:relative;min-width:0;min-height:48px;display:flex;align-items:center;gap:6px;padding:4px 6px 6px;text-align:left;background:#222035;border:1px solid #534860;border-radius:4px;color:#f7f4ff;overflow:hidden;touch-action:manipulation}
+.battle-skill:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,var(--accent,#cfb3ff) 0 var(--fill,0%),transparent var(--fill,0%) 100%)}
+.battle-skill[data-state="ready"]{border-color:#77618a}
+.battle-skill[data-action="r"][data-state="ready"]{background:#35283d;border-color:#baa177}
+.battle-skill[data-state="cooldown"] .battle-skill-art,.battle-skill[data-state="empty"] .battle-skill-art{opacity:.55}
+.battle-skill-art{width:30px;height:30px;object-fit:contain;flex:none}
+.battle-shortcut,.tool-key{pointer-events:none;font:700 .69rem/1.1 ui-monospace,monospace;color:#eee6ff}
+.battle-shortcut{position:absolute;top:3px;left:3px;min-width:13px;text-align:center;border-radius:2px;background:#11101ed9}
+.battle-skill-detail{display:grid;align-content:center;min-width:0;gap:1px}
+.battle-skill-title{font-size:clamp(.72rem,1vw,.88rem);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.battle-skill-state,.battle-skill-info{font-size:.70rem;line-height:1.15;color:#c2bdd2;font-variant-numeric:tabular-nums}
+.battle-skill[data-state="ready"] .battle-skill-state{color:#d8c6ff}
+.expedition-shell #touch{position:static;inset:auto;grid-row:1;grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:auto}
+.battle-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.expedition-shell #touch button{width:auto;height:auto;margin:0;min-height:26px;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 5px;background:#202031;border:1px solid #504a60;border-radius:4px;color:#ddd9e8;font-size:.73rem;touch-action:manipulation}
+.expedition-shell #stick{display:none}
+.battle-conditions{grid-column:1/-1;color:#beb5cd;font-size:.72rem;text-align:center}
+.battle-conditions:empty,.expedition-shell .battle-bottom{display:none}
+.battle-signal{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);max-width:48%;height:100%;display:flex;align-items:center;gap:7px;padding:0 8px;z-index:1;background:#1f1c32;border-inline:1px solid var(--accent);color:#f8e9ff;font-size:clamp(.72rem,1.1vw,.91rem)}
+.signal-portrait{height:100%;max-width:74px;object-fit:cover;object-position:center 31%}
+.expedition-shell #overlay .overlay-card{max-height:96%;overflow-y:auto}
+@media(pointer:coarse){
+  .expedition-shell #stick{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:50%;border:1px solid #90849c;background:#242334;touch-action:none}
+  .expedition-shell #stick i{position:static;width:26px;height:26px;display:block;border-radius:50%;background:#c6b4e2}
+  .expedition-shell #touch button{min-height:44px;min-width:44px}
+}
+@media(max-width:640px) and (orientation:portrait){
+  .expedition-shell{width:100%;padding:8px max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));gap:6px}
+  .battle-instruments{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:5px 9px;padding:7px}
+  .battle-instruments .hud span,.battle-instruments #goalNow,.battle-instruments #clock,.battle-exp{font-size:.75rem}
+  .battle-progress{grid-template-columns:auto 1fr;align-items:center;gap:3px 6px}.battle-progress .battle-mini-meter{grid-column:1/-1}
+  .battle-telemetry{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:.7rem}
+  .battle-skill-art{width:24px;height:24px}.battle-shortcut{top:4px;left:4px}
+  .battle-rack{grid-column:1/-1;gap:4px}.battle-skill{display:grid;justify-items:center;text-align:center;padding:5px 2px 7px}
+  .battle-skill-detail{width:100%;gap:2px}.battle-skill-info{font-size:.65rem}
+  .battle-skill-title{font-size:.73rem}.battle-skill-state{font-size:.73rem}
+  .expedition-shell #touch{grid-column:1/-1;grid-row:2;gap:8px}
+  .battle-tools{grid-template-columns:repeat(4,minmax(0,1fr));flex:1}
+  .expedition-shell #touch button{flex-direction:column;gap:2px;min-height:48px;font-size:.74rem}
+  .expedition-shell #touch kbd:empty{display:none}
+  .battle-deck{gap:7px;padding:7px}.battle-conditions{grid-row:3}
+  .battle-signal{max-width:52%;font-size:.75rem}.signal-portrait{max-width:42px}
+  .expedition-shell #overlay{position:fixed;inset:0;z-index:14;padding:14px}
+  .expedition-shell #overlay .overlay-card{max-height:88dvh;padding:16px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .expedition-shell{
+    box-sizing:border-box;width:100%;height:100dvh;max-height:100dvh;margin:0;
+    padding:3px max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+    grid-template-columns:105px minmax(0,1fr) 118px;grid-template-rows:32px auto auto minmax(0,1fr) auto;
+    gap:3px 5px;
+  }
+  .expedition-shell .battle-top{grid-area:1/1/2/-1;min-height:0}
+  .battle-top .eyebrow{display:none}.expedition-shell #pauseBtn{height:31px;min-height:30px}
+  .battle-instruments{grid-area:2/1/3/-1;padding:3px 7px;grid-template-columns:minmax(130px,1fr) minmax(140px,1.8fr) minmax(80px,.9fr) minmax(58px,.6fr);gap:7px}
+  .battle-portrait{width:24px;height:30px}.hunter-meters{grid-template-columns:auto 1fr;gap:2px 4px}.hunter-meters #hudName{grid-column:1}.hunter-meters .meter{grid-column:2;min-width:14px}.hunter-meters .resource{grid-row:2}.hunter-meters #hpLabel{grid-column:1;grid-row:2}.hunter-resource{grid-column:1/-1}
+  .battle-boss{grid-area:3/1/4/-1;padding:2px 7px}
+  .expedition-shell #arena{grid-area:4/2/6/3;align-self:stretch;width:100%;height:100%;aspect-ratio:auto}
+  .battle-deck,.expedition-shell #touch{display:contents}
+  .battle-rack{grid-area:4/3/6/4;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:3px;align-self:stretch}
+  .battle-skill{padding:2px 4px;min-height:0;gap:4px}.battle-skill-art{width:23px;height:23px}.battle-skill-info{font-size:.64rem}.battle-skill-title,.battle-skill-state{font-size:.72rem}
+  .expedition-shell #stick{grid-area:4/1/5/2;align-self:center;justify-self:center}
+  .battle-tools{grid-area:5/1/6/2;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .expedition-shell #touch button{min-height:44px;min-width:0;flex-direction:column;gap:1px;font-size:.7rem;padding:1px}
+  .battle-conditions{display:none}
+  .expedition-shell #overlay{position:fixed;inset:0;z-index:14}
+  .expedition-shell #overlay .overlay-card{max-height:92dvh}
+}
+@media(max-width:570px) and (orientation:landscape){
+  .expedition-shell{grid-template-columns:88px minmax(0,1fr) 86px}
+  .battle-instruments{grid-template-columns:1fr 1.3fr .7fr}.battle-telemetry{display:none}
+  .battle-skill-art{width:18px;height:18px}
+}
+
+/* Reserve the action deck before sizing the arena for desktop windows. */
+@media(min-width:641px) and (min-height:561px){
+  .expedition-shell{
+    box-sizing:border-box;height:100dvh;max-height:100dvh;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"heading" "instruments" "boss" "arena" "deck";
+  }
+  .expedition-shell .battle-top{grid-area:heading}
+  .expedition-shell .battle-instruments{grid-area:instruments}
+  .expedition-shell .battle-boss{grid-area:boss}
+  .expedition-shell #arena{grid-area:arena;width:100%;height:100%;aspect-ratio:auto}
+  .expedition-shell .battle-deck{grid-area:deck}
+}

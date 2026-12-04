@@ -1,0 +1,867 @@
+{
+  "method": "No save fixtures. Each hunter starts level 1 on NORMAL with economy, XP, training and gear acquired by ordinary game actions. Completes story, then repeatedly runs E-grade gates until eligible for the four hunter trials. Rewards and progression only through production settlement.",
+  "rows": [
+    {
+      "hunter": "jinwoo",
+      "storyCleared": 13,
+      "finalLevel": 83,
+      "finalTier": 4,
+      "story": [
+        {
+          "chapter": 1,
+          "won": true
+        },
+        {
+          "chapter": 2,
+          "won": true
+        },
+        {
+          "chapter": 3,
+          "won": true
+        },
+        {
+          "chapter": 4,
+          "won": true
+        },
+        {
+          "chapter": 5,
+          "won": true
+        },
+        {
+          "chapter": 6,
+          "won": true
+        },
+        {
+          "chapter": 7,
+          "won": true
+        },
+        {
+          "chapter": 8,
+          "won": true
+        },
+        {
+          "chapter": 9,
+          "won": true
+        },
+        {
+          "chapter": 10,
+          "won": true
+        },
+        {
+          "chapter": 11,
+          "won": true
+        },
+        {
+          "chapter": 12,
+          "won": true
+        },
+        {
+          "chapter": 13,
+          "won": true
+        }
+      ],
+      "farm": [
+        {
+          "won": true,
+          "kills": 1618,
+          "seconds": 477.97,
+          "levelFrom": 63,
+          "levelTo": 66
+        },
+        {
+          "won": true,
+          "kills": 1614,
+          "seconds": 476.68,
+          "levelFrom": 66,
+          "levelTo": 69
+        },
+        {
+          "won": true,
+          "kills": 1620,
+          "seconds": 476.2,
+          "levelFrom": 69,
+          "levelTo": 72
+        },
+        {
+          "won": true,
+          "kills": 1619,
+          "seconds": 477.57,
+          "levelFrom": 72,
+          "levelTo": 74
+        },
+        {
+          "won": true,
+          "kills": 1616,
+          "seconds": 477.67,
+          "levelFrom": 74,
+          "levelTo": 76
+        },
+        {
+          "won": true,
+          "kills": 1620,
+          "seconds": 477.02,
+          "levelFrom": 76,
+          "levelTo": 78
+        },
+        {
+          "won": true,
+          "kills": 1612,
+          "seconds": 477.45,
+          "levelFrom": 78,
+          "levelTo": 81
+        }
+      ],
+      "trials": [
+        {
+          "tier": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 22,
+            "xp": 36,
+            "knownSkills": 7,
+            "ownedItems": 18
+          },
+          "after": {
+            "level": 30,
+            "xp": 99,
+            "knownSkills": 7,
+            "ownedItems": 22
+          },
+          "tierAfter": 1,
+          "seconds": 310.62
+        },
+        {
+          "tier": 2,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 41,
+            "xp": 103,
+            "knownSkills": 7,
+            "ownedItems": 32
+          },
+          "after": {
+            "level": 45,
+            "xp": 638,
+            "knownSkills": 7,
+            "ownedItems": 36
+          },
+          "tierAfter": 2,
+          "seconds": 342.42
+        },
+        {
+          "tier": 3,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 60,
+            "xp": 1056,
+            "knownSkills": 7,
+            "ownedItems": 51
+          },
+          "after": {
+            "level": 63,
+            "xp": 1031,
+            "knownSkills": 7,
+            "ownedItems": 55
+          },
+          "tierAfter": 3,
+          "seconds": 379.02
+        },
+        {
+          "tier": 4,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 81,
+            "xp": 185,
+            "knownSkills": 7,
+            "ownedItems": 83
+          },
+          "after": {
+            "level": 83,
+            "xp": 1297,
+            "knownSkills": 7,
+            "ownedItems": 87
+          },
+          "tierAfter": 4,
+          "seconds": 405.13
+        }
+      ]
+    },
+    {
+      "hunter": "haein",
+      "storyCleared": 10,
+      "finalLevel": 83,
+      "finalTier": 4,
+      "story": [
+        {
+          "chapter": 1,
+          "won": true
+        },
+        {
+          "chapter": 2,
+          "won": true
+        },
+        {
+          "chapter": 3,
+          "won": true
+        },
+        {
+          "chapter": 4,
+          "won": true
+        },
+        {
+          "chapter": 5,
+          "won": true
+        },
+        {
+          "chapter": 6,
+          "won": true
+        },
+        {
+          "chapter": 7,
+          "won": true
+        },
+        {
+          "chapter": 8,
+          "won": true
+        },
+        {
+          "chapter": 9,
+          "won": true
+        },
+        {
+          "chapter": 10,
+          "won": true
+        }
+      ],
+      "farm": [
+        {
+          "won": true,
+          "kills": 1615,
+          "seconds": 479.02,
+          "levelFrom": 57,
+          "levelTo": 61
+        },
+        {
+          "won": true,
+          "kills": 1567,
+          "seconds": 478.85,
+          "levelFrom": 63,
+          "levelTo": 66
+        },
+        {
+          "won": true,
+          "kills": 1595,
+          "seconds": 480,
+          "levelFrom": 66,
+          "levelTo": 69
+        },
+        {
+          "won": true,
+          "kills": 1597,
+          "seconds": 479.05,
+          "levelFrom": 69,
+          "levelTo": 72
+        },
+        {
+          "won": true,
+          "kills": 1606,
+          "seconds": 477.12,
+          "levelFrom": 72,
+          "levelTo": 74
+        },
+        {
+          "won": true,
+          "kills": 1606,
+          "seconds": 478.85,
+          "levelFrom": 74,
+          "levelTo": 76
+        },
+        {
+          "won": true,
+          "kills": 1607,
+          "seconds": 478.52,
+          "levelFrom": 76,
+          "levelTo": 78
+        },
+        {
+          "won": true,
+          "kills": 1573,
+          "seconds": 478.53,
+          "levelFrom": 78,
+          "levelTo": 81
+        }
+      ],
+      "trials": [
+        {
+          "tier": 1,
+          "won": false,
+          "reason": "목표 상실",
+          "before": {
+            "level": 20,
+            "xp": 58,
+            "knownSkills": 7,
+            "ownedItems": 7
+          },
+          "after": {
+            "level": 26,
+            "xp": 149,
+            "knownSkills": 7,
+            "ownedItems": 11
+          },
+          "tierAfter": 0,
+          "seconds": 221.75
+        },
+        {
+          "tier": 1,
+          "won": false,
+          "reason": "목표 상실",
+          "before": {
+            "level": 29,
+            "xp": 125,
+            "knownSkills": 7,
+            "ownedItems": 15
+          },
+          "after": {
+            "level": 34,
+            "xp": 134,
+            "knownSkills": 7,
+            "ownedItems": 19
+          },
+          "tierAfter": 0,
+          "seconds": 263.13
+        },
+        {
+          "tier": 1,
+          "won": false,
+          "reason": "목표 상실",
+          "before": {
+            "level": 36,
+            "xp": 595,
+            "knownSkills": 7,
+            "ownedItems": 22
+          },
+          "after": {
+            "level": 41,
+            "xp": 160,
+            "knownSkills": 7,
+            "ownedItems": 26
+          },
+          "tierAfter": 0,
+          "seconds": 287.93
+        },
+        {
+          "tier": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 43,
+            "xp": 407,
+            "knownSkills": 7,
+            "ownedItems": 29
+          },
+          "after": {
+            "level": 47,
+            "xp": 78,
+            "knownSkills": 7,
+            "ownedItems": 33
+          },
+          "tierAfter": 1,
+          "seconds": 308.65
+        },
+        {
+          "tier": 2,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 49,
+            "xp": 355,
+            "knownSkills": 7,
+            "ownedItems": 35
+          },
+          "after": {
+            "level": 52,
+            "xp": 926,
+            "knownSkills": 7,
+            "ownedItems": 39
+          },
+          "tierAfter": 2,
+          "seconds": 347
+        },
+        {
+          "tier": 3,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 61,
+            "xp": 53,
+            "knownSkills": 7,
+            "ownedItems": 49
+          },
+          "after": {
+            "level": 63,
+            "xp": 1433,
+            "knownSkills": 7,
+            "ownedItems": 53
+          },
+          "tierAfter": 3,
+          "seconds": 380.93
+        },
+        {
+          "tier": 4,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 81,
+            "xp": 83,
+            "knownSkills": 7,
+            "ownedItems": 81
+          },
+          "after": {
+            "level": 83,
+            "xp": 1081,
+            "knownSkills": 7,
+            "ownedItems": 85
+          },
+          "tierAfter": 4,
+          "seconds": 405.53
+        }
+      ]
+    },
+    {
+      "hunter": "jongin",
+      "storyCleared": 10,
+      "finalLevel": 83,
+      "finalTier": 4,
+      "story": [
+        {
+          "chapter": 1,
+          "won": true
+        },
+        {
+          "chapter": 2,
+          "won": true
+        },
+        {
+          "chapter": 3,
+          "won": true
+        },
+        {
+          "chapter": 4,
+          "won": true
+        },
+        {
+          "chapter": 5,
+          "won": true
+        },
+        {
+          "chapter": 6,
+          "won": true
+        },
+        {
+          "chapter": 7,
+          "won": true
+        },
+        {
+          "chapter": 8,
+          "won": true
+        },
+        {
+          "chapter": 9,
+          "won": true
+        },
+        {
+          "chapter": 10,
+          "won": true
+        }
+      ],
+      "farm": [
+        {
+          "won": true,
+          "kills": 1614,
+          "seconds": 479.32,
+          "levelFrom": 51,
+          "levelTo": 55
+        },
+        {
+          "won": true,
+          "kills": 1611,
+          "seconds": 477.92,
+          "levelFrom": 55,
+          "levelTo": 59
+        },
+        {
+          "won": true,
+          "kills": 1605,
+          "seconds": 479.02,
+          "levelFrom": 59,
+          "levelTo": 62
+        },
+        {
+          "won": true,
+          "kills": 1600,
+          "seconds": 477.5,
+          "levelFrom": 65,
+          "levelTo": 68
+        },
+        {
+          "won": true,
+          "kills": 1618,
+          "seconds": 478.52,
+          "levelFrom": 68,
+          "levelTo": 71
+        },
+        {
+          "won": true,
+          "kills": 1607,
+          "seconds": 478.02,
+          "levelFrom": 71,
+          "levelTo": 73
+        },
+        {
+          "won": true,
+          "kills": 1613,
+          "seconds": 477.68,
+          "levelFrom": 73,
+          "levelTo": 76
+        },
+        {
+          "won": true,
+          "kills": 1614,
+          "seconds": 477.22,
+          "levelFrom": 76,
+          "levelTo": 78
+        },
+        {
+          "won": true,
+          "kills": 1615,
+          "seconds": 478.35,
+          "levelFrom": 78,
+          "levelTo": 80
+        }
+      ],
+      "trials": [
+        {
+          "tier": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 20,
+            "xp": 32,
+            "knownSkills": 7,
+            "ownedItems": 10
+          },
+          "after": {
+            "level": 30,
+            "xp": 177,
+            "knownSkills": 7,
+            "ownedItems": 14
+          },
+          "tierAfter": 1,
+          "seconds": 312.52
+        },
+        {
+          "tier": 2,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 41,
+            "xp": 131,
+            "knownSkills": 7,
+            "ownedItems": 26
+          },
+          "after": {
+            "level": 46,
+            "xp": 110,
+            "knownSkills": 7,
+            "ownedItems": 30
+          },
+          "tierAfter": 2,
+          "seconds": 344.3
+        },
+        {
+          "tier": 3,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 62,
+            "xp": 1415,
+            "knownSkills": 7,
+            "ownedItems": 49
+          },
+          "after": {
+            "level": 65,
+            "xp": 1611,
+            "knownSkills": 7,
+            "ownedItems": 53
+          },
+          "tierAfter": 3,
+          "seconds": 378.48
+        },
+        {
+          "tier": 4,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 80,
+            "xp": 1302,
+            "knownSkills": 7,
+            "ownedItems": 77
+          },
+          "after": {
+            "level": 83,
+            "xp": 307,
+            "knownSkills": 7,
+            "ownedItems": 81
+          },
+          "tierAfter": 4,
+          "seconds": 402.37
+        }
+      ]
+    },
+    {
+      "hunter": "yoonho",
+      "storyCleared": 10,
+      "finalLevel": 83,
+      "finalTier": 4,
+      "story": [
+        {
+          "chapter": 1,
+          "won": true
+        },
+        {
+          "chapter": 2,
+          "won": true
+        },
+        {
+          "chapter": 3,
+          "won": true
+        },
+        {
+          "chapter": 4,
+          "won": true
+        },
+        {
+          "chapter": 5,
+          "won": true
+        },
+        {
+          "chapter": 6,
+          "won": true
+        },
+        {
+          "chapter": 7,
+          "won": true
+        },
+        {
+          "chapter": 8,
+          "won": true
+        },
+        {
+          "chapter": 9,
+          "won": true
+        },
+        {
+          "chapter": 10,
+          "won": true
+        }
+      ],
+      "farm": [
+        {
+          "won": true,
+          "kills": 1604,
+          "seconds": 481.67,
+          "levelFrom": 57,
+          "levelTo": 60
+        },
+        {
+          "won": true,
+          "kills": 1597,
+          "seconds": 479.32,
+          "levelFrom": 63,
+          "levelTo": 66
+        },
+        {
+          "won": true,
+          "kills": 1596,
+          "seconds": 480.05,
+          "levelFrom": 66,
+          "levelTo": 69
+        },
+        {
+          "won": true,
+          "kills": 1605,
+          "seconds": 480.83,
+          "levelFrom": 69,
+          "levelTo": 71
+        },
+        {
+          "won": true,
+          "kills": 1613,
+          "seconds": 479.62,
+          "levelFrom": 71,
+          "levelTo": 74
+        },
+        {
+          "won": true,
+          "kills": 1599,
+          "seconds": 479.42,
+          "levelFrom": 74,
+          "levelTo": 76
+        },
+        {
+          "won": true,
+          "kills": 1602,
+          "seconds": 480.75,
+          "levelFrom": 76,
+          "levelTo": 78
+        },
+        {
+          "won": true,
+          "kills": 1596,
+          "seconds": 478.52,
+          "levelFrom": 78,
+          "levelTo": 80
+        }
+      ],
+      "trials": [
+        {
+          "tier": 1,
+          "won": false,
+          "reason": "목표 상실",
+          "before": {
+            "level": 20,
+            "xp": 188,
+            "knownSkills": 8,
+            "ownedItems": 8
+          },
+          "after": {
+            "level": 26,
+            "xp": 333,
+            "knownSkills": 8,
+            "ownedItems": 12
+          },
+          "tierAfter": 0,
+          "seconds": 220.37
+        },
+        {
+          "tier": 1,
+          "won": false,
+          "reason": "목표 상실",
+          "before": {
+            "level": 29,
+            "xp": 273,
+            "knownSkills": 8,
+            "ownedItems": 16
+          },
+          "after": {
+            "level": 34,
+            "xp": 15,
+            "knownSkills": 8,
+            "ownedItems": 20
+          },
+          "tierAfter": 0,
+          "seconds": 240.98
+        },
+        {
+          "tier": 1,
+          "won": false,
+          "reason": "목표 상실",
+          "before": {
+            "level": 36,
+            "xp": 389,
+            "knownSkills": 8,
+            "ownedItems": 23
+          },
+          "after": {
+            "level": 40,
+            "xp": 284,
+            "knownSkills": 8,
+            "ownedItems": 27
+          },
+          "tierAfter": 0,
+          "seconds": 259.55
+        },
+        {
+          "tier": 1,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 42,
+            "xp": 679,
+            "knownSkills": 8,
+            "ownedItems": 29
+          },
+          "after": {
+            "level": 46,
+            "xp": 462,
+            "knownSkills": 8,
+            "ownedItems": 33
+          },
+          "tierAfter": 1,
+          "seconds": 309.38
+        },
+        {
+          "tier": 2,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 48,
+            "xp": 757,
+            "knownSkills": 8,
+            "ownedItems": 34
+          },
+          "after": {
+            "level": 52,
+            "xp": 355,
+            "knownSkills": 8,
+            "ownedItems": 38
+          },
+          "tierAfter": 2,
+          "seconds": 347.47
+        },
+        {
+          "tier": 3,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 60,
+            "xp": 990,
+            "knownSkills": 8,
+            "ownedItems": 47
+          },
+          "after": {
+            "level": 63,
+            "xp": 971,
+            "knownSkills": 8,
+            "ownedItems": 51
+          },
+          "tierAfter": 3,
+          "seconds": 380.53
+        },
+        {
+          "tier": 4,
+          "won": true,
+          "reason": "목표 달성",
+          "before": {
+            "level": 80,
+            "xp": 2166,
+            "knownSkills": 8,
+            "ownedItems": 79
+          },
+          "after": {
+            "level": 83,
+            "xp": 859,
+            "knownSkills": 8,
+            "ownedItems": 83
+          },
+          "tierAfter": 4,
+          "seconds": 409.1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "timestamp": "2026-12-04T03:38:48.792Z",
+  "checks": [
+    {
+      "name": "Desktop input and settings",
+      "status": "pass",
+      "result": {
+        "rapidPause": {
+          "states": [
+            "paused",
+            "running",
+            "paused",
+            "running",
+            "paused",
+            "running",
+            "paused",
+            "running",
+            "paused",
+            "running"
+          ],
+          "ms": 427
+        },
+        "keyboard": {
+          "rebound": "Q→Z",
+          "attempts": 2,
+          "rapid": 10,
+          "rapidMs": 241
+        },
+        "pause": {
+          "focus": "resumeBtn",
+          "time": 0.6166666666666669,
+          "allCooldownsFrozen": true
+        },
+        "layouts": [
+          {
+            "width": 1366,
+            "height": 768,
+            "overflow": 0,
+            "canvas": {
+              "x": 205.765625,
+              "y": 169.96875,
+              "width": 954.453125,
+              "height": 484.28125,
+              "bottom": 654.25,
+              "right": 1160.21875
+            },
+            "controls": []
+          },
+          {
+            "width": 1920,
+            "height": 1080,
+            "overflow": 0,
+            "canvas": {
+              "x": 221,
+              "y": 171.96875,
+              "width": 1478,
+              "height": 794.28125,
+              "bottom": 966.25,
+              "right": 1699
+            },
+            "controls": []
+          },
+          {
+            "width": 1366,
+            "height": 768,
+            "overflow": 0,
+            "canvas": {
+              "x": 205.765625,
+              "y": 169.96875,
+              "width": 954.453125,
+              "height": 484.28125,
+              "bottom": 654.25,
+              "right": 1160.21875
+            },
+            "controls": []
+          }
+        ],
+        "settingsPersisted": true
+      }
+    },
+    {
+      "name": "Legacy migration, reload and isolation",
+      "status": "pass",
+      "result": {
+        "importedHunter": "haein",
+        "nextChapter": 4,
+        "otherNextChapter": 1,
+        "originalV1Intact": true
+      }
+    },
+    {
+      "name": "Focus loss, defeat and retry",
+      "status": "pass",
+      "result": {
+        "focusEvents": [
+          [
+            "blur",
+            true
+          ],
+          [
+            "focus",
+            true
+          ]
+        ],
+        "pauseSeconds": 0.36666666666666664,
+        "defeatSeconds": 12.30000000000019,
+        "restartSeconds": 0.08333333333333333,
+        "restoredHP": 100
+      }
+    },
+    {
+      "name": "Mobile orientation and skills",
+      "status": "pass",
+      "result": {
+        "landscape": [
+          {
+            "k": "#stick",
+            "x": 25.5,
+            "y": 164.796875,
+            "w": 64,
+            "h": 64,
+            "within": true
+          },
+          {
+            "k": "[data-action=\"q\"]",
+            "x": 721,
+            "y": 100.609375,
+            "w": 118,
+            "h": 69.09375,
+            "within": true
+          },
+          {
+            "k": "[data-action=\"w\"]",
+            "x": 721,
+            "y": 172.703125,
+            "w": 118,
+            "h": 69.09375,
+            "within": true
+          },
+          {
+            "k": "[data-action=\"e\"]",
+            "x": 721,
+            "y": 244.796875,
+            "w": 118,
+            "h": 69.09375,
+            "within": true
+          },
+          {
+            "k": "[data-action=\"r\"]",
+            "x": 721,
+            "y": 316.890625,
+            "w": 118,
+            "h": 69.109375,
+            "within": true
+          },
+          {
+            "k": "[data-action=\"dodge\"]",
+            "x": 5,
+            "y": 296,
+            "w": 51.5,
+            "h": 44,
+            "within": true
+          }
+        ],
+        "portraitCanvas": {
+          "x": 6,
+          "y": 162.609375,
+          "width": 378,
+          "height": 211.75,
+          "bottom": 374.359375,
+          "right": 384
+        },
+        "landscapeTapCasts": 1
+      }
+    },
+    {
+      "name": "Story settlement and next chapter",
+      "status": "pass",
+      "result": {
+        "wins": 1,
+        "losses": 0,
+        "upgrades": 5,
+        "nextChapter": 2,
+        "level": 9,
+        "xp": 71,
+        "gold": 193,
+        "inventory": 3
+      }
+    }
+  ]
+}
