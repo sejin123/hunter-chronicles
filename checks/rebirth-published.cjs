@@ -35,12 +35,13 @@ async function verifyPublished(gameUrl, expectedCommit) {
     await page.locator('#results').getByText(/연속 플레이.*30분 통과/).waitFor();
     assert.equal((await page.goto(source.href)).status(),200);
     assert.equal((await page.locator('code.hash').innerText()).trim(),expectedCommit);
-    const request = page.context().request;
-    const release = await (await request.get(new URL('release.json',game).href)).json();
+    const {release, refs, refStatus}=await page.evaluate(async ([gameMeta,gitInfo])=>{
+      const meta=await fetch(gameMeta),git=await fetch(gitInfo);
+      return {release:await meta.json(),refs:await git.text(),refStatus:git.status};
+    },[new URL('release.json',game).href,new URL('repo.git/info/refs',source).href]);
     assert.equal(release.source,expectedCommit);
-    const refs = await request.get(new URL('repo.git/info/refs',source).href);
-    assert.equal(refs.status(),200);
-    assert((await refs.text()).includes(expectedCommit+'\trefs/heads/main'));
+    assert.equal(refStatus,200);
+    assert(refs.includes(expectedCommit+'\trefs/heads/main'));
     assert.equal(errors.length,0,JSON.stringify(errors));
     console.log(JSON.stringify({classic:classic.href,game:game.href,source:source.href,errors:errors.length}));
   } finally {
