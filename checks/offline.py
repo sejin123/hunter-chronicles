@@ -47,12 +47,23 @@ def adapt_module(file, known_modules):
                 """'url("'+hunterOfflineAsset('art/portraits/'+hunter+'.webp')+'")'""",
             ),
             (
-                """'linear-gradient(0deg,#10101d99,transparent),url("./art/maps/'+mission.map+'.webp")'""",
-                """'linear-gradient(0deg,#10101d99,transparent),url("'+hunterOfflineAsset('art/maps/'+mission.map+'.webp')+'")'""",
+                """url("./art/maps/'+mission.map+'.webp")""",
+                """url("'+hunterOfflineAsset('art/maps/'+mission.map+'.webp')+'")""",
             ),
         ],
         "renderer.js": [
             ("""image.src = `./art/${key}.webp`;""", """image.src = hunterOfflineAsset(`art/${key}.webp`);"""),
+        ],
+        "battle-ui.js": [
+            ("const imageURL = iconURL(slot.icon, key, run.hunter);",
+             "const imageURL = hunterOfflineAsset(iconURL(slot.icon, key, run.hunter));"),
+            ("hud.portrait.src = './art/portraits/' + run.hunter + '.webp';",
+             "hud.portrait.src = hunterOfflineAsset('art/portraits/' + run.hunter + '.webp');"),
+            ("hud.feedbackPortrait.src = './art/portraits/' + (event.hunter || activeRun?.hunter || 'jinwoo') + '.webp';",
+             "hud.feedbackPortrait.src = hunterOfflineAsset('art/portraits/' + (event.hunter || activeRun?.hunter || 'jinwoo') + '.webp');"),
+        ],
+        "hub.js": [
+            ("node.src = './' + path;", "node.src = hunterOfflineAsset(path);"),
         ],
         "library.js": [
             ("image.src = src;", "image.src = hunterOfflineAsset(src);"),
@@ -155,7 +166,9 @@ def pack(dist, output):
     if replaced != 1:
         raise ValueError("The expected application script tag could not be inlined.")
     html = html.replace('class="brand" href="./"', 'class="brand" href="#"', 1)
-    html = re.sub(r'<a\b[^>]*\bhref="(?:\./)?submission\.html"[^>]*>.*?</a>', '', html, flags=re.S)
+    # An exported game can be renamed and moved. Neither release information
+    # nor the separate classic application is available in its parent folder.
+    html = re.sub(r'<a\b[^>]*\bhref="(?:\.\./|(?:\./)?submission\.html)"[^>]*>.*?</a>', '', html, flags=re.S)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(".html.tmp")

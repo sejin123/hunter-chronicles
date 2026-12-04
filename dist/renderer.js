@@ -13,6 +13,8 @@ const PALETTES = {
   jeju_coast: ['#9bc9df', '#0f2135'], insect_hive: ['#dda6ff', '#200f32'],
   monarch_battlefield: ['#12d5f5', '#0d152c'],
 };
+const AURA = {jinwoo:'#ba99ff',haein:'#ffe9a5',jongin:'#ff925b',yoonho:'#c4ecff'};
+const FX_LIFETIME = .55;
 const BASE_PALETTE = ['#93bfff', '#11192e'];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const phaseOf = ({ remaining = 0, duration = 1 }) => clamp(1 - remaining / Math.max(0.001, duration), 0, 1);
@@ -78,6 +80,12 @@ export class Renderer {
     this.pose = new WeakMap();
     this.layers = [];
     this.damage = [];
+    this.bursts = [];
+    this.shakeThrough = 0;
+    this.stillThrough = 0;
+    this.eventDamage = false;
+    this.quality = 1;
+    this.frameCost = 0;
     this.lastRun = null;
     this.cssWidth = 0;
     this.cssHeight = 0;
@@ -132,7 +140,7 @@ export class Renderer {
   worldTransform(width, height) {
     const viewWidth = this.cssWidth || this.canvas.clientWidth || width;
     const viewHeight = this.cssHeight || this.canvas.clientHeight || height;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(this.quality === 0 ? 1 : 2, window.devicePixelRatio || 1);
     const pixelWidth = Math.max(1, Math.round(viewWidth * dpr));
     const pixelHeight = Math.max(1, Math.round(viewHeight * dpr));
     if (this.canvas.width !== pixelWidth || this.canvas.height !== pixelHeight) {
@@ -384,7 +392,7 @@ export class Renderer {
       state = { hp: entity.hp, time, sinceAttack: -1, flip: false, x: entity.x, y: entity.y };
       this.pose.set(entity, state);
     }
-    if (Number.isFinite(entity.hp) && entity.hp < state.hp && this.damage.length < 40) {
+    if (!this.eventDamage && this.showNumbers && Number.isFinite(entity.hp) && entity.hp < state.hp && this.damage.length < 40) {
       this.damage.push({ x: entity.x, y: entity.y, value: Math.max(1, Math.round(state.hp - entity.hp)), time });
     }
     const dx = entity.x - state.x;
@@ -413,7 +421,8 @@ export class Renderer {
     const shadow = layer === 'shadow';
     const boss = !player && unit.boss;
     const { x, y, r = 12 } = unit;
-    const pose = this.unitPose(unit, time, reduced);
+    const holdPose = !reduced && this.stillThrough > time;
+    const pose = this.unitPose(unit, holdPose ? this.stillThrough - .045 : time, reduced);
     const hunter = unit.transformed ? 'beast' : this.hunterId(run);
     const spriteId = unit.sprite ?? unit.id ?? unit.type;
     const image = player
@@ -422,7 +431,8 @@ export class Renderer {
     const height = player ? (unit.transformed ? 70 : 61) : boss ? clamp(r * 2.8, 78, 126)
       : clamp(r * (shadow ? 2.5 : 2.75), 35, 72);
     const foot = y + r * 0.18 + pose.bob;
-    const teamColor = player ? '#b9b8ff' : shadow ? '#9c8cf8' : boss ? '#ffa07e' : '#ff8297';
+    const tier = player ? run.profile?.promotion?.tier || 0 : 0;
+    const teamColor = player ? AURA[run.hunter] || '#b9b8ff' : shadow ? '#9c8cf8' : boss ? '#ffa07e' : '#ff8297';
     this.groundShadow(x, y, r * (boss ? 1.32 : 1.17), player ? 0.7 : 0.58);
     if (player || shadow || boss || unit.elite) {
       oval(ctx, x, y, r * 1.08, r * 0.58);
@@ -431,6 +441,23 @@ export class Renderer {
       ctx.lineWidth = player ? 1.8 : 1.3;
       ctx.fill();
       ctx.stroke();
+    }
+    if (tier > 0) {
+      // Each advancement adds a separate rune to the hunter's permanent aura.
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, .55);
+      ctx.strokeStyle = teamColor;
+      ctx.globalAlpha = .85;
+      ctx.lineWidth = 1.6;
+      const angle = reduced ? 0 : time * .45;
+      for (let i = 0; i < tier; i++) {
+        const a = angle + i * TAU / tier;
+        ctx.beginPath(); ctx.arc(0,0,r*1.55,a,a+.72); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(Math.cos(a)*r*1.4,Math.sin(a)*r*1.4);
+        ctx.lineTo(Math.cos(a)*r*1.74,Math.sin(a)*r*1.74); ctx.stroke();
+      }
+      ctx.restore();
     }
     if (player && unit.invulnerable) {
       oval(ctx, x, y - r * 0.1, r * 1.4, r * 0.91);
@@ -444,8 +471,8 @@ export class Renderer {
       ctx.globalAlpha = 1;
     }
     if (image) {
-      if (unit.hurt && !reduced) ctx.filter = 'brightness(1.65) saturate(0.82)';
-      if (!player && unit.attacking && !reduced) ctx.filter = shadow ? 'brightness(1.35)' : 'brightness(1.24) saturate(1.35)';
+      if (unit.hurt && !reduced && this.quality) ctx.filter = 'brightness(1.65) saturate(0.82)';
+      if (!player && unit.attacking && !reduced && this.quality) ctx.filter = shadow ? 'brightness(1.35)' : 'brightness(1.24) saturate(1.35)';
       this.sprite(image, x, foot, height, pose.flip);
       ctx.filter = 'none';
     } else {
@@ -535,7 +562,7 @@ export class Renderer {
       ctx.drawImage(image, -width / 2, -size / 2, width, size);
       ctx.restore();
     }
-    if (!reduced) {
+    if (!reduced && this.showParticles && this.quality) {
       const count = skill || shadow ? 10 : 5;
       const span = clamp(radius * 0.78, 9, 54);
       ctx.lineWidth = 1.25;
@@ -556,9 +583,60 @@ export class Renderer {
     }
   }
 
+  onBattleEvent(event) {
+    if (!event || !Number.isFinite(event.time)) return;
+    const {type, x, y, time} = event;
+    const located = Number.isFinite(x) && Number.isFinite(y);
+    if ((type === 'hit' || type === 'hurt') && located) {
+      this.eventDamage = true;
+      if (this.showNumbers !== false && this.damage.length < 52) {
+        this.damage.push({x, y, time, value:Math.max(1,Math.round(event.damage || 0)),
+          critical:event.critical === true, incoming:type === 'hurt'});
+      }
+    }
+    const impact = type === 'ultimate' || type === 'kill' && event.boss || type === 'hit' && event.critical;
+    if (impact || type === 'hurt') this.shakeThrough = time + (impact ? .12 : .07);
+    if (impact) this.stillThrough = time + .045;
+    if (this.showParticles !== false && located && this.bursts.length < 32 &&
+        (type === 'kill' || type === 'ultimate' || type === 'perfectDodge')) {
+      this.bursts.push({x,y,time,large:type === 'ultimate' || event.boss,
+        color:type === 'kill' && event.boss ? '#ffd28b' : AURA[event.hunter] || '#dfd4ff'});
+    }
+  }
+
+  drawBursts(time, reduced) {
+    const ctx = this.ctx;
+    let pending = 0;
+    for (const burst of this.bursts) {
+      const age = (time - burst.time) / FX_LIFETIME;
+      if (age < 0 || age >= 1) continue;
+      this.bursts[pending++] = burst;
+      if (reduced || !this.showParticles || !this.quality) continue;
+      const radius = (burst.large ? 52 : 17) * (.25 + age);
+      const count = burst.large ? 9 : 4;
+      ctx.globalAlpha = (1-age)*.8;
+      ctx.strokeStyle = burst.color;
+      ctx.lineWidth = burst.large ? 2.2 : 1.4;
+      ctx.beginPath();
+      for (let i=0;i<count;i++) {
+        const a = i * TAU / count + burst.x;
+        const dx = Math.cos(a), dy = Math.sin(a);
+        ctx.moveTo(burst.x + dx*radius,burst.y + dy*radius);
+        ctx.lineTo(burst.x + dx*(radius+5),burst.y + dy*(radius+5));
+      }
+      ctx.stroke();
+    }
+    this.bursts.length = pending;
+    ctx.globalAlpha = 1;
+  }
+
   drawDamage(time, reduced) {
     const ctx = this.ctx;
-    this.damage = this.damage.filter(mark => time - mark.time < 0.63);
+    let pending = 0;
+    for (const mark of this.damage) {
+      if (this.showNumbers && time >= mark.time && time - mark.time < .63) this.damage[pending++] = mark;
+    }
+    this.damage.length = pending;
     if (!this.damage.length) return;
     ctx.font = '700 14px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -570,19 +648,31 @@ export class Renderer {
     for (const mark of this.damage) {
       const age = clamp((time - mark.time) / 0.63, 0, 1);
       const y = mark.y - 38 - (reduced ? 0 : age * 23);
+      ctx.fillStyle = mark.critical ? '#ffda82' : mark.incoming ? '#ff9fa7' : '#f1eaff';
+      ctx.font = mark.critical ? '850 17px system-ui, sans-serif' : '700 14px system-ui, sans-serif';
+      const label = (mark.critical ? '✦ ' : mark.incoming ? '−' : '') + mark.value;
       ctx.globalAlpha = Math.min(1, (1 - age) * 2.7);
-      ctx.strokeText(mark.value, mark.x + 8, y);
-      ctx.fillText(mark.value, mark.x + 8, y);
+      ctx.strokeText(label, mark.x + 8, y);
+      ctx.fillText(label, mark.x + 8, y);
     }
     ctx.globalAlpha = 1;
   }
 
-  draw(run, { reducedMotion = false } = {}) {
+  draw(run, { reducedMotion = false, shake = true, damageNumbers = true, particles = true } = {}) {
     if (!run?.player) return;
+    const begin = performance.now();
+    this.showNumbers = damageNumbers !== false;
+    this.showParticles = particles !== false;
     if (run !== this.lastRun) {
       this.lastRun = run;
       this.pose = new WeakMap();
-      this.damage = [];
+      this.damage.length = 0;
+      this.bursts.length = 0;
+      this.shakeThrough = 0;
+      this.stillThrough = 0;
+      this.eventDamage = false;
+      this.frameCost = 0;
+      this.quality = 1;
       this.preload(run);
     }
     const { width = 960, height = 540, time = 0 } = run;
@@ -592,12 +682,15 @@ export class Renderer {
     ctx.beginPath();
     ctx.rect(0, 0, width, height);
     ctx.clip();
+    if (!reducedMotion && shake && time < this.shakeThrough) {
+      const impulse = clamp((this.shakeThrough-time)*19,0,2.1);
+      ctx.translate(Math.sin(time*113)*impulse,Math.cos(time*97)*impulse);
+    }
     const map = run.activeMap ?? run.map ?? run.chapterInfo?.map;
     const mapId = typeof map === 'string' ? map.split('/').at(-1).replace(/\.(?:webp|png)$/i, '') : '';
     this.drawBackdrop(width, height, mapId, this.asset('maps', map));
     this.drawAmbient(run, width, height, mapId, reducedMotion);
     this.drawObjective(run.objective, time, reducedMotion);
-    for (const effect of run.telegraphs ?? []) this.drawTelegraph(effect, reducedMotion);
     for (const pickup of run.pickups ?? []) this.drawPickup(pickup, time, reducedMotion);
 
     this.layers.length = 0;
@@ -616,8 +709,14 @@ export class Renderer {
     }
     for (const projectile of run.projectiles ?? []) this.drawProjectile(projectile);
     for (const effect of run.effects ?? []) this.drawEffect(effect, run, reducedMotion);
+    this.drawBursts(time, reducedMotion);
     this.drawDamage(time, reducedMotion);
+    // Telegraph outlines and timing stay visible even during a large ultimate.
+    for (const warning of run.telegraphs ?? []) this.drawTelegraph(warning, reducedMotion);
     ctx.restore();
+    this.frameCost = this.frameCost * .94 + (performance.now() - begin) * .06;
+    if (this.frameCost > 15) this.quality = 0;
+    else if (this.frameCost < 7.5) this.quality = 1;
   }
 
   addLayers(units, kind) {

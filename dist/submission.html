@@ -1,200 +1,23 @@
-<!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d16">
-  <title>과제 제출 안내 · 헌터 연대기</title>
-  <link rel="icon" href="data:,">
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: Inter, Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
-      color: #f1eff8;
-      background: #0b0d16;
-      font-synthesis: none;
-      --muted: #bab6ca;
-      --line: #333147;
-      --accent: #d2bcff;
-      --surface: #151724;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; min-width: 0; line-height: 1.65; }
-    a { color: var(--accent); text-underline-offset: .2em; }
-    a:focus-visible { outline: 2px solid #e5d6ff; outline-offset: 5px; border-radius: 3px; }
-    .wrap { width: min(100% - 2.5rem, 66rem); margin-inline: auto; }
-    .top { border-bottom: 1px solid var(--line); background: #10121c; }
-    .top .wrap { min-height: 3.8rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .brand { display: inline-flex; align-items: center; gap: .75rem; color: inherit; text-decoration: none; font-weight: 800; }
-    .brand::before { content: ""; width: .8rem; height: .8rem; transform: rotate(45deg); background: #b18af3; }
-    .top-link { font-size: .9rem; }
-    main { padding-block: 2.25rem 3rem; }
-    .cover {
-      border: 1px solid #443a59;
-      border-radius: .85rem;
-      padding: clamp(1.5rem, 5.5vw, 4rem);
-      background: linear-gradient(86deg, #151225 5%, #151225f7 43%, #15122570),
-                  url("./art/maps/double_dungeon.webp") center 38% / cover, #151225;
-    }
-    h1, h2, h3, p { margin: 0; }
-    h1 { font-size: clamp(2.2rem, 7vw, 4rem); line-height: 1.12; letter-spacing: -.065em; }
-    .cover p { margin-top: .85rem; max-width: 37ch; color: #ddd5ec; }
-    .links { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: .65rem; }
-    .action { padding: .55rem .95rem; border: 1px solid #8b75ac; border-radius: .35rem; text-decoration: none; background: #1b1729; font-weight: 650; }
-    .action.primary { background: #cbb0f9; border-color: #d7c2f9; color: #1d1429; }
-    .action:hover { filter: brightness(1.15); }
-    section { margin-top: 2rem; }
-    h2 { margin-bottom: .75rem; font-size: clamp(1.3rem, 4vw, 1.65rem); line-height: 1.35; letter-spacing: -.025em; }
-    h3 { font-size: 1.02rem; }
-    .list { border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); margin: 0; overflow: hidden; }
-    .line { display: grid; grid-template-columns: minmax(7rem, .24fr) minmax(0, 1fr); gap: .3rem 1rem; padding: .75rem 1rem; }
-    .line + .line { border-top: 1px solid var(--line); }
-    dt { font-weight: 700; }
-    dd { margin: 0; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
-    .evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
-    .evidence article {
-      display: flex; flex-direction: column; gap: .65rem;
-      background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; padding: 1rem;
-    }
-    .evidence article p { color: var(--muted); font-size: .94rem; overflow-wrap: anywhere; }
-    .evidence article .metric { color: #e3d2ff; font-weight: 750; font-variant-numeric: tabular-nums; font-size: 1.13rem; }
-    .evidence article a { margin-top: auto; font-size: .91rem; }
-    .roles { color: var(--muted); margin: 0; padding-inline-start: 1.5rem; }
-    .roles li + li { margin-top: .45rem; }
-    .roles strong { color: #f1eff8; }
-    @media (max-width: 740px) {
-      .evidence { grid-template-columns: 1fr; }
-      .cover { background-image: linear-gradient(85deg, #151225 15%, #151225c9), url("./art/maps/double_dungeon.webp"); }
-    }
-    @media (max-width: 440px) {
-      .wrap { width: calc(100% - 1.5rem); }
-      main { padding-top: 1rem; }
-      .line { grid-template-columns: 1fr; }
-    }
-  </style>
-  <script type="module">
-    const endpoints = {
-      balance: "./evidence/balance.json",
-      pc: "./evidence/browser.json",
-      endurance: "./evidence/browser-endurance.json",
-    };
-
-    const format = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
-    const number = value => format.format(value);
-    const clock = milliseconds => {
-      const seconds = Math.floor(milliseconds / 1000);
-      return `${Math.floor(seconds / 60)}분 ${seconds % 60}초`;
-    };
-
-    function show(id, metric, detail) {
-      document.getElementById(`${id}-metric`).textContent = metric;
-      document.getElementById(`${id}-detail`).textContent = detail;
-    }
-
-    async function load(url) {
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) throw new Error("결과 기록을 불러오지 못했습니다.");
-      return response.json();
-    }
-
-    async function showBalance() {
-      const { change, summary, runs } = await load(endpoints.balance);
-      const { baseline, candidate } = summary;
-      show("balance", `동일 시드 ${runs.length / 2}쌍 · ${runs.length}회 자동 플레이`,
-        `보스 피해 배율 ${change.baseline.toFixed(2)} → ${change.candidate.toFixed(2)}. 승리 ${baseline.wins}/${baseline.trials} → ${candidate.wins}/${candidate.trials}, 평균 받은 피해 ${number(baseline.meanDamage)} → ${number(candidate.meanDamage)}, 평균 전투 시간 ${number(baseline.meanSeconds)}초 → ${number(candidate.meanSeconds)}초. 성진우 1장에 ${change.selected.toFixed(2)} 적용.`);
-    }
-
-    async function showPC() {
-      const { checks } = await load(endpoints.pc);
-      const passed = checks.filter(check => check.status === "pass").length;
-      show("pc", `${checks.length}개 중 ${passed}개 통과`,
-        "PC Chromium에서 두 화면 크기, 입력·초점·일시정지, 저장 복구, 음소거, 보스 공격 경고, 승패·재시작을 검증했습니다.");
-    }
-
-    async function showEndurance() {
-      const data = await load(endpoints.endurance);
-      const checkpoint = data.checkpoints.at(-1);
-      const elapsed = data.realElapsedMs ?? checkpoint?.elapsedMs ?? 0;
-      const gameTime = data.cumulativeGameSeconds ?? checkpoint?.cumulativeGameSeconds ?? 0;
-      const completedRuns = data.terminalStates?.length ?? checkpoint?.completedRuns ?? 0;
-      const errors = data.consoleErrors?.length ?? checkpoint?.consoleErrors ?? 0;
-      const passed = data.status === "pass" && elapsed >= data.requiredMs;
-      const status = passed ? "통과" : data.status === "fail" ? "실패" : "진행 중";
-      show("endurance", `${status} · 실제 경과 ${clock(elapsed)}`,
-        `브라우저 연속 자동 조작으로 게임 시간 ${number(gameTime)}초 진행, 완료한 전투 ${completedRuns}회, 콘솔 오류 ${errors}건을 기록했습니다.`);
-    }
-
-    for (const [id, display] of Object.entries({ balance: showBalance, pc: showPC, endurance: showEndurance })) {
-      display().catch(() => show(id, "결과를 불러오지 못했습니다.", "아래 JSON 링크에서 원본 기록을 확인할 수 있습니다."));
-    }
-  </script>
-</head>
-<body>
-  <header class="top">
-    <div class="wrap">
-      <a class="brand" href="./">헌터 연대기</a>
-      <a class="top-link" href="#verification">검증 기록 보기</a>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <header class="cover">
-      <h1>과제 제출 안내</h1>
-      <p>헌터 네 명의 개별 캠페인을 플레이하는 2D 브라우저 생존 액션 게임입니다.</p>
-      <div class="links">
-        <a class="action primary" href="./">게임 실행</a>
-        <a class="action" href="./source/">제출 소스 열기</a>
-      </div>
-    </header>
-
-    <section aria-labelledby="confirm">
-      <h2 id="confirm">실행 화면 확인</h2>
-      <dl class="list">
-        <div class="line"><dt>접속 위치</dt><dd>저장 기록이 없는 브라우저에서 <a href="./">헌터 연대기 작전 본부</a>를 엽니다.</dd></div>
-        <div class="line"><dt>실행 절차</dt><dd>① 성진우 선택 → ② ‘출격하기’ 클릭 → ③ WASD와 Space로 석상의 공격을 피하고 열린 출구에 도달합니다.</dd></div>
-        <div class="line"><dt>통과 화면</dt><dd>‘작전 성공’과 등급, 경과 시간, 처치 수, 받은 피해가 표시됩니다.</dd></div>
-        <div class="line"><dt>실패 화면</dt><dd>전투에서 쓰러지면 ‘작전 실패’와 ‘같은 작전 재도전’이 표시됩니다. 실행이 멈추면 멈춘 화면과 표시된 오류를 캡처합니다.</dd></div>
-      </dl>
-    </section>
-
-    <section aria-labelledby="verification">
-      <h2 id="verification">검증 기록</h2>
-      <div class="evidence">
-        <article>
-          <h3>밸런스 비교</h3>
-          <div aria-live="polite">
-            <p class="metric" id="balance-metric">기록을 불러오는 중</p>
-            <p id="balance-detail"></p>
-          </div>
-          <a href="./evidence/balance.json">20회 원본 로그 JSON</a> · <a href="./evidence/campaign.json">43장 클리어 기록</a>
-        </article>
-        <article>
-          <h3>PC 브라우저 기능</h3>
-          <div aria-live="polite">
-            <p class="metric" id="pc-metric">기록을 불러오는 중</p>
-            <p id="pc-detail"></p>
-          </div>
-          <a href="./evidence/browser.json">PC 기능 검사 JSON</a> · <a href="./evidence/touch.json">터치 검사 JSON</a>
-        </article>
-        <article>
-          <h3>10분 연속 플레이</h3>
-          <div aria-live="polite">
-            <p class="metric" id="endurance-metric">기록을 불러오는 중</p>
-            <p id="endurance-detail"></p>
-          </div>
-          <a href="./evidence/browser-endurance.json">10분 연속 플레이 JSON</a>
-        </article>
-      </div>
-    </section>
-
-    <section aria-labelledby="contribution">
-      <h2 id="contribution">사용자와 AI가 맡은 일</h2>
-      <ul class="roles">
-        <li><strong>AI에게 맡긴 일</strong>은 분야별 기획 조율, 브라우저 게임·시각·음향 구현, 자동 플레이 검증과 밸런스 조정입니다.</li>
-        <li><strong>사용자가 직접 판단한 일</strong>은 여러 헌터의 개별 캠페인, 진우 개인 시스템과 원작 설정의 반영 범위, 사운드 포함 여부입니다.</li>
-        <li><strong>따르지 않은 AI 제안</strong>은 고건희를 다섯 번째 플레이 헌터로 넣는 안입니다. 사용자는 플레이 명단을 성진우·차해인·최종인·백윤호 네 명으로 확정했습니다.</li>
-      </ul>
-    </section>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>헌터 연대기 리버스 · 제출 안내</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./report.css"></head>
+<body><header><a href="./">헌터 연대기 리버스</a><h1>제출 안내</h1><nav><a href="./">공개 게임</a><a id="source" href="./source/">버전 고정 전체 소스</a><a href="./manual.html">시스템·콘텐츠 명세</a><a href="../">기존판</a></nav></header>
+<section><h2>재현·통과 확인</h2><dl>
+<dt>① 접속 위치</dt><dd>시크릿 창에서 위의 공개 게임을 열면 작전 본부에 네 명의 헌터가 표시됩니다.</dd>
+<dt>② 실행 절차</dt><dd>성진우 선택 → 출격하기 → 방향키와 Space로 62초간 동료의 퇴로를 지키고 제단에 접근해 F로 시스템 제안을 수락합니다.</dd>
+<dt>③ 통과 시 표시</dt><dd>‘작전 성공’과 등급, 처치 수, 받은 피해, 경험치와 골드가 표시됩니다. 다음 챕터로 가거나 본부에서 누적 성장과 기록을 확인할 수 있습니다.</dd>
+<dt>④ 실패 시 표시</dt><dd>체력이 다하면 ‘작전 실패’에 원인과 ‘같은 작전 재도전’이 표시됩니다. 링크 접속 자체가 실패하면 작전 본부 대신 브라우저 오류 페이지가 표시됩니다.</dd></dl></section>
+<section><h2>AI와 나의 판단</h2><ul><li>AI에게 맡긴 일은 전투·성장·저장 설계와 구현, 이용자 역할별 검토, 자동 테스트와 배포입니다.</li><li>사용자가 정한 사항은 기존판을 보존하고, 네 헌터의 43개 캠페인을 바탕으로 영구 성장과 QWER를 도입하는 것입니다.</li><li>초기 기획에서 고건희를 플레이 헌터에 넣자는 제안은 채택하지 않았습니다. 사용자가 원작 캐릭터 네 명에 집중하는 구성을 선택했습니다.</li></ul></section>
+<section><h2>플레이 검증 기록</h2><ul id="results"></ul><p class="small">브라우저 자동 조작 및 고정 시드 시뮬레이션의 기록입니다. 실제 사람의 첫 도전 성공률은 별도 측정 대상입니다.</p>
+<div class="links"><a href="./evidence/rebirth-paired-prologue.json">난이도 전후 20판</a><a href="./evidence/rebirth-balance.json">4난이도·9전략</a><a href="./evidence/rebirth-campaign.json">43장 진행</a><a href="./evidence/rebirth-battle.json">PC·터치·사운드</a><a href="./evidence/rebirth-render.json">140마리 부하</a><a href="./evidence/rebirth-endurance.json">30분 실행</a></div></section>
+<script type="module">
+const show=text=>{const li=document.createElement('li');li.textContent=text;document.querySelector('#results').append(li)};
+async function data(name){const r=await fetch('./evidence/rebirth-'+name+'.json');if(!r.ok)throw Error();return r.json()}
+try{
+const [c,b,paired,render,session]=await Promise.all(['campaign','balance','paired-prologue','render','endurance'].map(data));
+show('캠페인 '+c.cleared+'/'+c.total+'장 클리어. 캐릭터별 첫 장에서 진행하고 획득한 경험치와 보상을 다음 장에 적용했습니다.');
+show('보통 난이도 진우 1장. 동일한 10개 시드에서 보스 피해 배율 '+paired.values.join(' → ')+', 평균 받은 피해 '+paired.before.meanDamage+' → '+paired.after.meanDamage+'.');
+show('진우 2장 '+b.rows.length+'회. 평균 장비·QWER 전략의 자동 조작 성공률은 '+['EASY','NORMAL','HARD','HELL'].map(k=>k+' '+b.groups[k+'-average'].winRate+'%').join(' · ')+'.');
+show('960×540 렌더링 측정. 일반 전투 '+render.normal.fpsMean+' FPS, 140마리와 그림자·궁극기 부하 장면 '+render.stress.fpsMean+' FPS.');
+const last=session.checkpoints.at(-1);show('연속 플레이 '+(session.status==='pass'?'30분 통과':session.status==='fail'?'검사 미통과':'측정 중')+' · '+Math.floor((last?.wallSeconds||0)/60)+'분 시점 · 기록된 오류 '+(session.errors||[]).length+'건.');
+}catch{show('검증 파일을 표시할 수 없습니다. 아래 원본 기록을 확인하세요.')}
+try{const r=await fetch('./release.json');if(r.ok){const d=await r.json();document.querySelector('#source').href=d.sourceUrl;}}catch{}
+</script></body></html>

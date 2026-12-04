@@ -37,13 +37,23 @@ const CHIMES = {
   boss: [[37, 32, 0, .36], [49, 44, .13, .33], [56, 49, .25, .36]],
   stage: [[62, 62, 0, .12], [67, 67, .11, .2], [74, 74, .19, .28]],
   select: [[65, 65, 0, .1], [72, 72, .06, .13]],
+  critical: [[76, 88, 0, .065], [89, 77, .045, .12]],
+  kill: [[52, 32, 0, .09]],
+  bossKill: [[45, 33, 0, .4], [62, 62, .1, .24], [69, 69, .22, .3], [81, 81, .34, .5]],
+  perfectDodge: [[77, 87, 0, .07], [87, 94, .055, .15]],
+  promotion: [[52, 64, 0, .3], [64, 67, .14, .28], [71, 74, .29, .34], [81, 81, .46, .6]],
+  extract: [[37, 32, 0, .22], [52, 59, .10, .24], [71, 76, .25, .42]],
+  gear: [[74, 74, 0, .09], [81, 81, .08, .20]],
+  legendary: [[69, 69, 0, .12], [76, 76, .07, .14], [83, 83, .14, .2], [88, 88, .25, .45]],
+  bossPhase: [[45, 37, 0, .24], [60, 48, .11, .28]],
 };
 
 const EFFECT_COOLDOWNS = {
   attack: .24, hit: .21, hurt: .16, dodge: .13, skill: .24, summon: .28,
+  critical:.17, kill:.17, bossKill:.65, ultimate:.48, perfectDodge:.25, promotion:1, gear:.25, legendary:.65, extract:.35, bossPhase:.4,
   warning: .32, select: .12, upgrade: .28, victory: 1, defeat: 1, stage: .65, boss: .75,
 };
-const EFFECT_ALIASES = { extract: 'summon', telegraph: 'warning', choose: 'select' };
+const EFFECT_ALIASES = { telegraph: 'warning', choose: 'select', crit:'critical', levelUp:'upgrade', loot:'gear', legendaryLoot:'legendary' };
 const MASTER_GAIN = .8;
 const MUSIC_GAIN = .29;
 const TICK_MS = 33;
@@ -54,6 +64,8 @@ export class GameAudio {
   constructor() {
     this.context = null;
     this.muted = false;
+    this.musicVolume = 1;
+    this.sfxVolume = 1;
     this.currentScene = 'lobby';
     this.interval = null;
     this.score = null;
@@ -81,7 +93,7 @@ export class GameAudio {
       this.master.gain.value = this.muted ? 0 : MASTER_GAIN;
       this.master.connect(this.context.destination);
       this.effects = this.context.createGain();
-      this.effects.gain.value = .68;
+      this.effects.gain.value = .68 * this.sfxVolume;
       this.effects.connect(this.master);
       this.noiseBuffer = this.createNoise();
       document.addEventListener('visibilitychange', this.onVisibility);
@@ -123,6 +135,13 @@ export class GameAudio {
     }
   }
 
+  setVolumes(music, effects) {
+    if (Number.isFinite(music)) this.musicVolume = Math.max(0, Math.min(1, music));
+    if (Number.isFinite(effects)) this.sfxVolume = Math.max(0, Math.min(1, effects));
+    if (this.score) this.score.output.gain.value = MUSIC_GAIN * this.musicVolume;
+    if (this.effects) this.effects.gain.value = .68 * this.sfxVolume;
+  }
+
   scene(name) {
     if (this.disposed || !['lobby', 'battle', 'boss', 'pause'].includes(name)) return;
     if (name === this.currentScene) return;
@@ -156,7 +175,7 @@ export class GameAudio {
     if (!arrangement) return;
 
     const output = this.context.createGain();
-    output.gain.value = MUSIC_GAIN;
+    output.gain.value = MUSIC_GAIN * this.musicVolume;
     output.connect(this.master);
     this.score = {
       arrangement,
@@ -252,16 +271,18 @@ export class GameAudio {
     let eventType = event;
     if (event && typeof event === 'object') {
       eventType = event.type === 'result' ? (event.won ? 'victory' : 'defeat') : event.type;
+      if (eventType === 'kill' && event.boss) eventType = 'bossKill';
+      if (eventType === 'hit' && event.critical) eventType = 'critical';
       hunter = event.hunter ?? hunter;
     }
     if (Object.hasOwn(EFFECT_ALIASES, eventType)) eventType = EFFECT_ALIASES[eventType];
-    if (!Object.hasOwn(EFFECT_COOLDOWNS, eventType) || this.muted || this.disposed || document.hidden || this.context?.state !== 'running') return;
+    if (!Object.hasOwn(EFFECT_COOLDOWNS, eventType) || this.sfxVolume === 0 || this.muted || this.disposed || document.hidden || this.context?.state !== 'running') return;
 
     const at = this.context.currentTime;
     const last = this.lastEffect.get(eventType) ?? -Infinity;
     if (at - last < EFFECT_COOLDOWNS[eventType]) return;
     // Keep space for warnings and player damage even amid rapid auto-attacks.
-    if ((eventType === 'attack' || eventType === 'hit') && this.activeEffects.size >= 8) return;
+    if (['attack','hit','kill','critical'].includes(eventType) && this.activeEffects.size >= 8) return;
     this.lastEffect.set(eventType, at);
     const variation = [0, 1, -1, 2][this.effectVariation++ % 4];
     const tone = (note, end, delay, length, gain, wave = 'triangle') => {
@@ -287,12 +308,20 @@ export class GameAudio {
         tone(54 + variation, 74, 0, .14, .16, 'sine');
         noise(.14, .14, 3100);
         break;
-      case 'skill': {
+      case 'skill':
+      case 'ultimate': {
         const key = typeof hunter === 'number' ? HUNTERS[hunter] : hunter;
         const phrase = Object.hasOwn(SKILLS, key) ? SKILLS[key] : SKILLS.jinwoo;
         phrase.forEach(([note, end, delay, length, wave], index) => {
-          tone(note, end, delay, length, .23 - index * .055, wave);
+          const detune = event.key === 'w' ? 3 : event.key === 'e' ? -4 : 0;
+          tone(note + detune, end + detune, delay, length, .23 - index * .055, wave);
         });
+        if (eventType === 'ultimate') {
+          const root = {jinwoo:38,haein:57,jongin:45,yoonho:32}[key] || 40;
+          tone(root - 7, root - 12, 0, .48, .31, 'sine');
+          tone(root + 12, root + 19, .14, .28, .17);
+          tone(root + 24, root + 31, .32, .4, .14, 'sine');
+        }
         if (key === 'jongin' || key === 'yoonho') noise(.19, .2, key === 'jongin' ? 880 : 460);
         break;
       }

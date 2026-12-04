@@ -28,13 +28,9 @@ const ASSET_GROUPS = new Map(
 const ASSET_LOOKUP = new Map(ART.map(asset => [asset.src, asset]));
 const STORY_CHAPTERS = [...Object.values(CHAPTERS).flat(), FREE_GATE];
 
-const CONTROLS = [
-  ['이동', ['W', 'A', 'S', 'D'], ['↑', '←', '↓', '→']],
-  ['회피', ['Space']],
-  ['고유 스킬', ['E']],
-  ['상호작용', ['F']],
-  ['일시정지 · 재개', ['Esc']],
-  ['강화 선택', ['1', '2', '3']],
+const CONTROL_GROUPS = [
+  ['이동',['up','left','down','right']], ['전투 기술',['q','w','e']], ['궁극기',['r']],
+  ['회피',['dodge']], ['상호작용',['interact']], ['능력치 정보',['info']], ['일시정지 · 재개',['pause']],
 ];
 
 function element(tag, className, content) {
@@ -100,6 +96,8 @@ function renderCampaign(body, dialog, options) {
       element('span', `library-status${completed ? ' is-completed' : ''}`, status),
     );
     copy.append(heading, element('span', 'library-chapter-objective', chapter.objective));
+    const personal = options.save.profiles[id]?.records?.['story:'+chapter.number+':'+(options.difficulty || 'NORMAL')];
+    if(personal?.clears)copy.append(element('span','library-locked-reason','최고 '+personal.rank+' · 최소 피해 '+personal.damage+' · 최단 '+Math.round(personal.time)+'초'));
     if (locked) copy.append(element('span', 'library-locked-reason', `${chapter.number - 1}장 완료 후 해금`));
     if (cover) target.append(cover);
     target.append(copy);
@@ -201,9 +199,12 @@ function renderArchive(body) {
   showCategory(selectedCategory);
 }
 
-function renderGuide(body) {
+function renderGuide(body, options) {
+  const keyText = code => ({ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',Escape:'Esc',Space:'Space'}[code] || String(code).replace(/^Key|^Digit/g,''));
+  const rows = CONTROL_GROUPS.map(([label,actions]) => [label, actions.map(action=>keyText(options.settings.bindings[action]))]);
+  rows.push(['강화 선택',['1','2','3']]);
   const list = element('dl', 'library-controls');
-  for (const [action, ...groups] of CONTROLS) {
+  for (const [action, ...groups] of rows) {
     const row = element('div', 'library-control-row');
     const name = element('dt', '', action);
     const keys = element('dd', 'library-control-keys');
@@ -216,7 +217,7 @@ function renderGuide(body) {
     row.append(name, keys);
     list.append(row);
   }
-  const hint = element('p', 'library-guide-note', '기본 공격은 자동입니다. 전장 오른쪽 위의 목표를 모두 달성하면 승리합니다. 체력이 0이 되거나 호위 대상을 잃으면 실패합니다. 붉은 공격 예고에서 벗어나고, 문이나 추출 대상에 가까이 가서 F를 누르세요. 터치 화면에서는 왼쪽 패드로 이동하고 오른쪽 버튼으로 행동합니다.');
+  const hint = element('p', 'library-guide-note', '기본 공격은 자동입니다. 전장 목표를 모두 달성하면 승리합니다. 체력이 0이 되거나 보호 대상을 잃으면 실패합니다. 공격 예고를 피하고, 문이나 추출 대상에 가까이 가서 상호작용하세요. 터치 화면에서는 패드로 이동하고 기술 버튼을 누릅니다.');
   body.append(list, hint);
 }
 
@@ -285,7 +286,7 @@ export function openPanel(kind, options = {}) {
   const render = {
     campaign: () => renderCampaign(body, dialog, options),
     archive: () => renderArchive(body),
-    guide: () => renderGuide(body),
+    guide: () => renderGuide(body, options),
     settings: () => renderSettings(body, dialog, options),
   };
   render[kind]();

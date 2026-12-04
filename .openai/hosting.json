@@ -1,1 +1,6 @@
-{"project_id": "appgprj_6b1131c0ec188191addbc93034edb2d8", "static": {"directory": "dist"}}
+{
+  "project_id": "appgprj_6b1131c0ec188191addbc93034edb2d8",
+  "static": {
+    "directory": "out"
+  }
+}

@@ -1,18 +1,28 @@
 import { HUNTERS, CHAPTERS, FREE_GATE } from './data.js';
 
+import { DIFFICULTIES, ENCOUNTER_RULES, buildEncounter, getGate } from './gates.js';
+import { armEnemy, adjustIncoming, enemyMotion, tryEnemyAttack, resolveWarning, tickHazards } from './enemy-tactics.js';
+
 export { HUNTERS, CHAPTERS, FREE_GATE };
 export const CAMPAIGN = CHAPTERS;
 
 const WIDTH = 960;
 const HEIGHT = 540;
 const FIXED_STEP = 1 / 60;
-const MAX_ENEMIES = 70;
+
 const SHADOW_ROLES = {
   igris: { range: 90, speed: 205, interval: .83, damage: .71 },
   tank: { range: 76, speed: 186, interval: 1.04, damage: .48 },
   iron: { range: 78, speed: 192, interval: .97, damage: .51 },
   tusk: { range: 179, speed: 182, interval: 1.09, damage: .56 },
   beru: { range: 83, speed: 285, interval: .61, damage: .52 },
+  kaisel: { range: 126, speed: 295, interval: .82, damage: .48 },
+  jima: { range: 128, speed: 178, interval: .91, damage: .57 },
+  greed: { range: 84, speed: 202, interval: .88, damage: .72 },
+  bellion: { range: 148, speed: 226, interval: .72, damage: .90 },
+  shadow_mage: { range: 161, speed: 163, interval: 1.14, damage: .48 },
+  shadow_knight: { range: 83, speed: 171, interval: .88, damage: .51 },
+  shadow_infantry: { range: 72, speed: 194, interval: .96, damage: .43 },
 };
 const DEFAULT_SHADOW_ROLE = { range: 90, speed: 205, interval: .83, damage: .39 };
 const DEFAULT_BOSS_DAMAGE = 1;
@@ -75,31 +85,8 @@ const ENEMY_TYPES = {
   pump_crab: { hp: 44, r: 17, speed: 40, damage: 9 },
 };
 
-const BOSS_STYLE = {
-  stone_idol: ['circle', 'strip', 'circle'],
-  kasaka: ['strip', 'circle', 'strip'],
-  hwang_dongsuk: ['cone', 'strip', 'cone'],
-  igris_crimson: ['strip', 'cone', 'circle'],
-  baruka: ['strip', 'cone', 'strip'],
-  kargalgan: ['circle', 'circle', 'cone'],
-  baran: ['cone', 'strip', 'circle'],
-  ant_queen: ['cone', 'circle', 'cone'],
-  ant_king: ['strip', 'circle', 'cone'],
-  architect: ['circle', 'strip', 'cone'],
-  giant: ['cone', 'circle', 'strip'],
-  antares: ['strip', 'cone', 'strip', 'circle'],
-  beast_monarch: ['cone', 'strip', 'cone'],
-  plague_monarch: ['circle', 'circle', 'cone'],
-  frost_monarch: ['strip', 'circle', 'strip'],
-  cerberus: ['cone', 'cone', 'strip'],
-  vulcan: ['circle', 'cone', 'circle'],
-  metus: ['strip', 'circle', 'circle'],
-  pump_crab: ['cone', 'circle', 'strip'],
-  igris: ['strip', 'cone', 'circle'],
-  beru: ['strip', 'strip', 'circle'],
-};
-
 const GOAL_TEXT = {
+  endless: '끝없는 공세에서 생존하세요',
   boss: '보스를 처치하세요',
   survive: '제한 시간까지 생존하세요',
   defend: '공격을 막고 방어 거점을 지키세요',
@@ -158,12 +145,19 @@ const strip = (x, y, angle, length, width) => ({ shape: 'strip', x, y, angle, le
 const cone = (x, y, angle, length, arc) => ({ shape: 'cone', x, y, angle, length, arc, width: length, r: 0 });
 
 export class Run {
-  constructor({ hunter = 'jinwoo', chapter = 1, seed = 1, profile = {}, difficulty = {}, onEvent = () => {} } = {}) {
+  constructor({ hunter = 'jinwoo', chapter = 1, seed = 1, profile = {}, difficulty = {}, mode, difficultyId = 'NORMAL', floor = 1, trialTier = 1, onEvent = () => {} } = {}) {
     if (!Object.hasOwn(HUNTER_STATS, hunter)) throw new RangeError('Unknown hunter: ' + hunter);
     this.hunter = hunter;
-    this.chapter = Math.max(0, Math.floor(Number(chapter) || 0));
-    this.chapterInfo = this.chapter ? CHAPTERS[hunter]?.[this.chapter - 1] : FREE_GATE;
-    if (!this.chapterInfo) throw new RangeError('Unknown chapter: ' + this.chapter);
+    this.mode = mode || (Number(chapter) ? 'story' : 'free');
+    this.chapter = this.mode === 'story' ? Math.max(1, Math.floor(Number(chapter) || 1)) : 0;
+    this.rules = Object.hasOwn(DIFFICULTIES, difficultyId) ? DIFFICULTIES[difficultyId] : DIFFICULTIES.NORMAL;
+    this.difficultyId = this.rules.id;
+    this.gateInfo = getGate(this.mode);
+    this.floor = clamp(Math.trunc(floor) || 1, 1, 100);
+    this.trialTier = clamp(Math.trunc(trialTier) || 1, 1, 4);
+    this.chapterInfo = buildEncounter({mode:this.mode, hunter, chapter:this.chapter, seed, floor:this.floor, trialTier:this.trialTier});
+    this.threatTier = this.mode === 'story' ? this.chapter - 1 : this.mode === 'castle' ? 3 + this.floor * .4
+      : this.mode === 'trial' ? this.trialTier * 2 : Math.floor((this.gateInfo.recommendedLevel - 1) / 6);
     this.width = WIDTH;
     this.height = HEIGHT;
     this.seed = seed;
@@ -193,6 +187,17 @@ export class Run {
     this.stageTime = 0;
     this.stages = info.stages?.length ? info.stages : [{ type: info.goal || 'boss' }];
     this.kills = 0;
+    this.bosses = 0;
+    this.elites = 0;
+    this.wave = 1;
+    this.potions = this.mode === 'boss-rush' ? 1 : 2;
+    this.potionsUsed = 0;
+    this.potionsCollected = 0;
+    this.endlessSummonAt = 60;
+    this.hazards = [];
+    this.spatialBuckets = Array.from({length: 16*10}, () => []);
+    this.affix = info.affix || '';
+    this.nextAffixAt = 7;
     this.damageTaken = 0;
     this.choices = [];
     this.enemies = [];
@@ -203,17 +208,10 @@ export class Run {
     this.projectiles = [];
     this.props = [];
     this.commandTime = 0;
-    this.unlockedShadows = new Set(
-      (Array.isArray(this.profile.shadows) ? this.profile.shadows : [])
-        .map(shadow => idOf(typeof shadow === 'string' ? shadow : shadow?.id)).filter(Boolean)
-    );
-    this.storedShadows = new Set(this.unlockedShadows);
-    this.jobChanged = this.hunter === 'jinwoo' &&
-      (this.chapter >= 5 || (this.chapter === 0 && (this.storedShadows.has('igris') || this.profile.jobChange)));
-    if (this.jobChanged) this.storedShadows.add('igris');
-    if (this.hunter === 'jinwoo' && this.chapter >= 6) this.storedShadows.add('tank');
-    if (this.hunter === 'jinwoo' && this.chapter >= 8) this.storedShadows.add('tusk');
-    if (this.hunter === 'jinwoo' && this.chapter >= 10) this.storedShadows.add('beru');
+    this.unlockedShadows = new Set(this.hunter === 'jinwoo' && Array.isArray(this.profile.shadows) ? this.profile.shadows : []);
+    const squad = this.profile.squad ?? [...this.unlockedShadows];
+    this.storedShadows = new Set(squad.filter(id => this.unlockedShadows.has(id)).slice(0, 3));
+    this.jobChanged = this.hunter === 'jinwoo' && this.profile.jobChange === true;
     this.player = {
       x: WIDTH / 2, y: HEIGHT * .65, r: 15, hp, maxHp: hp,
       resource: base.regen ? base.resource : base.resource / 2,
@@ -223,7 +221,7 @@ export class Run {
       attack: clamp(base.attack + (Number(stats.attack) || 0), 10, 110),
       speed: clamp(base.speed + (Number(stats.speed) || 0), 100, 360),
       range: base.range, interval: base.interval, pickupRange: 112,
-      dodgeCooldown: 0, dodgeInterval: 1.85, skillCooldown: 0, skillInterval: base.cooldown,
+      dodgeCooldown: 0, dodgeInterval: ENCOUNTER_RULES.dodgeInterval, skillCooldown: 0, skillInterval: base.cooldown,
       skillCost: base.cost, skillReady: true,
       facingX: 1, facingY: 0, vx: 0, vy: 0, moving: false,
       invulnerable: 0, dodging: 0, transformed: 0, attacking: 0, hurt: 0,
@@ -277,6 +275,8 @@ export class Run {
     };
     this.stageTime = 0;
     this.stageKills = 0;
+    this.stageEliteKills = 0;
+    this.hazards.length = 0;
     this.stageBossKills = 0;
     this.stageSkills = 0;
     this.stageEvades = 0;
@@ -307,8 +307,9 @@ export class Run {
       this.moveObjectiveAway();
     }
     if (type === 'interact') {
-      objective.sprite = asset('props', 'rescue_beacon');
-      this.moveObjectiveAway();
+      objective.sprite = asset('props', stage.altar ? 'altar' : 'rescue_beacon');
+      if (stage.altar) Object.assign(objective,{x:WIDTH*.5,y:HEIGHT*.37});
+      else this.moveObjectiveAway();
     }
     if (type === 'extract') {
       objective.sprite = asset('shadows', 'igris');
@@ -344,6 +345,14 @@ export class Run {
       return true;
     }
     if (this.status !== 'running') return false;
+    if (name === 'withdraw' && this.mode === 'endless' && this.time >= 60) {
+      this.end(true,'무한 던전에서 생환'); return true;
+    }
+    if (name === 'potion' && this.potions > 0 && this.potionsUsed < ENCOUNTER_RULES.potionLimit && this.player.hp < this.player.maxHp) {
+      this.potions--; this.potionsUsed++;
+      this.player.hp = Math.min(this.player.maxHp, this.player.hp + this.player.maxHp * .30);
+      this.emit('potion', {remaining:this.potions}); return true;
+    }
     if (name === 'dodge') return this.dodge();
     if (name === 'skill' || name === 'special') return this.useSkill();
     if (name === 'interact' || name === 'extract') return this.interact();
@@ -372,6 +381,20 @@ export class Run {
     const p = this.player;
     this.time += dt;
     this.stageTime += dt;
+    this.wave = 1+Math.floor(this.time/45);
+    if (this.chapterInfo.deadline && this.time >= this.chapterInfo.deadline) {this.end(false,'도전 제한 시간 종료');return}
+    tickHazards(this, inShape, dt);
+    if(this.time >= this.nextAffixAt && this.affix) {
+      if(this.affix === '마력 누출') p.resource = Math.max(0,p.resource - p.maxResource*.08);
+      if(this.affix === '빙결') p.chillUntil=this.time+1.2;
+      if(this.affix === '피의 계약') {p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.10);this.hurtPlayer(3)}
+      this.nextAffixAt=this.time+10;
+      this.emit('affix',{label:this.affix});
+    }
+    if(this.mode==='endless' && this.time>=this.endlessSummonAt && !this.enemies.some(e=>e.boss)){
+      this.spawnEnemy(['kasaka','baruka','ant_king','antares'][(Math.floor(this.endlessSummonAt/60)-1)%4],{boss:true});
+      this.endlessSummonAt+=60;
+    }
     for (const timer of ['dodgeCooldown', 'skillCooldown', 'invulnerable', 'dodging', 'transformed', 'attacking', 'hurt', 'autoTimer']) {
       p[timer] = Math.max(0, p[timer] - dt);
     }
@@ -380,7 +403,7 @@ export class Run {
     if (this.hunter === 'jongin') p.resource = Math.min(p.maxResource, p.resource + dt * HUNTER_STATS.jongin.regen);
     p.skillReady = this.skillReady();
     const movement = p.dodging > 0 ? { x: p.dodgeX, y: p.dodgeY } : direction;
-    const speed = p.dodging > 0 ? 510 : p.speed * (p.transformed > 0 ? 1.18 : 1);
+    const speed = p.dodging > 0 ? 510 : p.speed * (p.transformed > 0 ? 1.18 : 1) * (p.chillUntil > this.time ? .68 : 1);
     const previousX = p.x;
     const previousY = p.y;
     this.moveUnit(p, movement.x * speed * dt, movement.y * speed * dt);
@@ -401,7 +424,7 @@ export class Run {
     this.updateObjective(dt);
     if (this.status !== 'running') return;
     this.spawnClock -= dt;
-    if (this.spawnClock <= 0 && this.enemies.length < MAX_ENEMIES) this.spawnWave();
+    if (this.spawnClock <= 0 && this.enemies.length < this.enemyCap()) this.spawnWave();
     if (p.xp >= p.nextXp) this.offerUpgrades();
   }
 
@@ -660,19 +683,21 @@ export class Run {
 
   damageEnemy(enemy, damage) {
     if (enemy.hp <= 0 || enemy.invincible) return;
+    damage = adjustIncoming(this,enemy,damage);
     enemy.hp = Math.max(0, enemy.hp - damage);
     enemy.hurt = .13;
     this.emit('hit', { id: enemy.id, damage, x: enemy.x, y: enemy.y });
     if (enemy.hp > 0) return;
     this.kills += 1;
     this.stageKills += 1;
-    if (enemy.boss) this.stageBossKills += 1;
+    if (enemy.boss) {this.stageBossKills++;this.bosses++;}
+    if (enemy.elite) {this.elites++;this.stageEliteKills++;}
     this.enemies = this.enemies.filter(item => item !== enemy);
     this.pickups.push({ x: enemy.x, y: enemy.y, r: 5, type: 'xp', amount: enemy.boss ? 22 : enemy.elite ? 9 : 4, sprite: asset('icons', 'xp'), id: this.idCounter++ });
-    if (enemy.boss || this.random() < .13) {
+    if (this.potionsUsed < ENCOUNTER_RULES.potionLimit && (enemy.boss || this.kills % ENCOUNTER_RULES.guaranteedPotionKills === 0 || this.random() < ENCOUNTER_RULES.healingDrop)) {
       this.pickups.push({ x: enemy.x + 11, y: enemy.y - 8, r: 7, type: 'health', amount: enemy.boss ? 24 : 15, sprite: asset('items', 'health_potion'), id: this.idCounter++ });
     }
-    this.emit('kill', { id: enemy.id, boss: enemy.boss, x: enemy.x, y: enemy.y });
+    this.emit('kill', { id: enemy.id, boss: enemy.boss, elite: enemy.elite, kind: enemy.kind, x: enemy.x, y: enemy.y });
   }
 
   hurtPlayer(damage) {
@@ -687,6 +712,12 @@ export class Run {
     return true;
   }
 
+  enemyCap() {
+    if (this.enemies.some(e=>e.boss)) return ENCOUNTER_RULES.bossRoomCap;
+    if(this.mode==='story'||this.mode==='trial') return Math.min(60,16+this.threatTier*2+Math.floor(this.stageTime/4));
+    return Math.min(ENCOUNTER_RULES.cap, 12+Math.floor(this.time/3.6));
+  }
+
   spawnWave() {
     const type = this.objective.type;
     if (['escape', 'extract', 'checkpoint', 'interact'].includes(type)) {
@@ -694,15 +725,17 @@ export class Run {
       if (type !== 'extract' && this.enemies.length < 3 && this.stageTime > 2) this.spawnEnemy(this.pickEnemy());
       return;
     }
-    const tier = Math.max(0, this.chapter - 1);
+    const tier = this.threatTier + (this.mode==='endless'?Math.min(45,Math.floor(this.time/70)):0);
     const wave = Math.max(0, Math.floor(this.stageTime / 12));
     const bossRoom = type === 'boss';
     const count = bossRoom ? 2 + Math.min(2, wave) : 2 + Math.min(4, wave) + (tier >= 7 ? 1 : 0);
-    const elite = (this.stageTime >= 10 && this.random() < .16) || (type === 'trial' && this.stageTime >= 5 && this.stageKills < 2);
-    for (let index = 0; index < count && this.enemies.length < MAX_ENEMIES; index += 1) {
-      this.spawnEnemy(this.pickEnemy(), { elite: elite && index === 0 });
+    const elite = (this.stageTime >= 10 && this.random() < ENCOUNTER_RULES.eliteChance * (1 + this.rules.index*.16)) || (type === 'trial' && this.stageTime >= 5 && this.stageKills < 2);
+    const cap=this.enemyCap();
+    for (let index = 0; index < count && this.enemies.length < cap; index += 1) {
+      const addon=index===1 && this.rules.index>=2 && wave%3===2;
+      this.spawnEnemy(addon?(this.rules.index===3?'raider_blade':'ice_elf'):this.pickEnemy(), { elite: (elite || this.mode==='challenge') && index === 0 });
     }
-    this.spawnClock = Math.max(1.25, (bossRoom ? 3.65 : 2.6) - .12 * wave - .025 * tier);
+    this.spawnClock = Math.max(.65, ((bossRoom ? 3.65 : 2.6) - .09 * Math.min(wave,10) - .018 * tier)/(ENCOUNTER_RULES.spawn*this.rules.spawn));
   }
 
   pickEnemy() {
@@ -712,6 +745,7 @@ export class Run {
   }
 
   spawnEnemy(value, { boss = false, elite = false, x, y, invincible = false, category: overrideCategory } = {}) {
+    if (this.enemies.length>=ENCOUNTER_RULES.cap && !boss) return null;
     const category = overrideCategory || (typeof value === 'string' && value.includes('/') ? value.split('/')[0] : null);
     const kind = idOf(typeof value === 'object' ? value.id : value);
     const base = ENEMY_TYPES[kind] || ENEMY_TYPES.knight;
@@ -721,18 +755,23 @@ export class Run {
       x = side === 0 ? 21 : side === 1 ? WIDTH - 21 : WIDTH * along;
       y = side === 2 ? 21 : side === 3 ? HEIGHT - 21 : HEIGHT * along;
     }
-    const tier = Math.max(0, this.chapter - 1);
-    const hp = boss ? 340 + 29 * tier : base.hp * (1 + .045 * tier) * (elite ? 2.45 : 1);
+    if(between({x,y},this.player)<108) {
+      x=this.player.x<WIDTH/2?WIDTH-28:28;
+      y=this.player.y<HEIGHT/2?HEIGHT-28:28;
+    }
+    const tier = this.threatTier + (this.mode==='endless'?Math.min(45,Math.floor(this.time/70)):0);
+    const hp = boss ? (340 + 29 * tier) * ENCOUNTER_RULES.bossHp * this.rules.bossHp : base.hp * ENCOUNTER_RULES.hp * this.rules.hp * (1 + .045 * tier) * (elite ? 2.45 : 1);
     const enemy = {
       id: this.idCounter++, kind, x, y, r: boss ? 33 : elite ? base.r + 5 : base.r,
       maxHp: hp, hp, boss, elite, invincible,
-      damage: boss ? (18 + tier * .7) * this.bossDamage : base.damage * (1 + tier * .055) * (elite ? 1.33 : 1),
-      speed: boss ? (kind === 'stone_idol' ? 4 : 44 + tier) : base.speed * (1 + tier * .022),
+      damage: this.rules.damage * (boss ? (18 + tier * .7) * this.bossDamage * ENCOUNTER_RULES.bossDamage : base.damage * ENCOUNTER_RULES.damage * (1 + tier * .055) * (elite ? 1.33 : 1)),
+      speed: this.rules.speed * (boss ? (kind === 'stone_idol' ? 4 : 44 + tier) : base.speed * ENCOUNTER_RULES.speed * (1 + tier * .022)),
       ranged: base.ranged || boss, pattern: 0, vx: 0, vy: 0, facingX: 0, facingY: 1,
       cooldown: boss ? 1.12 : 1.1 + this.random() * 1.65,
       hurt: 0, attacking: 0, warning: 0,
       sprite: asset(category || (boss ? 'bosses' : ['igris', 'beru'].includes(kind) ? 'shadows' : 'enemies'), kind),
     };
+    armEnemy(this, enemy);
     this.enemies.push(enemy);
     if (boss) this.emit('boss', { id: enemy.id, kind, hp });
     return enemy;
@@ -757,19 +796,13 @@ export class Run {
         enemy.facingX = direction.x;
         enemy.facingY = direction.y;
       }
-      let speed = enemy.speed;
-      if (enemy.warning || (enemy.ranged && distance < (enemy.boss ? 132 : 155))) speed = 0;
-      enemy.vx = direction.x * speed;
-      enemy.vy = direction.y * speed;
+      const velocity = enemyMotion(this, enemy, target, distance, dt);
+      const rooted=enemy.rootUntil>this.time;
+      enemy.vx = rooted ? 0 : velocity.x;
+      enemy.vy = rooted ? 0 : velocity.y;
       this.moveUnit(enemy, enemy.vx * dt, enemy.vy * dt);
-      if (enemy.cooldown <= 0 && enemy.warning <= 0) {
-        if (enemy.boss || enemy.ranged) this.beginWarning(enemy, target);
-        else if (distance <= enemy.r + target.r + 5) {
-          enemy.attacking = .21;
-          if (targetsObjective) objective.hp = Math.max(0, objective.hp - enemy.damage * .58);
-          else if (!taunt) this.hurtPlayer(enemy.damage);
-          enemy.cooldown = 1.10;
-        }
+      if (enemy.cooldown <= 0 && enemy.warning <= 0 && enemy.recover <= 0 && !rooted) {
+        tryEnemyAttack(this, enemy, target, distance, targetsObjective, taunt);
       }
     }
     this.separateEnemies();
@@ -782,23 +815,21 @@ export class Run {
       }
       const enemy = this.enemies.find(item => item.id === warning.source);
       if (!enemy) continue;
-      if (inShape(warning, p)) this.hurtPlayer(warning.damage);
-      if (objective.hp > 0 && inShape(warning, objective)) objective.hp = Math.max(0, objective.hp - warning.damage * .44);
       enemy.attacking = .30;
-      if (enemy.boss && warning.shape === 'strip' && ['kasaka', 'igris_crimson', 'baruka', 'ant_king'].includes(enemy.kind)) {
-        this.moveUnit(enemy, Math.cos(warning.angle) * 110, Math.sin(warning.angle) * 110);
-      }
-      const variant = enemy.kind === 'stone_idol' ? 'stone_peak' : enemy.kind === 'baruka' ? 'frost_peak' : 'hit_' + warning.shape;
-      this.addEffect(warning, 'danger', .24, asset('vfx', variant));
+      resolveWarning(this,enemy,warning,inShape(warning,p),objective.hp>0 && inShape(warning,objective));
     }
     this.telegraphs = running;
   }
 
   separateEnemies() {
-    for (let i = 0; i < this.enemies.length; i += 1) {
-      const a = this.enemies[i];
-      for (let j = i + 1; j < this.enemies.length; j += 1) {
-        const b = this.enemies[j];
+    // Test each nearby pair once. The largest effective separation distance fits a 64px grid cell.
+    const cells = this.spatialBuckets;
+    for(const cell of cells)cell.length=0;
+    for(const a of this.enemies){
+      const col=Math.floor(a.x/64), row=Math.floor(a.y/64);
+      for(let y=Math.max(0,row-1);y<=Math.min(9,row+1);y++){
+       for(let x=Math.max(0,col-1);x<=Math.min(15,col+1);x++){
+        for(const b of cells[y*16+x]){
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const distance = Math.hypot(dx, dy);
@@ -808,31 +839,18 @@ export class Run {
         const direction = distance < .01 ? { x: 1, y: 0 } : { x: dx / distance, y: dy / distance };
         if (!a.boss) this.moveUnit(a, -direction.x * shift, -direction.y * shift);
         if (!b.boss) this.moveUnit(b, direction.x * shift, direction.y * shift);
+        }
+       }
       }
+      cells[row*16+col].push(a);
     }
-  }
-
-  beginWarning(enemy, target) {
-    const sequence = BOSS_STYLE[enemy.kind] || (enemy.boss ? ['cone', 'circle', 'strip'] : ['strip']);
-    const type = sequence[enemy.pattern++ % sequence.length];
-    const angle = angleOf(target.x - enemy.x, target.y - enemy.y);
-    const phaseTwo = enemy.hp < enemy.maxHp * .48;
-    const duration = enemy.boss ? (phaseTwo ? .62 : .86) : .72;
-    let shape;
-    if (type === 'circle') shape = circle(target.x, target.y, phaseTwo ? 103 : 77);
-    else if (type === 'cone') shape = cone(enemy.x, enemy.y, angle, phaseTwo ? 250 : 212, phaseTwo ? 1.43 : 1.08);
-    else shape = strip(enemy.x, enemy.y, angle, enemy.boss ? 650 : 260, enemy.boss ? (phaseTwo ? 95 : 70) : 36);
-    enemy.warning = duration;
-    enemy.cooldown = enemy.boss ? (phaseTwo ? 1.95 : 2.65) : 3.65;
-    this.telegraphs.push({ ...shape, source: enemy.id, damage: enemy.damage, duration, remaining: duration, sprite: asset('vfx', 'warn_' + type) });
-    this.emit('telegraph', { id: enemy.id, shape: type, duration, boss: enemy.boss });
   }
 
   updateShadows(dt = 0) {
     if (!this.jobChanged) return;
-    const lineup = this.chapter === 4 ? ['igris'] : [...this.storedShadows];
+    const lineup = [...this.storedShadows];
     const equipped = idOf(this.profile.equipped);
-    if (this.chapter !== 4 && this.storedShadows.has(equipped)) {
+    if (this.storedShadows.has(equipped)) {
       lineup.splice(lineup.indexOf(equipped), 1);
       lineup.unshift(equipped);
     }
@@ -882,7 +900,7 @@ export class Run {
           p.xp += pickup.amount;
           this.emit('xp', { amount: pickup.amount });
         } else {
-          p.hp = Math.min(p.maxHp, p.hp + pickup.amount);
+          if(this.potions+this.potionsUsed<ENCOUNTER_RULES.potionLimit) {this.potions++;this.potionsCollected++;this.emit('potionPickup',{remaining:this.potions});}
         }
       } else {
         if (gap < p.pickupRange) {
@@ -898,8 +916,9 @@ export class Run {
 
   updateObjective(dt) {
     const goal = this.objective;
+    if (goal.type==='endless') {goal.progress=Math.floor(this.time);goal.target=Math.max(60,Math.ceil((this.time+.001)/60)*60);return;}
     if (goal.type === 'boss') goal.progress = this.stageBossKills;
-    if (goal.type === 'wave' || goal.type === 'trial') goal.progress = Math.min(goal.target, this.stageKills);
+    if (goal.type === 'wave' || goal.type === 'trial') goal.progress = Math.min(goal.target, this.mode==='challenge' ? this.stageEliteKills : this.stageKills);
     if (this.trialBurn) goal.secondaryProgress = Math.min(1, this.stageBurnBursts);
     if (this.trialSkill || this.trialEvade) goal.secondaryProgress = Math.min(1, this.trialSkill ? this.stageSkills : this.stageEvades);
     if (goal.type === 'survive' || goal.type === 'defend') goal.progress = Math.min(goal.target, this.stageTime);
@@ -929,12 +948,11 @@ export class Run {
       return false;
     }
     objective.progress += 1;
-    if (objective.type === 'extract' && !this.jobChanged) {
+    if (objective.type === 'extract' && this.hunter === 'jinwoo' && this.mode==='story' && this.chapter===4) {
       this.storedShadows.add('igris');
       this.unlockedShadows.add('igris');
-      this.jobChanged = true;
-      this.player.resourceName = '군단 지휘력';
-      this.updateShadows();
+      // The story stores this extraction. Deployment requires an earned job change.
+      if(this.jobChanged)this.updateShadows();
       this.emit('extract', { id: 'igris' });
     }
     if (objective.progress >= objective.target) this.completeStage();
@@ -948,7 +966,7 @@ export class Run {
       return;
     }
     this.stage += 1;
-    this.player.hp = Math.min(this.player.maxHp, this.player.hp + 17);
+
     this.beginStage();
   }
 
@@ -1012,6 +1030,8 @@ export class Run {
       won, status: this.status, reason, hunter: this.hunter, chapter: this.chapter,
       level: this.player.level, time: Math.round(this.time * 10) / 10,
       kills: this.kills, damageTaken: Math.round(this.damageTaken),
+      mode:this.mode, difficultyId:this.difficultyId, floor:this.floor, elites:this.elites, bosses:this.bosses,
+      potions:this.potionsUsed, potionsCollected:this.potionsCollected, wave:this.wave,
       seed: this.seed, shadows: [...this.unlockedShadows], unlocks, nextChapter,
       rank: won ? this.damageTaken < this.player.maxHp * .28 ? 'S' : this.damageTaken < this.player.maxHp * .78 ? 'A' : 'B' : '–',
       reward: won && this.chapter ? (info.items || []) : [],
