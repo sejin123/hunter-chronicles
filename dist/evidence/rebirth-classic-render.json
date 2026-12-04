@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-12-04T02:47:54.391Z",
+  "build": "classic",
+  "browser": "156.0.8078.79",
+  "method": "Headless Chromium, 960×540 Canvas, DPR 1. 1.5 s warm-up plus 8 s sampling per scene. Dense scene seeds actual enemies through spawnEnemy and uses an unlocked shadow profile; no invulnerability or test damage modifiers. Heap delta includes decoded assets and can fluctuate with GC.",
+  "before": {
+    "Documents": 4,
+    "Nodes": 21,
+    "JSHeapUsedSize": 1011212,
+    "JSHeapTotalSize": 1572864
+  },
+  "normal": {
+    "fixture": "normal chapter 1",
+    "width": 960,
+    "height": 540,
+    "frames": 479,
+    "sampleMs": 7983,
+    "fpsMean": 60,
+    "fpsMinimumFrame": 59.52,
+    "fps1PercentLow": 59.52,
+    "frameMsP95": 16.8,
+    "cpuMsP95": 0.7,
+    "peakEnemies": 8,
+    "minEnemiesBeforeStep": null,
+    "peakShadows": 0,
+    "ultimateWith140AndShadows": null,
+    "resets": 0,
+    "lastState": {
+      "time": 9.483333333333384,
+      "status": "running",
+      "hp": 68.4
+    },
+    "events": {
+      "boss": 1,
+      "stage": 1,
+      "telegraph": 4,
+      "hurt": 2,
+      "hit": 4,
+      "attack": 4,
+      "kill": 1,
+      "xp": 1
+    }
+  },
+  "stress": {
+    "fixture": "140-enemy seeded arena",
+    "width": 960,
+    "height": 540,
+    "frames": 471,
+    "sampleMs": 8000,
+    "fpsMean": 58.88,
+    "fpsMinimumFrame": 29.85,
+    "fps1PercentLow": 30.03,
+    "frameMsP95": 16.8,
+    "cpuMsP95": 2.6,
+    "peakEnemies": 140,
+    "minEnemiesBeforeStep": 140,
+    "peakShadows": 3,
+    "ultimateWith140AndShadows": null,
+    "resets": 1,
+    "lastState": {
+      "time": 1.866666666666665,
+      "status": "running",
+      "hp": 76.07999999999998
+    },
+    "events": {
+      "stage": 2,
+      "hit": 82,
+      "attack": 15,
+      "kill": 14,
+      "skill": 1,
+      "xp": 12,
+      "choose": 2,
+      "upgrade": 2,
+      "hurt": 11,
+      "result": 1
+    }
+  },
+  "after": {
+    "Documents": 1,
+    "Nodes": 54,
+    "JSHeapUsedSize": 1774684,
+    "JSHeapTotalSize": 7340032
+  },
+  "errors": []
+}

@@ -1,0 +1,86 @@
+{
+  "checkedAt": "2026-12-04T03:25:03.039Z",
+  "build": "rebirth",
+  "browser": "156.0.8078.79",
+  "method": "Headless Chromium, 960×540 Canvas, DPR 1. 1.5 s warm-up plus 8 s sampling per scene. Dense scene seeds actual enemies through spawnEnemy and uses an unlocked shadow profile; no invulnerability or test damage modifiers. Heap delta includes decoded assets and can fluctuate with GC.",
+  "before": {
+    "Documents": 4,
+    "Nodes": 21,
+    "JSHeapUsedSize": 1011212,
+    "JSHeapTotalSize": 1572864
+  },
+  "normal": {
+    "fixture": "normal chapter 1",
+    "width": 960,
+    "height": 540,
+    "frames": 476,
+    "sampleMs": 7983,
+    "fpsMean": 59.63,
+    "fpsMinimumFrame": 20,
+    "fps1PercentLow": 59.52,
+    "frameMsP95": 16.8,
+    "cpuMsP95": 1.6,
+    "peakEnemies": 10,
+    "minEnemiesBeforeStep": null,
+    "peakShadows": 0,
+    "ultimateWith140AndShadows": false,
+    "resets": 0,
+    "lastState": {
+      "time": 9.483333333333384,
+      "status": "running",
+      "hp": 69.76
+    },
+    "events": {
+      "boss": 1,
+      "stage": 1,
+      "autoSkill": 3,
+      "telegraph": 4,
+      "hit": 6,
+      "hurt": 1,
+      "attack": 4,
+      "kill": 2,
+      "xp": 1
+    }
+  },
+  "stress": {
+    "fixture": "140-enemy seeded arena",
+    "width": 960,
+    "height": 540,
+    "frames": 407,
+    "sampleMs": 8000,
+    "fpsMean": 50.88,
+    "fpsMinimumFrame": 14.99,
+    "fps1PercentLow": 19.96,
+    "frameMsP95": 33.4,
+    "cpuMsP95": 4,
+    "peakEnemies": 140,
+    "minEnemiesBeforeStep": 140,
+    "peakShadows": 3,
+    "ultimateWith140AndShadows": true,
+    "resets": 0,
+    "lastState": {
+      "time": 9.483333333333384,
+      "status": "running",
+      "hp": 214.72585096596134
+    },
+    "events": {
+      "stage": 1,
+      "hit": 130,
+      "kill": 130,
+      "summon": 1,
+      "ultimate": 1,
+      "attack": 15,
+      "autoSkill": 3,
+      "xp": 64,
+      "potionPickup": 2,
+      "hurt": 7
+    }
+  },
+  "after": {
+    "Documents": 1,
+    "Nodes": 55,
+    "JSHeapUsedSize": 3387436,
+    "JSHeapTotalSize": 8126464
+  },
+  "errors": []
+}

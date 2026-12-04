@@ -1,0 +1,81 @@
+{
+  "status": "fail",
+  "method": "30 real minutes, Chromium, normal UI, new profile, default graphics, normal endless mode, movement and skill keyboard inputs, upgrades and retries. Post-GC heap sampled at checkpoints; retries are recorded. No altered game clocks, immunity or stat bonuses.",
+  "buildAtStart": "b7cf5cfedd3c675563317184c9c18df4fcae361c0331c23bf11465008b10cd5c",
+  "requiredMs": 1800000,
+  "checkpoints": [
+    {
+      "wallSeconds": 60.11,
+      "gameSeconds": 59.77,
+      "heap": {
+        "heapBytes": 3825660,
+        "nodes": 382,
+        "documents": 1
+      },
+      "fpsMean": 55.73,
+      "worstFrameMs": 183.3,
+      "hp": [
+        69.66,
+        112
+      ],
+      "enemies": 28,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 120.1,
+      "gameSeconds": 118.82,
+      "heap": {
+        "heapBytes": 3975368,
+        "nodes": 385,
+        "documents": 1
+      },
+      "fpsMean": 55.55,
+      "worstFrameMs": 183.4,
+      "hp": [
+        76.01,
+        112
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 180.09,
+      "gameSeconds": 178.35,
+      "heap": {
+        "heapBytes": 3993892,
+        "nodes": 385,
+        "documents": 1
+      },
+      "fpsMean": 56.56,
+      "worstFrameMs": 183.4,
+      "hp": [
+        42.64,
+        112
+      ],
+      "enemies": 22,
+      "errors": 0
+    }
+  ],
+  "terminals": [],
+  "actions": {
+    "movement": 141,
+    "evade": 57,
+    "skill": 0,
+    "interact": 0,
+    "growth": 18,
+    "restarts": 0,
+    "casts": {
+      "q": 24,
+      "w": 2,
+      "e": 0,
+      "r": 1
+    },
+    "potion": 30
+  },
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "startedAt": "2026-12-04T03:52:33.387Z",
+  "failure": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-battle-action=\"potion\"],[data-action=\"potion\"]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"battle-tool\" data-action=\"potion\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    55 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n",
+  "realElapsedMs": 214206,
+  "finishedAt": "2026-12-04T03:56:07.595Z"
+}
