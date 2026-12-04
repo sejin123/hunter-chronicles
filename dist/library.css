@@ -420,3 +420,4 @@
     min-width: 23px;
   }
 }
+.library-dialog :where(button,select,input,.library-asset):focus-visible{outline:3px solid var(--accent,#c1adff);outline-offset:2px}

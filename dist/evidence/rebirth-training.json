@@ -7,19 +7,19 @@
     "objective": "survive"
   },
   "offered": [
-    "jinwoo_r1",
-    "passive_haste",
-    "passive_impact"
+    "jinwoo_auto2",
+    "jinwoo_q1",
+    "jinwoo_w1"
   ],
   "hub": [
-    "극한 집중 · Lv.2",
-    "공격 속도 강화 · Lv.1",
-    "정밀 타격 · Lv.1"
+    "급소 추적",
+    "난도",
+    "단검의 위압"
   ],
   "remaining": 0,
   "reopenDuplicateAvailable": false,
-  "selected": "jinwoo_r1",
-  "levelBefore": 1,
-  "levelAfterReload": 2,
+  "selected": "jinwoo_auto2",
+  "levelBefore": 0,
+  "levelAfterReload": 1,
   "errors": []
 }

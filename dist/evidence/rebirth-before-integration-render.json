@@ -1,0 +1,141 @@
+{
+  "checkedAt": "2026-12-04T11:37:38.403Z",
+  "build": "rebirth",
+  "browser": "156.0.8078.79",
+  "method": "Headless Chromium, 960×540 Canvas, DPR 1. 1.5 s warm-up plus 8 s sampling per scene. Dense scene seeds actual enemies through spawnEnemy and uses an unlocked shadow profile; no invulnerability or test damage modifiers. Heap delta includes decoded assets and can fluctuate with GC.",
+  "before": {
+    "Documents": 4,
+    "Nodes": 21,
+    "JSHeapUsedSize": 1010092,
+    "JSHeapTotalSize": 1572864
+  },
+  "normal": {
+    "fixture": "normal chapter 1",
+    "width": 960,
+    "height": 540,
+    "frames": 480,
+    "sampleMs": 8000,
+    "fpsMean": 60,
+    "fpsMinimumFrame": 59.52,
+    "fps1PercentLow": 59.52,
+    "frameMsP95": 16.7,
+    "cpuMsP95": 1.3,
+    "peakEnemies": 10,
+    "minEnemiesBeforeStep": null,
+    "pools": {
+      "enemies": {
+        "created": 10,
+        "reused": 1,
+        "idleAtSample": 1,
+        "limit": 140
+      },
+      "projectiles": {
+        "created": 1,
+        "reused": 2,
+        "idleAtSample": 1,
+        "limit": 160
+      },
+      "effects": {
+        "created": 2,
+        "reused": 9,
+        "idleAtSample": 2,
+        "limit": 192
+      }
+    },
+    "peakShadows": 0,
+    "ultimateWith140AndShadows": false,
+    "resets": 0,
+    "lastState": {
+      "time": 9.483333333333384,
+      "status": "running",
+      "hp": 69.76
+    },
+    "events": {
+      "boss": 1,
+      "stage": 1,
+      "autoSkill": 3,
+      "telegraph": 4,
+      "hit": 6,
+      "hurt": 1,
+      "attack": 4,
+      "kill": 2,
+      "xp": 1
+    },
+    "peakFx": {
+      "damageNumbers": 2,
+      "bursts": 1,
+      "warnings": 2,
+      "zones": 2,
+      "overlapFrames": 0
+    }
+  },
+  "stress": {
+    "fixture": "140-enemy seeded arena",
+    "width": 960,
+    "height": 540,
+    "frames": 431,
+    "sampleMs": 8000,
+    "fpsMean": 53.88,
+    "fpsMinimumFrame": 20,
+    "fps1PercentLow": 20,
+    "frameMsP95": 33.3,
+    "cpuMsP95": 4.1,
+    "peakEnemies": 140,
+    "minEnemiesBeforeStep": 140,
+    "pools": {
+      "enemies": {
+        "created": 147,
+        "reused": 121,
+        "idleAtSample": 7,
+        "limit": 140
+      },
+      "projectiles": {
+        "created": 1,
+        "reused": 2,
+        "idleAtSample": 1,
+        "limit": 160
+      },
+      "effects": {
+        "created": 13,
+        "reused": 110,
+        "idleAtSample": 12,
+        "limit": 192
+      }
+    },
+    "peakShadows": 3,
+    "ultimateWith140AndShadows": true,
+    "resets": 0,
+    "lastState": {
+      "time": 9.483333333333384,
+      "status": "running",
+      "hp": 200.97240110395583
+    },
+    "events": {
+      "stage": 1,
+      "hit": 128,
+      "kill": 128,
+      "summon": 1,
+      "ultimate": 1,
+      "attack": 15,
+      "autoSkill": 3,
+      "xp": 58,
+      "potionPickup": 2,
+      "hurt": 8
+    },
+    "peakFx": {
+      "damageNumbers": 16,
+      "bursts": 14,
+      "warnings": 11,
+      "zones": 13,
+      "overlapFrames": 265
+    }
+  },
+  "after": {
+    "Documents": 1,
+    "Nodes": 55,
+    "JSHeapUsedSize": 2407624,
+    "JSHeapTotalSize": 10747904
+  },
+  "errors": [],
+  "source": "9f6100e911b3b8c8927e5c1de55112f3f3f4430f"
+}

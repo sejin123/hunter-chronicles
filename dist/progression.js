@@ -1,7 +1,7 @@
 import { DIFFICULTIES } from './gates.js';
 import {HUNTERS, CHAPTERS} from './data.js';
-import {SKILLS, SKILL_BY_ID, getStarterLoadout, canLearnSkill, describeSkill, canEvolve} from './skills.js';
-import {HUNTER_IDS, SLOTS, GRADES, JOBS, LEVEL_CAP, PROMOTION_LEVELS, ATTRIBUTES, STAT_NAMES, TALENTS, GEAR, SHADOWS, TRIAL_NAMES} from './rpg-data.js';
+import {SKILLS, SKILL_BY_ID, getStarterLoadout, canLearnSkill, describeSkill, canEvolve, skillResourceCost} from './skills.js';
+import {MASTERY, MASTERY_TECHNIQUES, HUNTER_IDS, SLOTS, GRADES, JOBS, LEVEL_CAP, PROMOTION_LEVELS, ATTRIBUTES, STAT_NAMES, TALENTS, GEAR, SHADOWS, TRIAL_NAMES} from './rpg-data.js';
 
 export {GEAR, TALENTS, JOBS, SHADOWS, PROMOTION_LEVELS, ATTRIBUTES, SLOTS};
 export const SAVE_KEY='gatechronicles.save.v2';
@@ -25,7 +25,7 @@ const rankValue={S:3,A:2,B:1};
 export const xpNeeded=level=>Math.floor(22+7*level+0.28*level*level);
 export const slotsUnlocked=p=>Math.min(6,1+Math.floor((p.level-1)/12));
 const equippedItems=()=>Object.fromEntries(Object.keys(SLOTS).map(k=>[k,null]));
-const jobTitle=p=>JOBS[p.hunter][p.promotion.path]?.[p.promotion.tier]||JOBS[p.hunter][0][p.promotion.tier];
+export const jobTitle=p=>p.hunter==='jinwoo'&&p.promotion.tier===0&&p.cleared>=1?'시스템 플레이어':JOBS[p.hunter][p.promotion.path][p.promotion.tier];
 
 function xpGain(p,amount){
  const before=p.level;
@@ -46,9 +46,9 @@ function fromDefault(hunter){
   attributes:Object.fromEntries(Object.keys(ATTRIBUTES).map(k=>[k,0])),stats:{attack:0,vitality:0,speed:0},talents:{},
   pendingTraining:[],skillLevels:Object.fromEntries(Object.values(loadout).flat().filter(Boolean).map(id=>[id,1])),evolved:[],loadout,
   inventory:[{uid:'starter',id:'training',plus:0}],gear:{...equippedItems(),weapon:'starter'},items:[],
-  promotion:{tier:0,path:0},jobChange:false,shadows:[],equipped:'',shadowLevels:{},squad:[],
+  promotion:{tier:0,path:0},masteryLessons:0,jobChange:false,shadows:[],equipped:'',shadowLevels:{},squad:[],
   totals:{runs:0,clears:0,kills:0,bosses:0},quests:[],daily:{date:today(),kills:0,claimed:false},records:{},activeRun:null,
-  revision:0};
+  refundedGold:0,revision:0};
 }
 export function createSave(){return {version:2,lastHunter:'jinwoo',profiles:Object.fromEntries(HUNTER_IDS.map(h=>[h,fromDefault(h)]))};}
 function unlockStory(p,{autoForm=false}={}){
@@ -81,6 +81,15 @@ function normalizeProfile(hunter,rawValue,legacy=false){
  }
  for(const key of ['points','best','talentPoints','materials','revision'])p[key]=integer(raw[key],0,99999999);
  p.gold=integer(raw.gold??65,0,99999999);
+ p.refundedGold=integer(raw.refundedGold,0,99999999);
+ // Earlier builds offered army command to every hunter although only Jinwoo has soldiers.
+ // Cover the full historical training value, including levels earned for free.
+ if(hunter!=='jinwoo'&&Number.isInteger(raw.skillLevels?.passive_command)){
+  const levels=integer(raw.skillLevels.passive_command,0,5);
+  const refund=levels*30+12*levels*(levels-1);
+  p.gold=Math.min(99999999,p.gold+refund);
+  p.refundedGold=Math.min(99999999,p.refundedGold+refund);
+ }
  for(const key of Object.keys(p.stats))p.stats[key]=integer(raw.stats?.[key],0,300);
  for(const key of Object.keys(ATTRIBUTES))p.attributes[key]=integer(raw.attributes?.[key],0,200);
  for(const n of TALENTS[hunter])p.talents[n.id]=integer(raw.talents?.[n.id],0,n.max);
@@ -114,6 +123,9 @@ function normalizeProfile(hunter,rawValue,legacy=false){
  p.squad=Array.isArray(raw.squad)?[...new Set(raw.squad)]:typeof raw.equipped==='string'?[raw.equipped]:[];
  if(hunter==='jinwoo')for(const id of Object.keys(SHADOWS))p.shadowLevels[id]=integer(raw.shadowLevels?.[id],0,10);
  unlockStory(p,{autoForm:!Array.isArray(raw.squad)});
+ p.masteryLessons=integer(raw.masteryLessons,0,p.promotion.tier);
+ // Apply newly introduced specialty lessons once for previously promoted hunters.
+ if(hunter!=='jinwoo')while(p.masteryLessons<p.promotion.tier)grantMasteryLesson(p,p.masteryLessons+1);
  for(const [key,r] of Object.entries(dict(raw.records)).slice(-250)){
   if(!/^[a-zA-Z0-9_:.\-]{1,80}$/.test(key)||key==='__proto__'||!r||typeof r!=='object')continue;
   p.records[key]={clears:integer(r.clears),rank:allowed(rankValue,r.rank)?r.rank:'',damage:integer(r.damage),time:Number.isFinite(r.time)?Math.max(0,r.time):0,survival:integer(r.survival),kills:integer(r.kills)};
@@ -183,9 +195,10 @@ export function awardBattleXp(p,id,amount){
 function nextTrial(p){
  const tier=p.promotion.tier+1;
  const requiredLevel=PROMOTION_LEVELS[tier];
- const storyRequirement=p.hunter==='jinwoo'?[0,1,4,9,12][tier]:0;
+ const storyRequirement=p.hunter==='jinwoo'?[0,4,6,9,12][tier]:0;
  const ready=tier<=4&&p.level>=requiredLevel&&p.cleared>=storyRequirement;
- return {tier,requiredLevel,storyRequirement,ready,name:TRIAL_NAMES[p.hunter],text:tier>4?'최종 각성 완료':'Lv.'+requiredLevel+(storyRequirement?' · 스토리 '+storyRequirement+'장 완료':'')+' · 전직 시험 승리'};
+ const mastery=MASTERY[p.hunter];
+ return {tier,requiredLevel,storyRequirement,ready,name:TRIAL_NAMES[p.hunter],text:tier>4?mastery.final:'Lv.'+requiredLevel+(storyRequirement?' · 스토리 '+storyRequirement+'장 완료':'')+' · '+mastery.trial+' 승리'};
 }
 export function gearStats(instance){
  const type=GEAR[instance.id], multiplier=1+0.15*integer(instance.plus,0,10);
@@ -231,9 +244,25 @@ function recordFor(p,a,result){
  }
  p.records[key]=r;return r;
 }
+function masteryLesson(p,tier){
+ const id=MASTERY_TECHNIQUES[p.hunter]?.[p.promotion.path]?.[tier-1];
+ if(!id)return null;
+ const current=p.skillLevels[id]||0,skill=skillById(id);
+ const name=describeSkill(id,Math.max(1,current),false,p).name;
+ const label=current===5?name+' 최대 강화 · 대신 강화 재료 3개':name+' '+(current?'Lv.'+current+' → '+(current+1):'신규 습득')+' · '+slotOf(skill).toUpperCase()+' 슬롯';
+ return {id,current,label};
+}
+function grantMasteryLesson(p,tier){
+ const lesson=masteryLesson(p,tier);
+ if(!lesson||p.masteryLessons>=tier)return '';
+ if(lesson.current===5)p.materials+=3;
+ else p.skillLevels[lesson.id]=lesson.current+1;
+ p.masteryLessons=tier;
+ return lesson.label;
+}
 export function finishExpedition(p,id,result={}){
  const a=p.activeRun;
- if(!a||a.id!==id||a.settled||typeof result.won!=='boolean')return {applied:false,gold:0,xp:0,loot:[],first:false,trial:false,levelUps:0};
+ if(!a||a.id!==id||a.settled||typeof result.won!=='boolean')return {applied:false,gold:0,xp:0,bonusXp:0,materials:0,explorationMaterials:0,loot:[],first:false,trial:false,levelUps:0};
  a.settled=true;
  const story=a.mode==='story', won=result.won, kills=integer(result.kills),bosses=integer(result.bosses);
  const first=won&&story&&a.chapter===p.cleared+1;
@@ -242,21 +271,24 @@ export function finishExpedition(p,id,result={}){
  if(p.daily.date!==today())p.daily={date:today(),kills:0,claimed:false};
  p.daily.kills+=kills;
  if(first)p.cleared=a.chapter;
- const tier=nextTrial(p);
- let trial=false;
+ const tier=nextTrial(p),materialsBefore=p.materials;
+ let trial=false,masteryReward='';
  if(a.mode==='trial'&&won&&tier.ready&&a.trialTier===tier.tier){
   p.promotion.tier=tier.tier;p.quests.push('trial-'+tier.tier);p.talentPoints+=2;trial=true;
+  masteryReward=grantMasteryLesson(p,tier.tier);
  }
  unlockStory(p,{autoForm:!p.jobChange});
  const multi=diffReward[a.difficulty];
  const gold=Math.floor((kills*1.2+bosses*18+(won?24:0)+(first?35:0))*multi);
  // First clears accelerate story progression. Replay gates earn their XP through combat.
- const storyBonus=first?Math.round(3.6*xpNeeded(Math.min(LEVEL_CAP,2+4*a.chapter))):0;
+ const storyBonus=first?Math.round((a.chapter===1?1.25:3.6)*xpNeeded(Math.min(LEVEL_CAP,2+4*a.chapter))):0;
  const xp=Math.floor((storyBonus+(won?45+bosses*13:0)+(story?0:kills*3))*multi);
  const levelUps=xpGain(p,xp);
  p.gold=Math.min(99999999,p.gold+gold);p.best=Math.max(p.best,kills);
+ const explorationMaterials=won&&(a.mode==='free'||/^gate-[edcbas]$/.test(a.mode))&&result.exploration?.state==='claimed'&&result.exploration?.materialBonus===3?3:0;
+ p.materials+=explorationMaterials;
  const loot=lootFor(p,a,result,first);changed(p);
- return {applied:true,gold,xp,loot,first,trial,levelUps,record,overflowMaterials:p.inventory.length>=250};
+ return {applied:true,gold,xp,masteryReward,bonusXp:Math.floor(storyBonus*multi),materials:p.materials-materialsBefore,explorationMaterials,loot,first,trial,levelUps,record,overflowMaterials:p.inventory.length>=250};
 }
 
 function addStats(stats,bonus,mult=1){for(const [k,n] of Object.entries(bonus))stats[k]=(stats[k]||0)+n*mult}
@@ -285,7 +317,7 @@ export function battleProfile(p){
  return {...clone(p),combat:c,stats:{attack:c.attack-b.attack,vitality:c.hp-b.hp,speed:c.speed-b.speed},formation:[...p.squad],equipped:p.squad[0]||''};
 }
 function slotOf(s){return String(s?.slot??s?.key??s?.type??'').toLowerCase()}
-function belongsTo(s,h){return !s.hunter||['common','all','shared',h].includes(s.hunter)||s.id.startsWith('passive_')}
+function belongsTo(s,h){return s.id==='passive_command'?h==='jinwoo':['common',h].includes(s.hunter)}
 function learnable(p,s){return !!s&&belongsTo(s,p.hunter)&&canLearnSkill(s,p)}
 function acquire(p,id,level,evolve=false){
  const s=skillById(id);
@@ -300,7 +332,7 @@ function acquire(p,id,level,evolve=false){
  p.skillLevels[id]=next;
  const slot=slotOf(s);
  if(!current&&['auto','passive'].includes(slot)&&p.loadout[slot].length<slotsUnlocked(p)&&!p.loadout[slot].includes(id))p.loadout[slot].push(id);
- return ok((s.name||id)+' Lv.'+next);
+ return ok(describeSkill(id,next,false,p).name+' Lv.'+next);
 }
 const questDefs=[
  {id:'first',title:'첫 작전 귀환',goal:1,key:'clears',reward:65},
@@ -418,28 +450,80 @@ const statEffects={
 const actionView=(label,action,args,reason='')=>({label,action,args,disabled:Boolean(reason),reason});
 const bonuses=values=>Object.entries(values).map(([key,value])=>STAT_NAMES[key]+' '+(value>=0?'+':'')+Number(value.toFixed(1))).join(' · ');
 
-function skillCard(p,skill){
+const resourceNames={jinwoo:'마나',haein:'검기',jongin:'마력',yoonho:'분노'};
+const manualSlots=['q','w','e','r'];
+const numberLabel=value=>Number(value.toFixed(1));
+
+export function describeReward(p,id,level,evolved=false,stats=null){
+ const skill=skillById(id);
+ if(!skill)return null;
+ const slot=slotOf(skill),currentLevel=p.skillLevels[id]||0;
+ const current=describeSkill(id,Math.max(1,currentLevel),p.evolved.includes(id),p);
+ const next=describeSkill(id,level,evolved,p);
+ const manual=manualSlots.includes(slot);
+ const equipped=manual?p.loadout[slot]===id:p.loadout[slot].includes(id);
+ const kind=slot==='passive'?'패시브':slot==='auto'?'자동 공격':slot==='r'?'궁극기':'액티브';
+ const slotLabel=manual?slot.toUpperCase():slot==='passive'?'패시브 슬롯':'자동 슬롯';
+ const delta=evolved&&!p.evolved.includes(id)?'Lv.5 조합 진화':currentLevel?'Lv.'+currentLevel+' → Lv.'+level:'신규 습득 · Lv.'+level;
+ const changes=[];
+ const combat=stats||p.combat||combatStats(p);
+ let loadout;
+ if(manual){
+  const active=p.loadout[slot];
+  const oldName=describeSkill(active,p.skillLevels[active]||1,p.evolved.includes(active),p)?.name||'빈 슬롯';
+  loadout=equipped?'현재 '+slotLabel+'에 장착 · 강화 즉시 적용':slotLabel+' 장착 시 '+oldName+' 교체';
+ }else if(equipped)loadout='현재 장착 · 강화 즉시 적용';
+ else if(!currentLevel&&p.loadout[slot].length<slotsUnlocked(p))loadout='빈 '+slotLabel+'에 자동 장착';
+ else loadout='보유 후 '+slotLabel+'에 편성하면 효과 적용';
+ if(slot==='passive'){
+  if(id==='passive_power'){
+   const oldRank=equipped?currentLevel:0;
+   changes.push('장착 시 공격력 '+numberLabel(combat.attack*(1+.06*oldRank))+' → '+numberLabel(combat.attack*(1+.06*level)));
+  }
+  if(next.passiveBonusText){
+   changes.push(currentLevel&&currentLevel!==level?current.passiveBonusText+' → '+next.passiveBonusText:next.passiveBonusText);
+  }
+ }else{
+  if(next.damageText)changes.push(currentLevel&&current.damageText!==next.damageText?current.damageText+' → '+next.damageText:next.damageText);
+  if(currentLevel&&current.cooldown!==next.cooldown)changes.push('재사용 '+numberLabel(current.cooldown)+'초 → '+numberLabel(next.cooldown)+'초');
+ }
+ const detail=[next.aimLabel,next.hitsText,next.rangeText].filter(Boolean);
+ if(slot!=='passive'){
+  detail.push('기본 재사용 '+numberLabel(next.cooldown)+'초');
+  if(next.cost){
+   const manaLevel=p.loadout.passive.includes('passive_mana')?p.skillLevels.passive_mana||0:0;
+   const cost=skillResourceCost(next,combat.mp,manaLevel,SHADOWS[p.squad[0]]?.cost);
+   detail.push('소모 '+resourceNames[p.hunter]+' '+cost);
+  }
+  if(next.pulses>1&&next.interval>0)detail.push('후속 타격 간격 '+numberLabel(next.interval)+'초');
+ }
+ const limit=skill.evolution?'Lv.5와 조합 조건 충족 시 진화 · 최대 후 일반 보상에서 제외':'최대 Lv.5 · 최대 강화 후 보상에서 제외';
+ return {id,name:next.name,kind,slot:slotLabel,effect:next.description,delta:[delta,...changes].join(' · '),detail:detail.join(' · '),loadout,limit,manual,equipped,currentLevel,icon:skill.icon};
+}
+
+function skillCard(p,skill,stats){
  const id=skill.id,level=p.skillLevels[id]||0,slot=slotOf(skill),evolved=p.evolved.includes(id);
  const current=describeSkill(id,Math.max(1,level),evolved,p);
  const collection=Array.isArray(p.loadout[slot]);
  const equipped=collection?p.loadout[slot].includes(id):p.loadout[slot]===id;
- const learn=learnable(p,skill);
- const lock=p.level<skill.unlockLevel?'Lv.'+skill.unlockLevel+' 필요':!learn?'그림자 군단 해금 필요':'';
- const cost=30+24*level;
+ const learn=learnable(p,skill),cost=30+24*level;
+ const lock=learn?'':(current.requirementLabel||('Lv.'+skill.unlockLevel))+' 필요';
  const actions=[];
  if(level<5)actions.push(actionView((level?'강화':'습득')+' · '+cost+' G','trainSkill',{id},lock||(p.gold<cost?'골드 부족':'')));
  if(level){
   if(collection&&equipped)actions.push(actionView('슬롯에서 해제','removeSkill',{id}));
   else if(!equipped)actions.push(actionView('장착','equipSkill',{id},lock||(collection&&p.loadout[slot].length>=slotsUnlocked(p)?'먼저 장착 슬롯을 비우세요':'')));
  }
- const detail=[(level?'Lv.'+level+'/5':'미습득')+(equipped?' · 장착 중':''),current.description];
- if(skill.slot!=='passive')detail.push('범위 '+current.range+' · '+current.count+'회 · 재사용 '+current.cooldown.toFixed(1)+'초');
+ const preview=describeReward(p,id,Math.min(5,level+1),evolved,stats);
+ const detail=[(level?'Lv.'+level+'/5':'미습득')+(equipped?' · 장착 중':''),current.description,current.aimLabel,current.damageText,current.passiveBonusText,current.hitsText,current.rangeText].filter(Boolean);
+ if(level<5)detail.push(preview.delta);
+ if(level===5)detail.push('최대 강화');
+ if(lock)detail.push(lock);
  if(skill.evolution){
-  const recipe=skill.evolution;
-  const partner=SKILL_BY_ID[recipe.partner];
-  detail.push(evolved?'진화 완료':'진화 '+recipe.name+' · 이 스킬 Lv.5 및 '+partner.name+' Lv.'+recipe.partnerLevel+'로 강화 선택 시 진화 가능');
+  const recipe=skill.evolution,partner=skillById(recipe.partner);
+  detail.push(evolved?'진화 완료':'진화 '+recipe.name+' · 이 스킬 Lv.5 및 '+partner.name+' Lv.'+recipe.partnerLevel+' 필요');
  }
- return {id,title:current.name,group:slot.toUpperCase(),icon:skill.icon,detail:detail.join(' / '),actions};
+ return {id,title:current.name,group:slot.toUpperCase(),icon:skill.icon,detail:detail.join(' / '),actions,equipped,owned:level>0,learnable:learn,affordable:learn&&level<5&&p.gold>=cost,maxed:level>=5,lock};
 }
 
 function equipmentCard(p,item){
@@ -456,7 +540,12 @@ function equipmentCard(p,item){
   detail.push('장착 시 변화 '+(bonuses(diff)||'동일'));
  }
  const upgradeCost=20+item.plus*12+spec.grade*8,materials=item.plus<2?0:1+Math.floor(item.plus/2);
- const unequipReason=active?'먼저 장비를 해제하세요':'';
+ if(item.plus<10){
+  const upgraded=gearStats({...item,plus:item.plus+1});
+  const improvement=Object.fromEntries(Object.keys(upgraded).map(key=>[key,upgraded[key]-(next[key]||0)]));
+  detail.push('다음 강화 '+bonuses(improvement));
+ }
+ const unequipReason=active?'장착 중 · 먼저 장비를 해제하세요':'';
  return {id:item.uid,title:spec.name+(item.plus?' +'+item.plus:''),group:slot,grade:spec.grade,icon:spec.icon,detail:detail.join(' / '),
   actions:[
    actionView(active?'장착 해제':'장착',active?'removeGear':'equipGear',{id:item.uid},spec.hunter&&spec.hunter!==p.hunter?'전용 헌터 장비':''),
@@ -471,9 +560,18 @@ function promotionCards(p){
  const lists=JOBS[p.hunter];
  const paths=lists.map((jobs,path)=>({id:'path-'+path,title:jobs[1]+' 계열',detail:jobs.join(' → '),
   actions:lists.length>1?[actionView(p.promotion.path===path?'선택한 경로':'경로 선택','path',{path},p.promotion.path===path?'사용 중':p.promotion.tier?'전직 후 경로 고정':'')]:[]}));
- if(trial.tier<=4)paths.unshift({id:'trial',title:trial.name,detail:trial.text+' · 보상 '+lists[p.promotion.path][trial.tier]+' 및 특성 2점',
-  actions:[actionView('전직 시험 선택','startTrial',{tier:trial.tier},trial.ready?'':trial.text)]});
- else paths.unshift({id:'awakened',title:jobTitle(p),detail:'최종 각성 완료',actions:[]});
+ const mastery=MASTERY[p.hunter],chosen=lists[p.promotion.path];
+ const changes={
+  jinwoo:['4장 추출한 이그리트 편성 · E 군단 소환','그림자 화력과 치명타 증가 · 획득한 병사로 편성 변경','그림자 화력과 치명타 추가 증가','군단 화력과 치명타 최종 강화'],
+  haein:p.promotion.path===0?'공격 속도 +3% · 치명타 확률 +2%p':'공격 사거리 보정 +8% · 공격력 +2',
+  jongin:p.promotion.path===0?'공격 사거리 보정 +6% · 공격력 +3':'화상 피해 +10% · 최대 마력 +4',
+  yoonho:p.promotion.path===0?'흡혈 +1% · 공격력 +3':'방어력 +3 · 최대 체력 +10'
+ };
+ if(trial.tier<=4){
+  const reward=p.hunter==='jinwoo'?changes.jinwoo[trial.tier-1]:changes[p.hunter]+' / '+masteryLesson(p,trial.tier).label;
+  paths.unshift({id:'trial',title:trial.name,detail:mastery.growth+' · '+jobTitle(p)+' → '+chosen[trial.tier]+' / '+trial.text+' / '+reward+' · 특성 2점',
+   actions:[actionView(mastery.trial+' 선택','startTrial',{tier:trial.tier},trial.ready?'':trial.text)]});
+ }else paths.unshift({id:'awakened',title:jobTitle(p),detail:mastery.final,actions:[]});
  return paths;
 }
 function shadowCards(p){
@@ -511,13 +609,13 @@ export function hubModel(p){
    actions:[actionView(n.cost+'점 투자','talent',{id:n.id},reason)]};
  });
  const unclaimed=trainingCard(p);
- const skills=SKILLS.filter(s=>belongsTo(s,p.hunter)).map(s=>skillCard(p,s));
+ const skills=SKILLS.filter(skill=>belongsTo(skill,p.hunter)).map(skill=>skillCard(p,skill,s));
  const quests=questCards(p);
  if(unclaimed){skills.unshift(unclaimed);quests.unshift(unclaimed);}
  const shop=Object.values(GEAR).filter(g=>g.grade<=1&&(!g.hunter||g.hunter===p.hunter)).map(g=>({
   id:g.id,title:g.name,group:g.slot,grade:g.grade,icon:g.icon,detail:GRADES[g.grade]+' · '+SLOTS[g.slot]+' · '+bonuses(g.stats),
   actions:[actionView('구입 · '+g.price+' G','buy',{id:g.id},p.inventory.length>=250?'가방이 가득 찼습니다':p.gold<g.price?'골드 부족':'')]}));
- return {status:{name:HUNTERS[p.hunter].name,level:p.level,xp:p.xp,nextXp:xpNeeded(p.level),job:jobTitle(p),nextTrial:trial,
+ return {status:{name:HUNTERS[p.hunter].name,level:p.level,xp:p.xp,nextXp:xpNeeded(p.level),job:jobTitle(p),mastery:MASTERY[p.hunter],refundedGold:p.refundedGold,nextTrial:trial,
   power:Math.round(s.attack*(1+s.haste/100)*(1+s.crit/100)+s.hp/4+s.defense*2),stats:s,gold:p.gold,materials:p.materials,points:p.points,talentPoints:p.talentPoints,pendingTraining:p.pendingTraining.length},
   sections:{stats,skills,talents,promotion:promotionCards(p),equipment:p.inventory.map(i=>equipmentCard(p,i)),
    shadows:shadowCards(p),quests,shop}};
@@ -554,7 +652,7 @@ function removeTraining(p,token){
  p.pendingTraining.splice(p.pendingTraining.indexOf(token),1);
 }
 function trainingPicks(p,token){
- const unlocks={hunter:p.hunter,level:token.level,jobChange:p.jobChange};
+ const unlocks={...p,level:token.level};
  const candidates=SKILLS.filter(skill=>canLearnSkill(skill,unlocks)).flatMap(skill=>{
   const level=p.skillLevels[skill.id]||0;
   const evolve=canEvolve(skill.id,p.skillLevels,p.evolved,p);
@@ -578,14 +676,28 @@ function trainingPicks(p,token){
  }
  return picks;
 }
+export function trainingOffers(p){
+ const token=p.pendingTraining[0];
+ if(!token)return [];
+ return trainingPicks(p,token).map(pick=>{
+  const info=pick.give?{name:pick.name,kind:'보급',slot:'즉시 지급',effect:'남은 습득 후보가 적어 보급 물자를 선택할 수 있습니다.',delta:pick.name,loadout:'헌터의 영구 보유량에 추가',detail:'',limit:'선택권 1개 사용',manual:false,currentLevel:0}:describeReward(p,pick.id,pick.level,pick.evolve);
+  return {...info,args:{hunter:p.hunter,earnedLevel:token.level,id:pick.id,level:pick.level,evolve:!!pick.evolve}};
+ });
+}
 function claimTraining(p,args){
  const token=p.pendingTraining[0];
- if(!token||token.level!==args.earnedLevel)return fail('이미 수령했거나 갱신된 훈련 보상입니다.');
+ if((args.hunter&&args.hunter!==p.hunter)||!token||token.level!==args.earnedLevel)return fail('이미 수령했거나 갱신된 훈련 보상입니다.');
  const choice=trainingPicks(p,token).find(choice=>choice.id===args.id);
  if(!choice||choice.level!==args.level||Boolean(choice.evolve)!==Boolean(args.evolve))return fail('현재의 훈련 선택지를 다시 확인하세요.');
  let result;
  if(choice.give){choice.give(p);result=ok(choice.name+' 획득');}
- else result=acquire(p,choice.id,choice.level,choice.evolve);
+ else {
+  result=acquire(p,choice.id,choice.level,choice.evolve);
+  if(result.ok&&args.equip===true){
+   const slot=slotOf(skillById(choice.id));
+   if(['q','w','e','r'].includes(slot))p.loadout[slot]=choice.id;
+  }
+ }
  if(result.ok)removeTraining(p,token);
  return result;
 }

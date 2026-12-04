@@ -49,7 +49,7 @@ const CHIMES = {
 };
 
 const EFFECT_COOLDOWNS = {
-  attack: .24, hit: .21, hurt: .16, dodge: .13, skill: .24, summon: .28,
+  attack: .18, hit: .105, lightHit:.29, finishHit:.32, dashTrail:.22, guarded:.35, hurt: .16, dodge: .13, skill: .24, summon: .28,
   critical:.17, kill:.17, bossKill:.65, ultimate:.48, perfectDodge:.25, promotion:1, gear:.25, legendary:.65, extract:.35, bossPhase:.4,
   warning: .32, select: .12, upgrade: .28, victory: 1, defeat: 1, stage: .65, boss: .75,
 };
@@ -272,7 +272,13 @@ export class GameAudio {
     if (event && typeof event === 'object') {
       eventType = event.type === 'result' ? (event.won ? 'victory' : 'defeat') : event.type;
       if (eventType === 'kill' && event.boss) eventType = 'bossKill';
-      if (eventType === 'hit' && event.critical) eventType = 'critical';
+      if (eventType === 'hit') {
+        if (!(event.damage>0)) return;
+        const quiet = ['auto','shadow','dot'].includes(event.source);
+        if (quiet) eventType='lightHit';
+        else if (event.source==='manual' && event.finale && event.key==='r') eventType='finishHit';
+        else if (event.critical) eventType='critical';
+      }
       hunter = event.hunter ?? hunter;
     }
     if (Object.hasOwn(EFFECT_ALIASES, eventType)) eventType = EFFECT_ALIASES[eventType];
@@ -282,7 +288,7 @@ export class GameAudio {
     const last = this.lastEffect.get(eventType) ?? -Infinity;
     if (at - last < EFFECT_COOLDOWNS[eventType]) return;
     // Keep space for warnings and player damage even amid rapid auto-attacks.
-    if (['attack','hit','kill','critical'].includes(eventType) && this.activeEffects.size >= 8) return;
+    if (['attack','hit','lightHit','kill','critical'].includes(eventType) && this.activeEffects.size >= 8) return;
     this.lastEffect.set(eventType, at);
     const variation = [0, 1, -1, 2][this.effectVariation++ % 4];
     const tone = (note, end, delay, length, gain, wave = 'triangle') => {
@@ -294,12 +300,29 @@ export class GameAudio {
 
     switch (eventType) {
       case 'attack':
-        tone(63 + variation, 49 + variation, 0, .065, .095);
-        noise(.059, .075, 2300 + variation * 220);
+      case 'dashTrail': {
+        const dash=eventType==='dashTrail';
+        const pitch={jinwoo:71,haein:82,yoonho:43,jongin:55}[hunter] || 64;
+        const filter={jinwoo:2600,haein:4200,yoonho:540,jongin:1100}[hunter] || 2100;
+        tone(pitch+variation, pitch+(dash?6:-9), 0, dash?.075:.045, .08, hunter==='jongin'?'sawtooth':'triangle');
+        noise(dash?.11:.042, dash?.12:.065, filter);
+        break;
+      }
+      case 'guarded':
+        tone(73,58,0,.08,.075,'triangle');
+        break;
+      case 'lightHit':
+        tone(event.source==='shadow'?45:56,39,0,.045,.052,'sine');
         break;
       case 'hit':
-        tone(50 + variation, 42, 0, .07, .12, 'sine');
+      case 'finishHit': {
+        const final=eventType==='finishHit';
+        const note={jinwoo:67,haein:82,yoonho:39,jongin:48}[hunter] || 52;
+        tone(note+variation,note-(final?14:7),0,final?.19:.067,final?.23:.11,hunter==='haein'?'sine':'triangle');
+        if(hunter==='yoonho'||hunter==='jongin') noise(final?.13:.05,final?.19:.075,hunter==='yoonho'?410:850);
+        if(final)tone(note-12,note-19,.025,.22,.18,'sine');
         break;
+      }
       case 'hurt':
         tone(58, 38, 0, .22, .24, 'triangle');
         noise(.13, .19, 720);

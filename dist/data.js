@@ -66,10 +66,10 @@ export const CHAPTERS = {
       "title": "이중 던전",
       "map": "double_dungeon",
       "secondaryMap": null,
-      "goal": "escape",
-      "brief": "북쪽 석상을 고정하고 외곽 기둥 사이로 회피 경로를 낸다",
-      "objective": "석상 공격에서 살아남아 탈출 지점에 도달한다",
-      "duration": 35,
+      "goal": "interact",
+      "brief": "동료가 빠져나갈 때까지 석상의 공격 범위를 벗어나세요. 동료가 탈출하면 북쪽 제단이 열립니다.",
+      "objective": "동료의 탈출을 62초간 엄호한 뒤 신전 제단에서 시스템 제안을 수락하세요.",
+      "duration": 62,
       "target": 1,
       "boss": "stone_idol",
       "bosses": [
@@ -81,8 +81,7 @@ export const CHAPTERS = {
       "props": [
         "shrine_statue",
         "pillar",
-        "altar",
-        "exit_marker"
+        "altar"
       ],
       "items": [
         "health_potion",
@@ -95,7 +94,7 @@ export const CHAPTERS = {
         {
           "speaker": "이주희",
           "portrait": "juhee",
-          "text": "출구가 닫히기 전에 빠져나가요. 석상이 고개를 돌릴 때 기둥 뒤로!"
+          "text": "문은 우리가 맡을게요. 62초만 버텨요! 시선이 고정되면 멈추고, 광선이 그어지면 옆으로 피해요."
         }
       ],
       "resultDialogue": [
@@ -116,17 +115,20 @@ export const CHAPTERS = {
       "stages": [
         {
           "type": "survive",
-          "label": "석상의 공세에서 생존",
-          "text": "석상의 공세에서 생존",
+          "label": "동료 탈출 엄호",
+          "text": "62초 동안 석상의 공세에서 동료 엄호",
           "boss": "stone_idol",
           "bossCategory": "bosses",
-          "duration": 26,
-          "seconds": 26
+          "duration": 62,
+          "seconds": 62
         },
         {
-          "type": "escape",
-          "label": "열린 문으로 탈출",
-          "text": "열린 문으로 탈출"
+          "type": "interact",
+          "label": "시스템 제안 수락",
+          "text": "신전 제단에 접근해 시스템 제안 수락",
+          "actionLabel": "제단에서 시스템 제안 수락",
+          "altar": true,
+          "target": 1
         }
       ]
     },
@@ -267,7 +269,7 @@ export const CHAPTERS = {
       "secondaryMap": null,
       "goal": "extract",
       "brief": "중앙 융단은 결투 공간으로 비우고 기사 웨이브는 기둥 옆에서 진입시킨다",
-      "objective": "결투와 후속 시련을 완료해 전직하고 이그리트의 그림자를 수동 추출한다",
+      "objective": "이그리트와 결투하고 기사들의 공세를 견딘 뒤, 그의 그림자를 직접 추출하세요. 첫 전직 시험을 마치면 군단을 편성할 수 있습니다.",
       "duration": 35,
       "target": 1,
       "boss": "igris_crimson",
@@ -1001,8 +1003,8 @@ export const CHAPTERS = {
       "map": "guild_training",
       "secondaryMap": null,
       "goal": "trial",
-      "brief": "중앙 도장에 순차 표적 동선을 두고 측면은 돌진 연습용으로 비운다",
-      "objective": "검술 훈련과 각성 과제를 완료한다",
+      "brief": "길드 도장에서 표적을 정리하고 장착한 전술기로 공격 각도를 잡으세요.",
+      "objective": "훈련 표적 10기 처치 · 장착한 전술기 1회 사용",
       "duration": 35,
       "target": 10,
       "boss": null,
@@ -1025,7 +1027,7 @@ export const CHAPTERS = {
         {
           "speaker": "차해인",
           "portrait": "haein",
-          "text": "자세를 흐트러뜨리지 않고 다음 표적까지 이어 베자."
+          "text": "표식 안으로 파고들어 열 기를 정리하죠. 도중에 전술기를 한 번 사용해 검을 뻗을 자리를 잡겠어요."
         }
       ],
       "resultDialogue": [],
@@ -1038,9 +1040,10 @@ export const CHAPTERS = {
       "stages": [
         {
           "type": "trial",
-          "label": "훈련 표적에 연속 참격",
-          "text": "훈련 표적에 연속 참격",
-          "target": 10
+          "label": "훈련 표적 10기 처치",
+          "text": "훈련 표적 10기 처치",
+          "target": 10,
+          "requiredAction": "e"
         }
       ]
     },
@@ -1598,7 +1601,7 @@ export const CHAPTERS = {
       "secondaryMap": null,
       "goal": "trial",
       "brief": "표적을 각기 다른 간격에 배치해 마력 순환과 연쇄 범위를 시험한다",
-      "objective": "화염 중첩과 연쇄 섬멸 훈련을 마친다",
+      "objective": "훈련 표적 12기를 처치하고 불이 붙은 표적의 화상을 한 번 폭발시키세요.",
       "duration": 35,
       "target": 12,
       "boss": null,
@@ -1909,9 +1912,10 @@ export const CHAPTERS = {
       "stages": [
         {
           "type": "trial",
-          "label": "화염 봉쇄 훈련",
-          "text": "화염 봉쇄 훈련",
-          "target": 12
+          "label": "봉쇄 훈련 표적 12기 처치",
+          "text": "봉쇄 훈련 표적 12기 처치",
+          "target": 12,
+          "requiredAction": "w"
         },
         {
           "type": "wave",
@@ -2182,7 +2186,7 @@ export const CHAPTERS = {
       "secondaryMap": null,
       "goal": "trial",
       "brief": "바깥 동굴에서 추격 적을 만나고 안쪽 원형 공터에서 변신 타이밍을 시험한다",
-      "objective": "야수화 각성 과제를 완료한다",
+      "objective": "추격하는 짐승 10마리를 처치하고 돌파 전술기를 한 번 사용하세요.",
       "duration": 35,
       "target": 10,
       "boss": null,
@@ -2218,9 +2222,10 @@ export const CHAPTERS = {
       "stages": [
         {
           "type": "trial",
-          "label": "추격 적을 저지하며 야수화 과제 완료",
-          "text": "추격 적을 저지하며 야수화 과제 완료",
-          "target": 10
+          "label": "추격하는 짐승 10마리 처치",
+          "text": "추격하는 짐승 10마리 처치",
+          "target": 10,
+          "requiredAction": "e"
         }
       ]
     },

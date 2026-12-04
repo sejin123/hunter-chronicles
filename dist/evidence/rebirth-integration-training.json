@@ -1,0 +1,52 @@
+{
+  "status": "pass",
+  "fixture": "Empty isolated profile one XP short of reaching level two; ordinary first-chapter keyboard inputs and a real XP pickup",
+  "transition": "Reload while choosing, later claim",
+  "stage": {
+    "status": "choosing",
+    "level": 2,
+    "objective": "survive"
+  },
+  "offered": [
+    "passive_haste",
+    "passive_impact",
+    "jinwoo_r1"
+  ],
+  "hub": [
+    "공격 속도 강화",
+    "정밀 타격",
+    "극한 집중"
+  ],
+  "remaining": 0,
+  "reopenDuplicateAvailable": false,
+  "selected": "passive_haste",
+  "levelBefore": 0,
+  "levelAfterReload": 1,
+  "errors": [],
+  "explicitBattleDeferral": {
+    "status": "pass",
+    "fixture": "Empty isolated profile one XP short of reaching level two; ordinary first-chapter keyboard inputs and a real XP pickup",
+    "transition": "Esc defer, resume, reload, later claim",
+    "stage": {
+      "status": "choosing",
+      "level": 2,
+      "objective": "survive"
+    },
+    "offered": [
+      "jinwoo_e1",
+      "jinwoo_r1",
+      "passive_haste"
+    ],
+    "hub": [
+      "은신 기습",
+      "극한 집중",
+      "공격 속도 강화"
+    ],
+    "remaining": 0,
+    "reopenDuplicateAvailable": false,
+    "selected": "jinwoo_e1",
+    "levelBefore": 1,
+    "levelAfterReload": 2,
+    "errors": []
+  }
+}

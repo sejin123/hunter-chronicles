@@ -6,10 +6,22 @@ export const GRADES = ['일반', '희귀', '영웅', '전설'];
 export const LEVEL_CAP = 100;
 export const PROMOTION_LEVELS = [1,20,40,60,80];
 export const JOBS = {
-  jinwoo:[['E급 헌터','시스템 플레이어','네크로맨서','그림자 군주','완전한 그림자 군주']],
+  jinwoo:[['E급 헌터','네크로맨서','그림자 지휘자','그림자 군주','완전한 그림자 군주']],
   haein:[['S급 검사','섬광 검사','검무의 달인','초월 검성','섬광의 검성'],['S급 검사','빛의 검사','광휘의 기사','빛의 검성','찬란한 심판자']],
   jongin:[['S급 화염 마법사','폭염 마법사','화염술사','대마법사','재앙의 화염술사'],['S급 화염 마법사','화상술사','지옥불 마법사','염룡술사','불멸의 화염왕']],
   yoonho:[['S급 야수형 헌터','맹수 전사','광전사','백호의 화신','광폭의 야수왕'],['S급 야수형 헌터','야수 수호자','철벽의 맹수','백호 수호왕','불멸의 백호']]
+};
+export const MASTERY = {
+ jinwoo:{rank:'헌터 / 시스템 플레이어',growth:'시스템 성장',stage:'전직',trial:'전직 시험',final:'최종 전직 완료'},
+ haein:{rank:'협회 S급',growth:'검술 숙련',stage:'검술 전문화',trial:'검술 숙련 시험',final:'검술 숙련 완성'},
+ jongin:{rank:'협회 S급',growth:'화염·마력 숙련',stage:'화염술 전문화',trial:'화력 제어 시험',final:'화염 제어 완성'},
+ yoonho:{rank:'협회 S급',growth:'야수화 숙련',stage:'야수화 전문화',trial:'야수 제어 시험',final:'야수 제어 완성'}
+};
+// Each specialty develops a different active technique at each mastery trial.
+export const MASTERY_TECHNIQUES = {
+ haein:[['haein_q2','haein_w1','haein_e1','haein_r2'],['haein_e2','haein_w3','haein_w4','haein_r3']],
+ jongin:[['jongin_q2','jongin_w4','jongin_e4','jongin_r2'],['jongin_w3','jongin_e2','jongin_q4','jongin_r3']],
+ yoonho:[['yoonho_q4','yoonho_e2','yoonho_e3','yoonho_r3'],['yoonho_w2','yoonho_e4','yoonho_w4','yoonho_r2']]
 };
 export const TRIAL_NAMES={jinwoo:'기사단의 전직 시험',haein:'검성의 분신 시험',jongin:'불꽃의 마력 시험',yoonho:'백호의 분노 시험'};
 export const ATTRIBUTES={strength:'근력',agility:'민첩',vitality:'체력',intellect:'지능',sense:'감각'};

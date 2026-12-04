@@ -72,6 +72,10 @@ def adapt_module(file, known_modules):
         "library.js": [
             ("image.src = src;", "image.src = hunterOfflineAsset(src);"),
         ],
+        "reward-flow.js": [
+            ("icon.src=offer.icon.startsWith('./')?offer.icon:'./'+offer.icon;",
+             "icon.src=hunterOfflineAsset(offer.icon);"),
+        ],
         "story-journal.js": [
             (
                 "new URL('./story-journal.css', import.meta.url)",

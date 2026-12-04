@@ -12,7 +12,7 @@ function section(title,columns,rows){
 }
 const who=id=>HUNTERS[id]?.name||'공통';
 for(const id of [...Object.keys(HUNTERS),'common']){
- const rows=SKILLS.filter(s=>s.hunter===id).map(s=>[s.slot.toUpperCase(),s.name, 'Lv.'+s.unlockLevel+(s.requiresShadow?' · 그림자 해금':''), s.description]);
+ const rows=SKILLS.filter(s=>s.hunter===id).map(s=>[s.slot.toUpperCase(),s.name, 'Lv.'+s.unlockLevel+(s.requiresShadow?' · 전직 및 스토리 '+s.needChapter+'장':''), s.description]);
  section(who(id)+' 스킬',['슬롯','이름','습득 조건','효과'],rows);
 }
 section('조합 진화',['기본 기술 Lv.5','함께 습득할 기술','진화'],EVOLUTIONS.map(e=>[SKILL_BY_ID[e.id].name,SKILL_BY_ID[e.partner].name+' Lv.'+e.partnerLevel,e.name]));

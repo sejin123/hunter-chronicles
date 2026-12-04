@@ -56,8 +56,8 @@ const passiveList = [
   ['vitality','생명력 강화','최대 체력'], ['armor','철벽','피해 감소'],
   ['reach','범위 확대','공격 범위'], ['movement','기동 강화','이동 속도'],
   ['dodge','회피 강화','회피 재사용 속도'], ['phantom','환영','회피 후 다음 공격의 위력'],
-  ['mana','마력 순환','소모 자원 절약'], ['rage','분노 강화','고유 자원 회복'],
-  ['firechain','불꽃 연쇄','연쇄 거리와 추가 타격'], ['command','군단 지휘','군단 지휘 시간과 피해'],
+  ['mana','마력 순환','소모 자원 절약'], ['rage','자원 순환','고유 자원 회복'],
+  ['firechain','연쇄 전도','연쇄 기술의 거리와 추가 타격'], ['command','군단 지휘','군단 지휘 시간과 피해'],
   ['magnet','마력 흡인','전리품 흡수 반경'], ['recovery','재생','전투 중 초당 회복량'],
 ];
 
@@ -65,6 +65,8 @@ const hunterIcons = {
   jinwoo:['dagger','command','extract','command'], haein:['combo','dodge','dagger','combo'],
   jongin:['burn','mana','burn','burn'], yoonho:['rage','hp','dodge','rage'],
 };
+// Shadow techniques follow their campaign events, independently of XP farming.
+const shadowChapters={jinwoo_q4:5,jinwoo_w3:6,jinwoo_w4:9,jinwoo_e4:8,jinwoo_r2:7,jinwoo_r3:12,jinwoo_auto5:4,jinwoo_auto6:9};
 const slotOrder = ['q','w','e','r','auto'];
 const timings = {q:4.8,w:9,e:14,r:70,auto:3.7};
 const coefficients = {q:1.50,w:1.75,e:2.05,r:4.5,auto:.65};
@@ -76,11 +78,12 @@ const passiveIcon = {critical:'dagger',reach:'command',movement:'dodge',dodge:'d
 
 function buildTechnique(hunter,slot,row,i) {
   const [name,pattern,requirement] = row.split('|');
+  const needChapter=shadowChapters[hunter+'_'+slot+(i+1)]||0;
   const multi = ['flurry','volley','legion','storm','chain'].includes(pattern);
   return {
     id: hunter+'_'+slot+(i+1), hunter, character:hunter, name, slot, type:slot, pattern,
-    description:descriptions[pattern], unlockLevel:unlocks[slot][i], requiresShadow:requirement==='shadow',
-    coefficient:coefficients[slot]*(1+i*.07), range:ranges[slot]+i*9, count:multi?3:1,
+    description:descriptions[pattern], unlockLevel:unlocks[slot][i], requiresShadow:requirement==='shadow'||needChapter>0, needChapter,
+    coefficient:coefficients[slot]*(1+i*.07), range:({jinwoo_q1:136,jinwoo_q2:230,yoonho_q1:134,haein_q2:222,jongin_q1:220}[hunter+'_'+slot+(i+1)]??ranges[slot]+i*9), count:multi?3:1,
     cooldown:timings[slot]*(1+i*.055), cost:costs[slot], duration:durations[slot]+i*.25,
     status:['bleed','roar','stun','fireball','vortex','ignite','stealth','counter','transform','haste','guard'].includes(pattern)?pattern:null,
     maxLevel:5, animation:hunter+'_'+(slot==='r'?'b':'a')+'_peak', sound:slot==='r'?'ultimate':'skill',
@@ -91,7 +94,8 @@ function buildTechnique(hunter,slot,row,i) {
 export const SKILLS = Object.entries(techniques).flatMap(([hunter,slots]) =>
   Object.entries(slots).flatMap(([slot,rows]) => rows.map((row,i) => buildTechnique(hunter,slot,row,i))));
 SKILLS.push(...passiveList.map(([stat,name,description],i) => ({
-  id:'passive_'+stat, hunter:'common',character:'common',name, description:description+' 증가',
+  id:'passive_'+stat, hunter:stat==='command'?'jinwoo':'common',character:stat==='command'?'jinwoo':'common',name, description:description+' 증가',
+  requiresShadow:stat==='command',needChapter:stat==='command'?4:0,
   slot:'passive',type:'passive',pattern:stat, maxLevel:5,unlockLevel:1+Math.floor(i/4)*2,
   coefficient:0,range:0,count:0,cooldown:0,cost:0,duration:0,status:null,
   sound:'upgrade',animation:null,icon:'art/icons/'+passiveIcon[stat]+'.webp',
@@ -114,12 +118,12 @@ export function getStarterLoadout(hunter) {
 export function canLearnSkill(skill,profile={}) {
   const s=typeof skill==='string'?SKILL_BY_ID[skill]:skill;
   return !!s && (s.hunter==='common'||s.hunter===(profile.hunter||profile.id))
-    && (profile.level||1)>=s.unlockLevel && (!s.requiresShadow||profile.jobChange===true);
+    && (profile.level||1)>=s.unlockLevel && (!s.requiresShadow||(profile.jobChange===true&&(profile.cleared||0)>=s.needChapter));
 }
 export function canEvolve(id,levels,evolved=[],profile={}) {
   const r=SKILL_BY_ID[id]?.evolution;
   return !!r && !evolved.includes(id) && (levels[id]||0)>=r.level && (levels[r.partner]||0)>=r.partnerLevel
-    && (id!=='jinwoo_e1'||profile.jobChange===true);
+    && (id!=='jinwoo_e1'||(profile.jobChange===true&&(profile.cleared||0)>=9));
 }
 export function getSkillStats(id,level=1,evolved=false) {
   const s=SKILL_BY_ID[id];
@@ -134,11 +138,96 @@ export function getSkillStats(id,level=1,evolved=false) {
     pierce:l>=3,homing:id==='jinwoo_q2'&&l>=5,bonusStatus:l>=4 && s.hunter==='jinwoo'?'bleed':s.status,
   };
 }
+export function skillResourceCost(skill,maxResource,manaPassiveLevel=0,summonCost=0) {
+  if(skill.slot==='auto'||skill.slot==='passive')return 0;
+  const minimum=skill.pattern==='command'?summonCost:0;
+  return Math.max(1,Math.round(Math.max(maxResource*skill.cost,minimum)*(1-.04*manaPassiveLevel)));
+}
+
+const movementPatterns=new Set(['dash']);
+const groundPatterns=new Set(['pull','vortex','field','ignite','mine','meteor','fireball','burst','chain','command','legion','domain']);
+const selfPatterns=new Set(['stun','charge','haste','stealth','guard','counter','orbit','storm','roar','transform','push']);
+const passiveBonus={
+  power:l=>'공격력 +'+6*l+'%',haste:l=>'자동 공격 속도 +'+9*l+'%',critical:l=>'치명타 확률 +'+4*l+'%p',
+  impact:l=>'치명타 배율 +'+(14*l)+'%p',vitality:l=>'최대 체력 +'+(6.5*l)+'%',armor:l=>'방어력 +'+4*l,
+  reach:l=>'기본 공격 거리 +'+7*l+'% · 스킬 범위 +'+5*l+'%',movement:l=>'이동 속도 +'+3.5*l+'%',
+  dodge:l=>'회피 대기시간 −'+(5.5*l)+'%',phantom:l=>'회피 후 다음 타격 배율 ×'+(1.55+.12*l).toFixed(2),
+  mana:l=>'수동 기술 소모 −'+4*l+'%',rage:l=>'초당 고유 자원 +'+(1.2*l).toFixed(1),
+  firechain:l=>'연쇄 기술만 · 도약 거리 +'+15*l+' · 추가 대상 '+Math.floor(l/2),
+  command:l=>'그림자만 · 공격력 +'+7*l+'% · 지휘 시간 +'+(.45*l).toFixed(2)+'초',
+  magnet:l=>'보석 수집 거리 +'+13*l+'%',recovery:l=>'초당 체력 +'+(.35*l).toFixed(2)
+};
+
+function delivery(skill,profile) {
+  const {pattern,slot,level}=skill;
+  const passive=profile.loadout?.passive||[];
+  const passiveLevel=id=>passive.includes(id)?profile.skillLevels?.[id]||0:0;
+  const reach=1+.05*passiveLevel('passive_reach');
+  const long=skill.range*reach,shortRadius=(slot==='r'?156:66)*(1+.07*level)*reach;
+  const direction=movementPatterns.has(pattern)?'move':pattern==='swap'?'swap':groundPatterns.has(pattern)?'ground':selfPatterns.has(pattern)?'self':'angle';
+  const aimLabel={move:'입력 방향 · 정지 시 마지막 이동 방향',swap:'범위 안 가장 먼 편성 그림자',ground:'표적 지점 · 없을 때 전방',self:'시전자 중심',angle:'표적 방향 · 없을 때 전방'}[direction];
+  const shape=direction==='move'||['flurry','focus','bolt','volley','pierce','wall'].includes(pattern)?'strip':
+    ['bleed','drain','sweep'].includes(pattern)?'cone':'circle';
+  const beast=skill.hunter==='yoonho'&&profile.transformed;
+  const len=direction==='move'?long*.82*(beast?1.16:1):shape==='cone'?long*.93*(beast?1.15:1):long;
+  const radius=direction==='self'?long*.7:shortRadius;
+  const width=['bolt','volley'].includes(pattern)?34:slot==='r'?86:skill.hunter==='haein'?40:54;
+  let pulses=1,first=1,follow=0,finish=0,interval=0;
+  if(pattern==='flurry'||pattern==='focus'){pulses=Math.max(2,skill.count);first=.7;follow=.45;interval=.11;}
+  if(pattern==='storm'){pulses=1+skill.count;first=.8;follow=.54;finish=slot==='r'?1.15:.54;interval=.28;}
+  if(pattern==='orbit'&&skill.hunter==='haein'&&slot==='w'){pulses=3;first=.68;follow=.44;interval=.19;}
+  if(['field','wall','domain'].includes(pattern)){pulses=1+Math.ceil(skill.duration/.6);first=.65;follow=.35;interval=.6;}
+  if(['pull','vortex'].includes(pattern)){pulses=1+Math.ceil(skill.duration);first=.8;follow=.36;interval=.55;}
+  if(['mine','fireball','meteor'].includes(pattern)){pulses=1+Math.floor((skill.count-1)/2);first=pattern==='meteor'?1.45:1;follow=first;interval=.25;}
+  if(['volley','bolt'].includes(pattern)){pulses=skill.count;first=1/(1+.37*(skill.count-1));follow=first;}
+  if(pattern==='chain'){pulses=skill.count+Math.floor(passiveLevel('passive_firechain')/2);first=1;follow=.8;}
+  if(['guard','counter','haste','stealth'].includes(pattern))pulses=0;
+  if(pattern==='legion'){pulses=4+Math.min(6,profile.shadows?.length||0);first=.7;follow=.48;interval=.3;}
+  if(pattern==='command'||pattern==='transform')first=.7;
+  if(pattern==='charge')first=.67;
+  if(pattern==='orbit'&&pulses===1)first=.8;
+  const pct=mult=>Math.round(skill.coefficient*mult*100)+'%';
+  const hitsText=pattern==='chain'?'최대 '+pulses+'명 연쇄':pulses?String(pulses)+'회'+(['bolt','volley'].includes(pattern)?' 발사':''):'직접 타격 없음';
+  const damageText=pulses?'공격력 × '+pct(first)+(pulses>1&&follow!==first?' · 후속 '+pct(follow):'')+(finish&&finish!==follow?' · 마지막 '+pct(finish):''):
+    pattern==='counter'?'반격 시 공격력 × 200%': '보조 효과';
+  let durationText='';
+  if(['counter','guard','haste','focus','transform','domain'].includes(pattern))durationText=skill.duration.toFixed(1)+'초';
+  if(pattern==='stealth')durationText='무적 '+(1+.12*level).toFixed(2)+'초 · 기습 '+skill.duration.toFixed(1)+'초';
+  if(pattern==='dash')durationText='돌진 무적 0.20초'+(skill.hunter==='haein'?' · 다음 타격 강화 1.7초':'');
+  if(pattern==='swap')durationText='교환 무적 0.40초';
+  if(pattern==='command'||pattern==='legion')durationText='집중 지휘 '+(skill.duration+1+passiveLevel('passive_command')*.45).toFixed(2)+'초';
+  if(['field','wall'].includes(pattern))durationText='마지막 틱까지 '+(.45+interval*(pulses-2)).toFixed(2)+'초';
+  if(['pull','vortex'].includes(pattern))durationText='마지막 틱까지 '+(.4+interval*(pulses-2)).toFixed(2)+'초';
+  if(pattern==='roar'||pattern==='stun')durationText='일반 적 경직 0.75초'+(pattern==='roar'?' · 취약 2.5초':'');
+  if(pattern==='bleed')durationText='출혈 2.8초';
+  if(pattern==='meteor'||pattern==='mine')durationText='착탄 지연 '+(pattern==='meteor'?'.45':'.65')+'초';
+  const size=shape==='circle'?radius:len;
+  const rangeText=direction==='swap'?'교환 거리 '+Math.round(long): (size<145?'근거리':'중거리')+' · '+(shape==='circle'?'반경 '+Math.round(radius):'길이 '+Math.round(len)+(shape==='strip'?' · 폭 '+width:' · 부채꼴 103°'));
+  return {direction,aimLabel,shape,length:len,width,radius,castRange:long,pulses,first,follow,finish,interval,hitsText,damageText,rangeText,durationText};
+}
+
 export function describeSkill(id,level=1,evolved=false,profile={}) {
   const s=getSkillStats(id,level,evolved);
-  if(!s) return null;
-  if(!profile.jobChange && id==='jinwoo_w1') return {...s,name:'단검의 위압',pattern:'stun',description:descriptions.stun};
-  if(!profile.jobChange && id==='jinwoo_e1') return {...s,name:'은신 기습',pattern:'stealth',description:descriptions.stealth};
-  if(!profile.jobChange && id==='jinwoo_r1') return {...s,name:'극한 집중',pattern:'focus',description:'감각을 집중해 방어태세를 갖추고 빠른 참격을 이어간다'};
+  if(!s)return null;
+  const chapter=profile.cleared||0,army=profile.jobChange===true&&chapter>=4;
+  if(id==='jinwoo_w1'&&(!army||chapter<6))Object.assign(s,{name:'단검의 위압',pattern:'stun'});
+  if(id==='jinwoo_e1'&&!army)Object.assign(s,{name:'은신 기습',pattern:'stealth'});
+  if(id==='jinwoo_r1'&&!army)Object.assign(s,{name:'극한 집중',pattern:'focus',animation:'jinwoo_a_peak'});
+  if(id==='jinwoo_r1'&&army&&chapter<9)Object.assign(s,{name:'기사단 협공',pattern:'command'});
+  if(id==='jinwoo_w4')s.pattern='domain';
+  if(s.pattern==='transform'&&s.slot==='r')s.duration+=5;
+  const special={
+    domain:'지정한 영역의 적에게 지속 피해를 주고 그 안의 그림자 공격력을 35% 높인다',
+    focus:'방어막과 속도 증가를 얻고 전방을 연속으로 찌른다',
+    swap:'사거리 안에서 가장 먼 편성 그림자와 위치를 바꾼 뒤 착지 지점을 공격한다'
+  };
+  s.description=special[s.pattern]||descriptions[s.pattern]||s.description;
+  s.requirementLabel='Lv.'+s.unlockLevel+(s.requiresShadow?' · 성진우 첫 전직 · 스토리 '+s.needChapter+'장 완료':'');
+  if(s.slot==='passive'){
+    s.passiveBonusText=passiveBonus[s.pattern](s.level);
+    s.durationText='장착 중 지속';s.aimLabel='장착 중 발동';s.hitsText='지속 효과';s.damageText=s.passiveBonusText;s.rangeText='자신';
+    return s;
+  }
+  Object.assign(s,delivery(s,profile));
   return s;
 }
