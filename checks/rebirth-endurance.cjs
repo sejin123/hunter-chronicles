@@ -8,8 +8,10 @@ const { launch, writeEvidence, trackErrors } = require('./browser-support.cjs');
 const { BrowserDriver } = require('./browser-driver.cjs');
 const { snapshot } = require('./browser.cjs');
 
-const duration = 30 * 60 * 1000;
-const evidenceFile = process.argv.includes('--pooled') ? 'rebirth-endurance-pooled.json' : 'rebirth-endurance.json';
+const minutes = process.argv.includes('--ten-minutes') ? 10 : 30;
+const duration = minutes * 60 * 1000;
+const evidenceFile = minutes === 10 ? 'rebirth-endurance-release-10min.json' :
+  process.argv.includes('--pooled') ? 'rebirth-endurance-pooled.json' : 'rebirth-endurance.json';
 const keys = { a:'ArrowLeft', d:'ArrowRight', w:'ArrowUp', s:'ArrowDown' };
 const clock = x => Math.round(x * 100) / 100;
 const hp = v => v ? [clock(v.hp),clock(v.maxHp)] : null;
@@ -90,7 +92,7 @@ async function runTest(){
   const context=await instance.browser.newContext({viewport:{width:1366,height:768}});
   const page=await context.newPage(),errors=trackErrors(page),driver=new RebirthDriver(page);
   const cdp=await context.newCDPSession(page);
-  const stats={status:'incomplete',method:'30 real minutes, Chromium, normal UI, new profile, default graphics, normal endless mode, movement and skill keyboard inputs, upgrades and retries. Post-GC heap sampled at checkpoints; retries are recorded. No altered game clocks, immunity or stat bonuses.',buildAtStart:await fingerprints(),requiredMs:duration,checkpoints:[],terminals:[],actions:driver.actions,errors};
+  const stats={status:'incomplete',method:minutes+' real minutes, Chromium, normal UI, new profile, default graphics, normal endless mode, movement and skill keyboard inputs, upgrades and retries. Post-GC heap sampled at checkpoints; retries are recorded. No altered game clocks, immunity or stat bonuses.',buildAtStart:await fingerprints(),requiredMs:duration,checkpoints:[],terminals:[],actions:driver.actions,errors};
   let start,previous=0,accum=0,longest=0,peakEnemies=0;
   try{
     await cdp.send('Performance.enable');await cdp.send('HeapProfiler.enable');

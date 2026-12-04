@@ -1,0 +1,206 @@
+{
+  "status": "pass",
+  "method": "10 real minutes, Chromium, normal UI, new profile, default graphics, normal endless mode, movement and skill keyboard inputs, upgrades and retries. Post-GC heap sampled at checkpoints; retries are recorded. No altered game clocks, immunity or stat bonuses.",
+  "buildAtStart": "4f7e5d0c0befad16046d2b59b9f7312d81ef11874b99d8fff582481f85e9bbed",
+  "requiredMs": 600000,
+  "checkpoints": [
+    {
+      "wallSeconds": 60.09,
+      "gameSeconds": 59.65,
+      "heap": {
+        "heapBytes": 3858208,
+        "nodes": 379,
+        "documents": 1
+      },
+      "fpsMean": 58.35,
+      "worstFrameMs": 116.6,
+      "hp": [
+        75.79,
+        112
+      ],
+      "enemies": 28,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 120.06,
+      "gameSeconds": 119.17,
+      "heap": {
+        "heapBytes": 3952572,
+        "nodes": 383,
+        "documents": 1
+      },
+      "fpsMean": 58.61,
+      "worstFrameMs": 116.6,
+      "hp": [
+        58.15,
+        112
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 180.08,
+      "gameSeconds": 178.72,
+      "heap": {
+        "heapBytes": 3961672,
+        "nodes": 382,
+        "documents": 1
+      },
+      "fpsMean": 58.81,
+      "worstFrameMs": 116.6,
+      "hp": [
+        40.58,
+        112
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 240.1,
+      "gameSeconds": 238.15,
+      "heap": {
+        "heapBytes": 3901176,
+        "nodes": 382,
+        "documents": 1
+      },
+      "fpsMean": 58.95,
+      "worstFrameMs": 116.6,
+      "hp": [
+        118.79,
+        141
+      ],
+      "enemies": 19,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 300.01,
+      "gameSeconds": 297.22,
+      "heap": {
+        "heapBytes": 4011112,
+        "nodes": 389,
+        "documents": 1
+      },
+      "fpsMean": 58.95,
+      "worstFrameMs": 116.6,
+      "hp": [
+        84.85,
+        141
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 360.14,
+      "gameSeconds": 356.97,
+      "heap": {
+        "heapBytes": 4006428,
+        "nodes": 383,
+        "documents": 1
+      },
+      "fpsMean": 58.98,
+      "worstFrameMs": 116.6,
+      "hp": [
+        106.9,
+        141
+      ],
+      "enemies": 19,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 420.08,
+      "gameSeconds": 416.37,
+      "heap": {
+        "heapBytes": 4031272,
+        "nodes": 383,
+        "documents": 1
+      },
+      "fpsMean": 58.91,
+      "worstFrameMs": 133.4,
+      "hp": [
+        19.42,
+        141
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 480.14,
+      "gameSeconds": 475.42,
+      "heap": {
+        "heapBytes": 3915212,
+        "nodes": 383,
+        "documents": 1
+      },
+      "fpsMean": 58.96,
+      "worstFrameMs": 133.4,
+      "hp": [
+        111.68,
+        155
+      ],
+      "enemies": 25,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 540.06,
+      "gameSeconds": 534.75,
+      "heap": {
+        "heapBytes": 4038168,
+        "nodes": 384,
+        "documents": 1
+      },
+      "fpsMean": 59.05,
+      "worstFrameMs": 133.4,
+      "hp": [
+        120.09,
+        155
+      ],
+      "enemies": 20,
+      "errors": 0
+    }
+  ],
+  "terminals": [
+    {
+      "realSeconds": 213.66,
+      "time": 211.98,
+      "kills": 367,
+      "status": "lost"
+    },
+    {
+      "realSeconds": 428.77,
+      "time": 212.82,
+      "kills": 399,
+      "status": "lost"
+    }
+  ],
+  "actions": {
+    "movement": 462,
+    "evade": 185,
+    "skill": 0,
+    "interact": 0,
+    "growth": 68,
+    "restarts": 2,
+    "casts": {
+      "q": 98,
+      "w": 18,
+      "e": 6,
+      "r": 3
+    },
+    "potion": 319
+  },
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "startedAt": "2026-12-04T04:20:11.837Z",
+  "playableFinal": true,
+  "longestRun": 212.82,
+  "peakEnemies": 29,
+  "simulatedSeconds": 594.08,
+  "heapAtEnd": {
+    "heapBytes": 4065708,
+    "nodes": 383,
+    "documents": 1
+  },
+  "buildAtEnd": "4f7e5d0c0befad16046d2b59b9f7312d81ef11874b99d8fff582481f85e9bbed",
+  "sameOnDiskBuild": true,
+  "realElapsedMs": 600187,
+  "finishedAt": "2026-12-04T04:30:12.027Z"
+}
