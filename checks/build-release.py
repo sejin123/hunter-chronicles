@@ -40,7 +40,7 @@ def fallback_classic(staging):
         subprocess.run([sys.executable, str(classic / "checks/package-source.py"), CLASSIC_SOURCE, "--output", str(dist/"source")], check=True)
         subprocess.run([sys.executable, str(classic/"checks/offline.py"), "--dist", str(dist), "--output", str(dist/"offline/hunter-chronicles.html")], check=True)
 
-def build(revision, source_revision, output_parent):
+def build(revision, source_revision, output_parent, retained):
     release = git(ROOT, "rev-parse", "--verify", revision + "^{commit}")
     source = git(ROOT, "rev-parse", "--verify", source_revision + "^{commit}")
     if git(ROOT, "rev-parse", source + "^{tree}") != git(ROOT, "rev-parse", release + "^{tree}"):
@@ -63,7 +63,9 @@ def build(revision, source_revision, output_parent):
         (staging/"dist").rename(new)
         shutil.copytree(staging/".openai",output_parent/".openai")
         tools=staging/"checks"
-        subprocess.run([sys.executable,str(tools/"package-source.py"),source,"--repo",str(ROOT),"--output",str(new/"source")],check=True)
+        for public_revision in dict.fromkeys([*retained, source]):
+            subprocess.run([sys.executable, str(tools/"package-source.py"), public_revision,
+                            "--repo", str(ROOT), "--output", str(new/"source")], check=True)
         subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html")],check=True)
         (new/"release.json").write_text(json.dumps({"version":"rebirth","source":source,"sourceUrl":"./source/"+source+"/","classicUrl":"../"},indent=2)+"\n")
     dest=output_parent/"hunter-site.tar.gz"
@@ -75,4 +77,5 @@ def build(revision, source_revision, output_parent):
 if __name__=="__main__":
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument("revision");args.add_argument("source_revision");args.add_argument("directory",type=Path)
-    v=args.parse_args();build(v.revision,v.source_revision,v.directory.resolve())
+    args.add_argument("--retain-source", action="append", default=[], help="Previously published recovery commit to keep at its fixed URL.")
+    v=args.parse_args();build(v.revision,v.source_revision,v.directory.resolve(),v.retain_source)

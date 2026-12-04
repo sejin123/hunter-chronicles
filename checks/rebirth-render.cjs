@@ -31,6 +31,16 @@ async function measure(page, classic, stress) {
         profile:stress?profile:{}, onEvent:e=>{events[e.type]=(events[e.type]||0)+1;} });
     let run = newRun(), frames = 0, resets = 0, peak = 0, minStress = Infinity, shadows=0, simultaneous=false;
     const deltas=[], cpu=[];
+    const poolTotals = {};
+    function collectPools() {
+      if (!run.pools) return;
+      for (const [name, pool] of Object.entries(run.pools)) {
+        const row = poolTotals[name] ??= {created:0, reused:0, idleAtSample:0, limit:pool.limit};
+        row.created += pool.created;
+        row.reused += pool.reused;
+        row.idleAtSample = pool.free.length;
+      }
+    }
     let previous, started, observed, lastState={};
     await new Promise((resolve,reject)=>{
       function frame(now) {
@@ -39,7 +49,7 @@ async function measure(page, classic, stress) {
           const delta=now-previous;previous=now;
           if (now-started>=9500) {resolve();return;}
           const workStart=performance.now();
-          if (run.result) {run=newRun();resets++;}
+          if (run.result) {collectPools();run=newRun();resets++;}
           if (run.status==='choosing') run.choose(0);
           if(stress) {
             // Seed a dense workload through the production spawner; no offensive
@@ -72,6 +82,7 @@ async function measure(page, classic, stress) {
       }
       requestAnimationFrame(frame);
     });
+    collectPools();
     renderer.destroy();
     if(!deltas.length) throw Error('No animation samples');
     const quant=(xs,frac)=>xs.slice().sort((a,b)=>a-b)[Math.min(xs.length-1,Math.ceil(xs.length*frac)-1)];
@@ -80,7 +91,7 @@ async function measure(page, classic, stress) {
       sampleMs:Math.round(sum),fpsMean:+(1000*deltas.length/sum).toFixed(2),
       fpsMinimumFrame:+(1000/Math.max(...deltas)).toFixed(2),fps1PercentLow:+(1000/quant(deltas,.99)).toFixed(2),
       frameMsP95:+quant(deltas,.95).toFixed(2),cpuMsP95:+quant(cpu,.95).toFixed(2),peakEnemies:peak,minEnemiesBeforeStep:stress?minStress:null,
-      peakShadows:shadows,ultimateWith140AndShadows:classic?null:simultaneous,resets,lastState,events };
+      pools:poolTotals,peakShadows:shadows,ultimateWith140AndShadows:classic?null:simultaneous,resets,lastState,events };
   }, {classic,stress});
 }
 (async()=>{
@@ -97,6 +108,6 @@ async function measure(page, classic, stress) {
     const evidence={checkedAt:new Date().toISOString(),build:classic?'classic':'rebirth',browser:await instance.browser.version(),method:'Headless Chromium, 960×540 Canvas, DPR 1. 1.5 s warm-up plus 8 s sampling per scene. Dense scene seeds actual enemies through spawnEnemy and uses an unlocked shadow profile; no invulnerability or test damage modifiers. Heap delta includes decoded assets and can fluctuate with GC.',before,normal,stress,after,errors};
     await writeEvidence('rebirth-'+(classic?'classic-':'')+'render.json',evidence);
     console.log(JSON.stringify({normalFPS:normal.fpsMean,stressFPS:stress.fpsMean,peak:stress.peakEnemies,squad:stress.peakShadows,ultimate:stress.ultimateWith140AndShadows,errors},null,2));
-    if(errors.length||stress.peakEnemies<140||!classic&&!stress.ultimateWith140AndShadows)process.exitCode=1;
+    if(errors.length || stress.peakEnemies<140 || (!classic && (!stress.ultimateWith140AndShadows || !stress.pools.enemies?.reused || !stress.pools.effects?.reused))) process.exitCode=1;
   }finally{await instance.close();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

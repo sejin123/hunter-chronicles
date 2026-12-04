@@ -144,6 +144,41 @@ const circle = (x, y, r) => ({ shape: 'circle', x, y, r, length: r, width: r * 2
 const strip = (x, y, angle, length, width) => ({ shape: 'strip', x, y, angle, length, width, r: 0, arc: 0 });
 const cone = (x, y, angle, length, arc) => ({ shape: 'cone', x, y, angle, length, arc, width: length, r: 0 });
 
+// Pools belong to one run. Cleared records retain their shape but never references
+// to an enemy, a status effect, a previous shot, or a previous shadow formation.
+class RecordPool {
+  constructor(limit) {
+    this.limit = limit;
+    this.free = [];
+    this.created = 0;
+    this.reused = 0;
+  }
+
+  acquire() {
+    if (this.free.length) {
+      this.reused++;
+      return this.free.pop();
+    }
+    this.created++;
+    return {};
+  }
+
+  release(record) {
+    if (this.free.length >= this.limit) return;
+    for (const key in record) record[key] = undefined;
+    this.free.push(record);
+  }
+}
+
+function recycleExpired(records, pool) {
+  let write = 0;
+  for (const record of records) {
+    if (record.remaining > 0) records[write++] = record;
+    else pool.release(record);
+  }
+  records.length = write;
+}
+
 export class Run {
   constructor({ hunter = 'jinwoo', chapter = 1, seed = 1, profile = {}, difficulty = {}, mode, difficultyId = 'NORMAL', floor = 1, trialTier = 1, onEvent = () => {} } = {}) {
     if (!Object.hasOwn(HUNTER_STATS, hunter)) throw new RangeError('Unknown hunter: ' + hunter);
@@ -195,6 +230,8 @@ export class Run {
     this.potionsCollected = 0;
     this.endlessSummonAt = 60;
     this.hazards = [];
+    this.pools = {enemies:new RecordPool(140), projectiles:new RecordPool(160), effects:new RecordPool(192)};
+    this.retiredEnemies = [];
     this.spatialBuckets = Array.from({length: 16*10}, () => []);
     this.affix = info.affix || '';
     this.nextAffixAt = 7;
@@ -291,8 +328,12 @@ export class Run {
     this.spawnClock = 1;
     this.objective = objective;
     this.stageData = stage;
+    for (const enemy of this.enemies) this.queueRetirement(enemy);
     this.enemies.length = 0;
-    if (this.hunter === 'jongin') this.effects = this.effects.filter(effect => effect.type !== 'firefield');
+    if (this.hunter === 'jongin') {
+      for (const effect of this.effects) if (effect.type === 'firefield') effect.remaining = 0;
+      recycleExpired(this.effects, this.pools.effects);
+    }
     this.telegraphs.length = 0;
     if (this.stage && this.secondaryMap && stage.map) this.activeMap = asset('maps', stage.map);
     else if (this.secondaryMap) this.activeMap = this.stage === 0 ? this.secondaryMap : this.map;
@@ -377,7 +418,31 @@ export class Run {
     return this;
   }
 
+  queueRetirement(enemy) {
+    enemy.retired = true;
+    this.retiredEnemies.push(enemy);
+  }
+
+  removeEnemy(enemy) {
+    if (enemy.retired) return;
+    this.queueRetirement(enemy);
+    // Attack/status resolution may still be iterating the original array.
+    this.enemies = this.enemies.filter(current => current !== enemy);
+  }
+
+  reclaimEnemies() {
+    if (!this.retiredEnemies.length) return;
+    for (const shadow of this.shadows) {
+      if (shadow.commandTarget?.retired) shadow.commandTarget = null;
+    }
+    // Damage callbacks and chained skills may inspect a dead target until the
+    // current step ends. Reuse starts only at the following fixed-step boundary.
+    for (const enemy of this.retiredEnemies) this.pools.enemies.release(enemy);
+    this.retiredEnemies.length = 0;
+  }
+
   tick(dt, direction) {
+    this.reclaimEnemies();
     const p = this.player;
     this.time += dt;
     this.stageTime += dt;
@@ -574,7 +639,9 @@ export class Run {
       const y = clamp(p.y + p.facingY * 148, 20, HEIGHT - 20);
       shape = circle(x, y, (wide ? 150 : 109) * size);
       this.igniteBurns(shape, size, precision);
-      this.effects.push({ ...shape, type: 'firefield', duration: wide ? 4 : 2.6, remaining: wide ? 4 : 2.6, tick: .35, damage: p.attack * .49, sprite: null });
+      const field = this.addEffect(shape, 'firefield', wide ? 4 : 2.6);
+      field.tick = .35;
+      field.damage = p.attack * .49;
     } else {
       p.transformed = wide ? 9 : 5.5;
       shape = circle(p.x, p.y, (wide ? 126 : 103) * size);
@@ -587,7 +654,14 @@ export class Run {
   }
 
   addEffect(shape, type, duration, sprite = null) {
-    this.effects.push({ ...shape, type, duration, remaining: duration, sprite });
+    const effect = this.pools.effects.acquire();
+    Object.assign(effect, shape);
+    effect.type = type;
+    effect.duration = duration;
+    effect.remaining = duration;
+    effect.sprite = sprite;
+    this.effects.push(effect);
+    return effect;
   }
 
   applyBurn(enemy) {
@@ -640,7 +714,16 @@ export class Run {
 
   addProjectile(origin, x, y, type) {
     const duration = .15;
-    this.projectiles.push({ x: origin.x, y: origin.y, r: 6, vx: (x - origin.x) / duration, vy: (y - origin.y) / duration, duration, remaining: duration, type });
+    const shot = this.pools.projectiles.acquire();
+    shot.x = origin.x;
+    shot.y = origin.y;
+    shot.r = 6;
+    shot.vx = (x - origin.x) / duration;
+    shot.vy = (y - origin.y) / duration;
+    shot.duration = duration;
+    shot.remaining = duration;
+    shot.type = type;
+    this.projectiles.push(shot);
   }
 
   updateEffects(dt) {
@@ -654,13 +737,13 @@ export class Run {
         }
       }
     }
-    this.effects = this.effects.filter(effect => effect.remaining > 0);
+    recycleExpired(this.effects, this.pools.effects);
     for (const particle of this.projectiles) {
       particle.remaining -= dt;
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
     }
-    this.projectiles = this.projectiles.filter(particle => particle.remaining > 0);
+    recycleExpired(this.projectiles, this.pools.projectiles);
   }
 
   areaHit(shape, damage, limit, first = null, onHit = null) {
@@ -692,7 +775,7 @@ export class Run {
     this.stageKills += 1;
     if (enemy.boss) {this.stageBossKills++;this.bosses++;}
     if (enemy.elite) {this.elites++;this.stageEliteKills++;}
-    this.enemies = this.enemies.filter(item => item !== enemy);
+    this.removeEnemy(enemy);
     this.pickups.push({ x: enemy.x, y: enemy.y, r: 5, type: 'xp', amount: enemy.boss ? 22 : enemy.elite ? 9 : 4, sprite: asset('icons', 'xp'), id: this.idCounter++ });
     if (this.potionsUsed < ENCOUNTER_RULES.potionLimit && (enemy.boss || this.kills % ENCOUNTER_RULES.guaranteedPotionKills === 0 || this.random() < ENCOUNTER_RULES.healingDrop)) {
       this.pickups.push({ x: enemy.x + 11, y: enemy.y - 8, r: 7, type: 'health', amount: enemy.boss ? 24 : 15, sprite: asset('items', 'health_potion'), id: this.idCounter++ });
@@ -761,16 +844,31 @@ export class Run {
     }
     const tier = this.threatTier + (this.mode==='endless'?Math.min(45,Math.floor(this.time/70)):0);
     const hp = boss ? (340 + 29 * tier) * ENCOUNTER_RULES.bossHp * this.rules.bossHp : base.hp * ENCOUNTER_RULES.hp * this.rules.hp * (1 + .045 * tier) * (elite ? 2.45 : 1);
-    const enemy = {
-      id: this.idCounter++, kind, x, y, r: boss ? 33 : elite ? base.r + 5 : base.r,
-      maxHp: hp, hp, boss, elite, invincible,
-      damage: this.rules.damage * (boss ? (18 + tier * .7) * this.bossDamage * ENCOUNTER_RULES.bossDamage : base.damage * ENCOUNTER_RULES.damage * (1 + tier * .055) * (elite ? 1.33 : 1)),
-      speed: this.rules.speed * (boss ? (kind === 'stone_idol' ? 4 : 44 + tier) : base.speed * ENCOUNTER_RULES.speed * (1 + tier * .022)),
-      ranged: base.ranged || boss, pattern: 0, vx: 0, vy: 0, facingX: 0, facingY: 1,
-      cooldown: boss ? 1.12 : 1.1 + this.random() * 1.65,
-      hurt: 0, attacking: 0, warning: 0,
-      sprite: asset(category || (boss ? 'bosses' : ['igris', 'beru'].includes(kind) ? 'shadows' : 'enemies'), kind),
-    };
+    const enemy = this.pools.enemies.acquire();
+    enemy.id = this.idCounter++;
+    enemy.kind = kind;
+    enemy.x = x;
+    enemy.y = y;
+    enemy.r = boss ? 33 : elite ? base.r + 5 : base.r;
+    enemy.maxHp = hp;
+    enemy.hp = hp;
+    enemy.boss = boss;
+    enemy.elite = elite;
+    enemy.invincible = invincible;
+    enemy.retired = false;
+    enemy.damage = this.rules.damage * (boss
+      ? (18 + tier * .7) * this.bossDamage * ENCOUNTER_RULES.bossDamage
+      : base.damage * ENCOUNTER_RULES.damage * (1 + tier * .055) * (elite ? 1.33 : 1));
+    enemy.speed = this.rules.speed * (boss
+      ? (kind === 'stone_idol' ? 4 : 44 + tier)
+      : base.speed * ENCOUNTER_RULES.speed * (1 + tier * .022));
+    enemy.ranged = base.ranged || boss;
+    enemy.pattern = 0;
+    enemy.vx = enemy.vy = enemy.facingX = 0;
+    enemy.facingY = 1;
+    enemy.cooldown = boss ? 1.12 : 1.1 + this.random() * 1.65;
+    enemy.hurt = enemy.attacking = enemy.warning = 0;
+    enemy.sprite = asset(category || (boss ? 'bosses' : ['igris', 'beru'].includes(kind) ? 'shadows' : 'enemies'), kind);
     armEnemy(this, enemy);
     this.enemies.push(enemy);
     if (boss) this.emit('boss', { id: enemy.id, kind, hp });

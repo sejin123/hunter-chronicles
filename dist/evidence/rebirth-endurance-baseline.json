@@ -1,0 +1,552 @@
+{
+  "status": "pass",
+  "method": "30 real minutes, Chromium, normal UI, new profile, default graphics, normal endless mode, movement and skill keyboard inputs, upgrades and retries. Post-GC heap sampled at checkpoints; retries are recorded. No altered game clocks, immunity or stat bonuses.",
+  "buildAtStart": "d72634374287194ad959b78587a54be966747c74eb054eb6fbb3fab56fbf8ce6",
+  "requiredMs": 1800000,
+  "checkpoints": [
+    {
+      "wallSeconds": 60.13,
+      "gameSeconds": 59.65,
+      "heap": {
+        "heapBytes": 3744600,
+        "nodes": 380,
+        "documents": 1
+      },
+      "fpsMean": 59.58,
+      "worstFrameMs": 50.1,
+      "hp": [
+        85.79,
+        112
+      ],
+      "enemies": 28,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 120.12,
+      "gameSeconds": 119.05,
+      "heap": {
+        "heapBytes": 3903396,
+        "nodes": 385,
+        "documents": 1
+      },
+      "fpsMean": 58.14,
+      "worstFrameMs": 83.4,
+      "hp": [
+        56.98,
+        112
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 180.05,
+      "gameSeconds": 178.6,
+      "heap": {
+        "heapBytes": 3891956,
+        "nodes": 385,
+        "documents": 1
+      },
+      "fpsMean": 57.56,
+      "worstFrameMs": 100,
+      "hp": [
+        88.07,
+        112
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 240.04,
+      "gameSeconds": 237.75,
+      "heap": {
+        "heapBytes": 3841176,
+        "nodes": 386,
+        "documents": 1
+      },
+      "fpsMean": 57,
+      "worstFrameMs": 100,
+      "hp": [
+        138,
+        138
+      ],
+      "enemies": 11,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 300.11,
+      "gameSeconds": 296.83,
+      "heap": {
+        "heapBytes": 3917860,
+        "nodes": 387,
+        "documents": 1
+      },
+      "fpsMean": 56.86,
+      "worstFrameMs": 100,
+      "hp": [
+        72.4,
+        138
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 360.09,
+      "gameSeconds": 356.4,
+      "heap": {
+        "heapBytes": 3938776,
+        "nodes": 391,
+        "documents": 1
+      },
+      "fpsMean": 57.21,
+      "worstFrameMs": 100,
+      "hp": [
+        80.45,
+        138
+      ],
+      "enemies": 20,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 420.01,
+      "gameSeconds": 415.98,
+      "heap": {
+        "heapBytes": 3948560,
+        "nodes": 387,
+        "documents": 1
+      },
+      "fpsMean": 57.37,
+      "worstFrameMs": 100,
+      "hp": [
+        72.49,
+        138
+      ],
+      "enemies": 13,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 480.05,
+      "gameSeconds": 475.45,
+      "heap": {
+        "heapBytes": 3939440,
+        "nodes": 387,
+        "documents": 1
+      },
+      "fpsMean": 57.17,
+      "worstFrameMs": 149.9,
+      "hp": [
+        111.03,
+        138
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 540.04,
+      "gameSeconds": 535.07,
+      "heap": {
+        "heapBytes": 3880248,
+        "nodes": 386,
+        "documents": 1
+      },
+      "fpsMean": 57.32,
+      "worstFrameMs": 149.9,
+      "hp": [
+        125.04,
+        138
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 600.04,
+      "gameSeconds": 594.6,
+      "heap": {
+        "heapBytes": 3865848,
+        "nodes": 388,
+        "documents": 1
+      },
+      "fpsMean": 57.46,
+      "worstFrameMs": 149.9,
+      "hp": [
+        86.87,
+        138
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 660.11,
+      "gameSeconds": 654.47,
+      "heap": {
+        "heapBytes": 3918292,
+        "nodes": 388,
+        "documents": 1
+      },
+      "fpsMean": 57.66,
+      "worstFrameMs": 149.9,
+      "hp": [
+        119.91,
+        138
+      ],
+      "enemies": 20,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 720.13,
+      "gameSeconds": 714.2,
+      "heap": {
+        "heapBytes": 3882692,
+        "nodes": 389,
+        "documents": 1
+      },
+      "fpsMean": 57.77,
+      "worstFrameMs": 149.9,
+      "hp": [
+        129.01,
+        138
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 780.04,
+      "gameSeconds": 773.67,
+      "heap": {
+        "heapBytes": 4003672,
+        "nodes": 390,
+        "documents": 1
+      },
+      "fpsMean": 57.24,
+      "worstFrameMs": 150,
+      "hp": [
+        84.44,
+        138
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 840.03,
+      "gameSeconds": 832.73,
+      "heap": {
+        "heapBytes": 3908516,
+        "nodes": 395,
+        "documents": 1
+      },
+      "fpsMean": 56.9,
+      "worstFrameMs": 150,
+      "hp": [
+        181.07,
+        203
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 900.07,
+      "gameSeconds": 891.72,
+      "heap": {
+        "heapBytes": 3986456,
+        "nodes": 390,
+        "documents": 1
+      },
+      "fpsMean": 57,
+      "worstFrameMs": 150,
+      "hp": [
+        125.26,
+        203
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 960.09,
+      "gameSeconds": 951.17,
+      "heap": {
+        "heapBytes": 3906752,
+        "nodes": 390,
+        "documents": 1
+      },
+      "fpsMean": 56.7,
+      "worstFrameMs": 166.7,
+      "hp": [
+        151.21,
+        203
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1020.09,
+      "gameSeconds": 1010.72,
+      "heap": {
+        "heapBytes": 4060352,
+        "nodes": 390,
+        "documents": 1
+      },
+      "fpsMean": 56.7,
+      "worstFrameMs": 166.7,
+      "hp": [
+        146.99,
+        203
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1080.03,
+      "gameSeconds": 1070.37,
+      "heap": {
+        "heapBytes": 3995840,
+        "nodes": 389,
+        "documents": 1
+      },
+      "fpsMean": 56.82,
+      "worstFrameMs": 166.7,
+      "hp": [
+        128.91,
+        203
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1140.05,
+      "gameSeconds": 1129.82,
+      "heap": {
+        "heapBytes": 3931300,
+        "nodes": 389,
+        "documents": 1
+      },
+      "fpsMean": 56.9,
+      "worstFrameMs": 233.4,
+      "hp": [
+        76.01,
+        225
+      ],
+      "enemies": 18,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1200.01,
+      "gameSeconds": 1188.67,
+      "heap": {
+        "heapBytes": 3884656,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57,
+      "worstFrameMs": 233.4,
+      "hp": [
+        184,
+        184
+      ],
+      "enemies": 6,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1260.08,
+      "gameSeconds": 1248.18,
+      "heap": {
+        "heapBytes": 4066048,
+        "nodes": 394,
+        "documents": 1
+      },
+      "fpsMean": 57.13,
+      "worstFrameMs": 233.4,
+      "hp": [
+        109.4,
+        184
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1320.04,
+      "gameSeconds": 1307.57,
+      "heap": {
+        "heapBytes": 4022676,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57.24,
+      "worstFrameMs": 233.4,
+      "hp": [
+        124.06,
+        184
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1380.11,
+      "gameSeconds": 1367.07,
+      "heap": {
+        "heapBytes": 4023676,
+        "nodes": 394,
+        "documents": 1
+      },
+      "fpsMean": 57.35,
+      "worstFrameMs": 233.4,
+      "hp": [
+        184,
+        184
+      ],
+      "enemies": 20,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1440.02,
+      "gameSeconds": 1426.47,
+      "heap": {
+        "heapBytes": 4104036,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57.43,
+      "worstFrameMs": 233.4,
+      "hp": [
+        175.78,
+        184
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1500.08,
+      "gameSeconds": 1486.1,
+      "heap": {
+        "heapBytes": 4066048,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57.5,
+      "worstFrameMs": 233.4,
+      "hp": [
+        138.78,
+        184
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1560.06,
+      "gameSeconds": 1545.65,
+      "heap": {
+        "heapBytes": 4097312,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57.56,
+      "worstFrameMs": 233.4,
+      "hp": [
+        140.36,
+        184
+      ],
+      "enemies": 22,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1620.05,
+      "gameSeconds": 1605.23,
+      "heap": {
+        "heapBytes": 4126796,
+        "nodes": 398,
+        "documents": 1
+      },
+      "fpsMean": 57.62,
+      "worstFrameMs": 233.4,
+      "hp": [
+        155.4,
+        184
+      ],
+      "enemies": 21,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1680.14,
+      "gameSeconds": 1665.07,
+      "heap": {
+        "heapBytes": 3969620,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57.67,
+      "worstFrameMs": 233.4,
+      "hp": [
+        184,
+        184
+      ],
+      "enemies": 19,
+      "errors": 0
+    },
+    {
+      "wallSeconds": 1740.12,
+      "gameSeconds": 1724.72,
+      "heap": {
+        "heapBytes": 3986452,
+        "nodes": 393,
+        "documents": 1
+      },
+      "fpsMean": 57.69,
+      "worstFrameMs": 233.4,
+      "hp": [
+        145.27,
+        184
+      ],
+      "enemies": 21,
+      "errors": 0
+    }
+  ],
+  "terminals": [
+    {
+      "realSeconds": 222.08,
+      "time": 220.15,
+      "kills": 296,
+      "status": "lost"
+    },
+    {
+      "realSeconds": 805.94,
+      "time": 579.22,
+      "kills": 1145,
+      "status": "lost"
+    },
+    {
+      "realSeconds": 1178.04,
+      "time": 367.72,
+      "kills": 788,
+      "status": "lost"
+    }
+  ],
+  "actions": {
+    "movement": 1347,
+    "evade": 572,
+    "skill": 0,
+    "interact": 0,
+    "growth": 155,
+    "restarts": 3,
+    "casts": {
+      "q": 259,
+      "w": 19,
+      "e": 0,
+      "r": 4
+    },
+    "potion": 254
+  },
+  "errors": [],
+  "browser": "156.0.8078.79",
+  "startedAt": "2026-12-04T03:23:23.905Z",
+  "playableFinal": true,
+  "longestRun": 616.98,
+  "peakEnemies": 42,
+  "simulatedSeconds": 1784.07,
+  "heapAtEnd": {
+    "heapBytes": 4019580,
+    "nodes": 394,
+    "documents": 1
+  },
+  "buildAtEnd": "b7cf5cfedd3c675563317184c9c18df4fcae361c0331c23bf11465008b10cd5c",
+  "sameOnDiskBuild": false,
+  "realElapsedMs": 1800190,
+  "finishedAt": "2026-12-04T03:53:24.097Z"
+}

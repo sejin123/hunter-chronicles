@@ -1,9 +1,11 @@
 {
-  "method": "Continuous per-hunter campaign from a new profile on EASY, using ordinary actions, production XP collection, reward selection, settlement and chapter unlocks. At most six fixed seeds per chapter. Failures and retry XP are retained. A blocked chapter stops that hunter route.",
+  "difficulty": "EASY",
+  "equipmentPolicy": "No between-chapter spending or equipment changes.",
+  "method": "Continuous per-hunter campaign from a new profile on the specified single difficulty, using ordinary actions, production XP collection, reward selection, settlement and chapter unlocks. At most six fixed seeds per chapter. Failures and retry XP are retained. A blocked chapter stops that hunter route.",
   "status": "pass",
   "cleared": 43,
   "total": 43,
-  "executedAt": "2026-12-04T03:22:57.401Z",
+  "executedAt": "2026-12-04T04:11:39.867Z",
   "campaigns": {
     "jinwoo": {
       "cleared": 13,
@@ -11,6 +13,7 @@
       "finalLevel": 55,
       "attempts": [
         {
+          "mode": "story",
           "chapter": 1,
           "seed": 37,
           "difficulty": "EASY",
@@ -40,6 +43,7 @@
           "nextChapter": 2
         },
         {
+          "mode": "story",
           "chapter": 2,
           "seed": 37,
           "difficulty": "EASY",
@@ -71,6 +75,7 @@
           "nextChapter": 3
         },
         {
+          "mode": "story",
           "chapter": 3,
           "seed": 37,
           "difficulty": "EASY",
@@ -102,6 +107,7 @@
           "nextChapter": 4
         },
         {
+          "mode": "story",
           "chapter": 4,
           "seed": 37,
           "difficulty": "EASY",
@@ -133,6 +139,7 @@
           "nextChapter": 5
         },
         {
+          "mode": "story",
           "chapter": 5,
           "seed": 37,
           "difficulty": "EASY",
@@ -164,6 +171,7 @@
           "nextChapter": 6
         },
         {
+          "mode": "story",
           "chapter": 6,
           "seed": 37,
           "difficulty": "EASY",
@@ -197,6 +205,7 @@
           "nextChapter": 7
         },
         {
+          "mode": "story",
           "chapter": 7,
           "seed": 37,
           "difficulty": "EASY",
@@ -228,6 +237,7 @@
           "nextChapter": 8
         },
         {
+          "mode": "story",
           "chapter": 8,
           "seed": 37,
           "difficulty": "EASY",
@@ -259,6 +269,7 @@
           "nextChapter": 9
         },
         {
+          "mode": "story",
           "chapter": 9,
           "seed": 37,
           "difficulty": "EASY",
@@ -290,6 +301,7 @@
           "nextChapter": 10
         },
         {
+          "mode": "story",
           "chapter": 10,
           "seed": 37,
           "difficulty": "EASY",
@@ -321,6 +333,7 @@
           "nextChapter": 11
         },
         {
+          "mode": "story",
           "chapter": 11,
           "seed": 37,
           "difficulty": "EASY",
@@ -353,6 +366,7 @@
           "nextChapter": 12
         },
         {
+          "mode": "story",
           "chapter": 12,
           "seed": 37,
           "difficulty": "EASY",
@@ -386,6 +400,7 @@
           "nextChapter": 13
         },
         {
+          "mode": "story",
           "chapter": 13,
           "seed": 37,
           "difficulty": "EASY",
@@ -424,6 +439,7 @@
       "finalLevel": 44,
       "attempts": [
         {
+          "mode": "story",
           "chapter": 1,
           "seed": 37,
           "difficulty": "EASY",
@@ -453,6 +469,7 @@
           "nextChapter": 2
         },
         {
+          "mode": "story",
           "chapter": 2,
           "seed": 37,
           "difficulty": "EASY",
@@ -482,6 +499,7 @@
           "nextChapter": 3
         },
         {
+          "mode": "story",
           "chapter": 3,
           "seed": 37,
           "difficulty": "EASY",
@@ -511,6 +529,7 @@
           "nextChapter": 4
         },
         {
+          "mode": "story",
           "chapter": 4,
           "seed": 37,
           "difficulty": "EASY",
@@ -540,6 +559,7 @@
           "nextChapter": 5
         },
         {
+          "mode": "story",
           "chapter": 5,
           "seed": 37,
           "difficulty": "EASY",
@@ -569,6 +589,7 @@
           "nextChapter": 6
         },
         {
+          "mode": "story",
           "chapter": 6,
           "seed": 37,
           "difficulty": "EASY",
@@ -600,6 +621,7 @@
           "nextChapter": 7
         },
         {
+          "mode": "story",
           "chapter": 7,
           "seed": 37,
           "difficulty": "EASY",
@@ -632,6 +654,7 @@
           "nextChapter": 8
         },
         {
+          "mode": "story",
           "chapter": 8,
           "seed": 37,
           "difficulty": "EASY",
@@ -661,6 +684,7 @@
           "nextChapter": 9
         },
         {
+          "mode": "story",
           "chapter": 9,
           "seed": 37,
           "difficulty": "EASY",
@@ -690,6 +714,7 @@
           "nextChapter": 10
         },
         {
+          "mode": "story",
           "chapter": 10,
           "seed": 37,
           "difficulty": "EASY",
@@ -726,6 +751,7 @@
       "finalLevel": 44,
       "attempts": [
         {
+          "mode": "story",
           "chapter": 1,
           "seed": 37,
           "difficulty": "EASY",
@@ -755,6 +781,7 @@
           "nextChapter": 2
         },
         {
+          "mode": "story",
           "chapter": 2,
           "seed": 37,
           "difficulty": "EASY",
@@ -784,6 +811,7 @@
           "nextChapter": 3
         },
         {
+          "mode": "story",
           "chapter": 3,
           "seed": 37,
           "difficulty": "EASY",
@@ -813,6 +841,7 @@
           "nextChapter": 4
         },
         {
+          "mode": "story",
           "chapter": 4,
           "seed": 37,
           "difficulty": "EASY",
@@ -842,6 +871,7 @@
           "nextChapter": 5
         },
         {
+          "mode": "story",
           "chapter": 5,
           "seed": 37,
           "difficulty": "EASY",
@@ -871,6 +901,7 @@
           "nextChapter": 6
         },
         {
+          "mode": "story",
           "chapter": 6,
           "seed": 37,
           "difficulty": "EASY",
@@ -900,6 +931,7 @@
           "nextChapter": 7
         },
         {
+          "mode": "story",
           "chapter": 7,
           "seed": 37,
           "difficulty": "EASY",
@@ -929,6 +961,7 @@
           "nextChapter": 8
         },
         {
+          "mode": "story",
           "chapter": 8,
           "seed": 37,
           "difficulty": "EASY",
@@ -958,6 +991,7 @@
           "nextChapter": 9
         },
         {
+          "mode": "story",
           "chapter": 9,
           "seed": 37,
           "difficulty": "EASY",
@@ -987,6 +1021,7 @@
           "nextChapter": 10
         },
         {
+          "mode": "story",
           "chapter": 10,
           "seed": 37,
           "difficulty": "EASY",
@@ -1023,6 +1058,7 @@
       "finalLevel": 44,
       "attempts": [
         {
+          "mode": "story",
           "chapter": 1,
           "seed": 37,
           "difficulty": "EASY",
@@ -1052,6 +1088,7 @@
           "nextChapter": 2
         },
         {
+          "mode": "story",
           "chapter": 2,
           "seed": 37,
           "difficulty": "EASY",
@@ -1081,6 +1118,7 @@
           "nextChapter": 3
         },
         {
+          "mode": "story",
           "chapter": 3,
           "seed": 37,
           "difficulty": "EASY",
@@ -1110,6 +1148,7 @@
           "nextChapter": 4
         },
         {
+          "mode": "story",
           "chapter": 4,
           "seed": 37,
           "difficulty": "EASY",
@@ -1139,6 +1178,7 @@
           "nextChapter": 5
         },
         {
+          "mode": "story",
           "chapter": 5,
           "seed": 37,
           "difficulty": "EASY",
@@ -1168,6 +1208,7 @@
           "nextChapter": 6
         },
         {
+          "mode": "story",
           "chapter": 6,
           "seed": 37,
           "difficulty": "EASY",
@@ -1197,6 +1238,7 @@
           "nextChapter": 7
         },
         {
+          "mode": "story",
           "chapter": 7,
           "seed": 37,
           "difficulty": "EASY",
@@ -1226,6 +1268,7 @@
           "nextChapter": 8
         },
         {
+          "mode": "story",
           "chapter": 8,
           "seed": 37,
           "difficulty": "EASY",
@@ -1255,6 +1298,7 @@
           "nextChapter": 9
         },
         {
+          "mode": "story",
           "chapter": 9,
           "seed": 37,
           "difficulty": "EASY",
@@ -1284,6 +1328,7 @@
           "nextChapter": 10
         },
         {
+          "mode": "story",
           "chapter": 10,
           "seed": 37,
           "difficulty": "EASY",

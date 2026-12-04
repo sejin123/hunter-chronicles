@@ -349,8 +349,8 @@
     "state": false,
     "portrait": "./art/portraits/jongin.webp",
     "announcement": "대재앙의 메테오",
-    "resource": 45.53333333333333,
-    "remaining": 69.96666666666667
+    "resource": 45,
+    "remaining": 70
   },
   "audio": {
     "initial": {

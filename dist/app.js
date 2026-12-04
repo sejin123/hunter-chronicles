@@ -1,7 +1,7 @@
 import { HUNTERS, CHAPTERS, ART } from './data.js';
 import { AdventureRun } from './adventure-run.js';
 import { DIFFICULTIES, buildEncounter, getGate } from './gates.js';
-import { readSave, writeSave, createSave, beginExpedition, awardBattleXp, finishExpedition, battleProfile, applyCommand, GEAR, JOBS } from './progression.js';
+import { readSave, writeSave, createSave, beginExpedition, awardBattleXp, rememberTrainingChoices, finishExpedition, battleProfile, applyCommand, GEAR, JOBS } from './progression.js';
 import { openHub, DEFAULT_BINDINGS, keyLabel } from './hub.js';
 import { mountBattleUI, updateBattleUI, setBattleBindings, battleFeedback } from './battle-ui.js';
 import { Renderer } from './renderer.js';
@@ -94,8 +94,21 @@ function hub(tab){
 function event(ev){
   audio.play(ev);renderer.onBattleEvent?.(ev);battleFeedback(ev,settings);
   switch(ev.type){
-    case 'xp': if(selected.mode==='story'){awardBattleXp(profile(),runId,ev.amount);dirty=true;}break;
-    case 'skillReward': if(!ev.temporary&&selected.mode==='story'){applyCommand(profile(),'skillReward',{id:ev.id,level:ev.level,evolved:ev.evolved});store();}break;
+    case 'xp':
+      if(selected.mode==='story'){
+        const result=awardBattleXp(profile(),runId,ev.amount);
+        if(result.levelUps>0)store();else if(result.xp)dirty=true;
+      }
+      break;
+    case 'choose':
+      if(selected.mode==='story'&&rememberTrainingChoices(profile(),runId,ev.level,ev.choices))store();
+      break;
+    case 'skillReward':
+      if(!ev.temporary&&selected.mode==='story'){
+        applyCommand(profile(),'skillReward',{runId,earnedLevel:run.player.level,id:ev.id,level:ev.level,evolved:ev.evolved});
+        store();
+      }
+      break;
     case 'boss':audio.scene('boss');break;
     case 'stage':if(ev.text)notify(ev.text);break;
     case 'extract':notify('그림자 추출 성공 · 이그리트');break;
@@ -130,8 +143,14 @@ function act(name){
 }
 function rewardAction(action,index){
   if(run?.status!=='choosing')return;
+  const earnedLevel=run.player.level;
+  const consumed=action==='skip'||(action==='choose'&&run.choices[index]?.fallback);
   const changed=action==='choose'?run.choose(index):action==='banish'?run.banish(index):action==='reroll'?run.reroll():run.skip();
   if(changed===false)return;
+  if(selected.mode==='story'){
+    if(consumed){applyCommand(profile(),'consumeBattleTraining',{runId,earnedLevel});store();}
+    else if((action==='banish'||action==='reroll')&&rememberTrainingChoices(profile(),runId,earnedLevel,run.choices))store();
+  }
   overlayKey='';display();if(run.status==='running')$('battleCanvas').focus({preventScroll:true});
 }
 function button(id,label,primary=false){return '<button id="'+id+'"'+(primary?' class="primary"':'')+'>'+html(label)+'</button>';}
@@ -170,6 +189,7 @@ function display(){
     label=res.won?'OPERATION CLEAR':'MISSION FAILED';title=res.won?'작전 성공 · '+res.rank:'작전 실패';
     copy=html(res.reason)+' · '+time(res.time)+' · 처치 '+res.kills+' · 받은 피해 '+res.damageTaken;
     copy+='<br>정산 경험치 +'+settled.xp+' · 골드 +'+settled.gold+' · 헌터 Lv.'+profile().level;
+    if(profile().pendingTraining.length)copy+='<br>미선택 레벨 보상 '+profile().pendingTraining.length+'개 · 본부의 스킬 또는 퀘스트에서 선택하세요.';
     if(settled.loot.length)copy+='<br>획득 장비 · '+settled.loot.map(i=>html(GEAR[i.id]?.name||i.id)).join(', ');
     if(settled.trial)copy+='<br>전직 완료 · 새 직업의 효과를 본부에서 확인하세요.';
     if(res.won&&res.unlocks?.shadows?.length) {

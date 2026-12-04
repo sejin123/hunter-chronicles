@@ -9,6 +9,7 @@ const { BrowserDriver } = require('./browser-driver.cjs');
 const { snapshot } = require('./browser.cjs');
 
 const duration = 30 * 60 * 1000;
+const evidenceFile = process.argv.includes('--pooled') ? 'rebirth-endurance-pooled.json' : 'rebirth-endurance.json';
 const keys = { a:'ArrowLeft', d:'ArrowRight', w:'ArrowUp', s:'ArrowDown' };
 const clock = x => Math.round(x * 100) / 100;
 const hp = v => v ? [clock(v.hp),clock(v.maxHp)] : null;
@@ -55,8 +56,18 @@ class RebirthDriver extends BrowserDriver {
       if(slot){await this.page.keyboard.press(slot.key);this.actions.casts[slot.key]++;}
     }
     if(p.hp<p.maxHp*.5) {
-      const potion=this.page.locator('[data-battle-action="potion"],[data-action="potion"]');
-      if(await potion.count() && await potion.first().isVisible() && await potion.first().isEnabled()){await potion.first().click();this.actions.potion++;}
+      const point = await this.page.evaluate(() => {
+        const button = document.querySelector('[data-battle-action="potion"],[data-action="potion"]');
+        if (!button || button.disabled || !button.checkVisibility()) return null;
+        const bounds = button.getBoundingClientRect();
+        return {x:bounds.x + bounds.width / 2, y:bounds.y + bounds.height / 2};
+      });
+      // A level-up or defeat can disable the toolbar between snapshot and click.
+      // Send a single real pointer input and let the current UI handle the race.
+      if (point) {
+        await this.page.mouse.click(point.x, point.y);
+        this.actions.potion++;
+      }
     }
   }
 }
@@ -103,11 +114,20 @@ async function runTest(){
         const frames=await page.evaluate(()=>({...window.qaFrames,elapsed:performance.now()-window.qaFrames.start}));
         stats.checkpoints.push({wallSeconds:clock(elapsed/1000),gameSeconds:clock(accum),heap:await measuredHeap(cdp),fpsMean:clock(frames.n*1000/frames.elapsed),worstFrameMs:clock(frames.maxMs),hp:hp(s.player),enemies:s.enemies?.length||0,errors:errors.length});
         next+=60000;console.log(JSON.stringify(stats.checkpoints.at(-1)));
-        await writeEvidence('rebirth-endurance.json',stats);
+        await writeEvidence(evidenceFile,stats);
       }
       await delay(135);
     }
-    const s=await snapshot(page);
+    let s=await snapshot(page);
+    if (s.status === 'choosing') {
+      await driver.clear();
+      await page.keyboard.press('1');
+      driver.actions.growth++;
+    } else if (s.status === 'won' || s.status === 'lost') {
+      stats.terminals.push({realSeconds:clock((performance.now()-start)/1000),time:clock(s.time),kills:s.kills,status:s.status});
+      await driver.retry();
+    }
+    s=await snapshot(page);
     stats.playableFinal=s.status==='running'&&s.mode==='endless';stats.longestRun=clock(longest);stats.peakEnemies=peakEnemies;
     stats.simulatedSeconds=clock(accum);stats.heapAtEnd=await measuredHeap(cdp);
     stats.buildAtEnd=await fingerprints();stats.sameOnDiskBuild=stats.buildAtStart===stats.buildAtEnd;
@@ -121,7 +141,7 @@ async function runTest(){
     stats.realElapsedMs=start?Math.round(performance.now()-start):0;stats.finishedAt=new Date().toISOString();
     for(const err of errors){if(err.url)err.url=err.url.replace(instance.url,'[local test origin]');}
     await driver.clear().catch(()=>{});await context.close();await instance.close();
-    await writeEvidence('rebirth-endurance.json',stats);console.log(stats.status,stats.failure||'',stats.realElapsedMs);if(stats.status!=='pass')process.exitCode=1;
+    await writeEvidence(evidenceFile,stats);console.log(stats.status,stats.failure||'',stats.realElapsedMs);if(stats.status!=='pass')process.exitCode=1;
   }
 }
 runTest().catch(e=>{console.error(e.message);process.exitCode=1});

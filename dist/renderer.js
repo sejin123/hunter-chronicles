@@ -388,8 +388,8 @@ export class Renderer {
 
   unitPose(entity, time, reduced) {
     let state = this.pose.get(entity);
-    if (!state) {
-      state = { hp: entity.hp, time, sinceAttack: -1, flip: false, x: entity.x, y: entity.y };
+    if (!state || state.entityId !== entity.id) {
+      state = { entityId: entity.id, hp: entity.hp, time, sinceAttack: -1, flip: false, x: entity.x, y: entity.y };
       this.pose.set(entity, state);
     }
     if (!this.eventDamage && this.showNumbers && Number.isFinite(entity.hp) && entity.hp < state.hp && this.damage.length < 40) {

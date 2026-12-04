@@ -39,6 +39,10 @@ def adapt_module(file, known_modules):
     mappings = {
         "app.js": [
             (
+                'src="./art/story/arise_igris.webp"',
+                """src="'+hunterOfflineAsset('art/story/arise_igris.webp')+'" """.rstrip(),
+            ),
+            (
                 "background-image:url(./art/portraits/'+h+'.webp)",
                 """background-image:url('+hunterOfflineAsset('art/portraits/'+h+'.webp')+')""",
             ),

@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { AdventureRun } from '../dist/adventure-run.js';
 import { CHAPTERS } from '../dist/data.js';
 import { GATES,recommendedForChapter } from '../dist/gates.js';
-import { createSave, beginExpedition, awardBattleXp, finishExpedition, battleProfile, applyCommand, GEAR, TALENTS, hubModel } from '../dist/progression.js';
+import { createSave, beginExpedition, awardBattleXp, rememberTrainingChoices, finishExpedition, battleProfile, applyCommand, GEAR, TALENTS, hubModel } from '../dist/progression.js';
 
 const out = name => new URL('../dist/evidence/rebirth-'+name+'.json',import.meta.url);
 const STEP=1/30;
@@ -88,7 +88,11 @@ function exercise({profile,chapter,seed,difficulty,style,variant=0,limit=240,bos
  const onEvent=e=>{
   events[e.type]=(events[e.type]||0)+1;
   if(mode==='story'&&e.type==='xp')awardBattleXp(p,id,e.amount);
-  if(e.type==='skillReward'&&!e.temporary)applyCommand(p,'skillReward',{id:e.id,level:e.level,evolved:e.evolved});
+  if(mode==='story'&&e.type==='choose')rememberTrainingChoices(p,id,e.level,e.choices);
+  if(e.type==='skillReward'&&!e.temporary){
+   const granted=applyCommand(p,'skillReward',{runId:id,earnedLevel:run.player.level,id:e.id,level:e.level,evolved:e.evolved});
+   assert(granted.ok,granted.message);
+  }
   if(e.type==='boss')bossSince=e.time;
   if(e.type==='kill'&&e.boss&&bossSince!==null){bossTimes.push(num(e.time-bossSince));bossSince=null;}
  };
@@ -96,7 +100,12 @@ function exercise({profile,chapter,seed,difficulty,style,variant=0,limit=240,bos
  assert.equal(run.difficultyId,difficulty);
  const initialLevel=p.level;
  for(let frame=0;frame<limit/STEP&&!run.result;frame++){
-   if(run.status==='choosing'){run.choose(rewardIndex(run));}
+   if(run.status==='choosing'){
+     const index=rewardIndex(run),earnedLevel=run.player.level;
+     const fallback=run.choices[index].fallback;
+     run.choose(index);
+     if(mode==='story'&&fallback)assert(applyCommand(p,'consumeBattleTraining',{runId:id,earnedLevel}).ok);
+   }
    if(mode==='endless'&&endlessWithdraw!==null&&run.time>=endlessWithdraw)run.action('withdraw');
    const move=pilot(run,style,frame,variant);
    if(move.x||move.y)inputs.movementFrames=(inputs.movementFrames||0)+1;

@@ -2,9 +2,11 @@
 
 브라우저에서 즐기는 한국어 2D 액션 RPG입니다. 성진우 13장과 차해인·최종인·백윤호 각 10장의 독립 캠페인, 반복 게이트, 영구 성장 및 전직을 제공합니다. 공개 사이트의 루트는 클래식이며 개편판은 `/rebirth/`입니다.
 
+[개편판 플레이](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/) · [기존판 플레이](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/) · [시스템 명세와 전체 이미지 목록](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/manual.html) · [현재 공개본의 고정 소스 및 시험 기록 찾기](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/submission.html)
+
 ## 플레이와 배포
 
-- 게임·원작 대사·아트 도감·스킬·장비 데이터를 포함한 소스는 `dist/`에 있습니다. 게임은 외부 계정이나 API 키 없이 동작합니다.
+- 게임·캠페인 대사·아트 도감·스킬·장비 데이터를 포함한 소스는 `dist/`에 있습니다. 게임은 외부 계정이나 API 키 없이 동작합니다.
 - Python 3에서 소스 루트의 `python -m http.server 8080 --bind 127.0.0.1 --directory dist`를 실행해 `http://localhost:8080/`로 접속하면 개편판이 시작됩니다.
 - 기본 입력은 방향키 이동, Q/W/E/R 기술, Space 회피, F 상호작용, Tab 상태 조회, Esc 일시정지입니다. 본부 설정에서 키, 조준 방식, 음악과 효과음, 연출을 조절할 수 있습니다.
 - 최상단의 `README.md`, `.openai/hosting.json`, `.codex/agents/`, `dist/`, `checks/`가 각각 문서·사이트 설정·32개 협업 역할·플레이 파일·검증과 패키징 스크립트를 담습니다.
@@ -19,18 +21,28 @@
 | `dist/app.js`, `index.html`, `rebirth.css` | 본부·출격·입력·정지·강화 선택·임무 결산 연결 |
 | `dist/progression.js`, `rpg-data.js` | 영구 XP, 레벨, 직업 분기와 각성, 특성, 장비·강화·판매·분해, 그림자 편성·퀘스트·개인 기록 |
 | `dist/skills.js`, `adventure-run.js` | 100개 기본 기술·패시브, QWER와 자동 공격·자원·상태 이상, 6개 조합 진화, 강화 3택 |
-| `dist/engine.js`, `enemy-tactics.js`, `gates.js` | 고정 시간 간격 전투, 보스 체력 구간과 예고, 10가지 적 역할, 네 난이도와 16개 게이트 선택지 |
+| `dist/engine.js`, `enemy-tactics.js`, `gates.js` | 고정 시간 간격 전투, 보스 체력 구간과 예고, 일반 적의 아홉 가지 역할, 네 난이도와 16개 게이트 선택지 |
 | `dist/hub.js`, `battle-ui.js` 및 CSS | 본부의 정비·게이트·설정, 전장 바깥의 방향·체력·자원·쿨타임 HUD, 터치 조작 |
 | `dist/renderer.js`, `audio.js` | 캐릭터별 색·오라·컷인·타격 이펙트, 장면별 합성 음악과 이벤트 효과음 |
 | `dist/data.js`, `art/`, `library.js`, `story-journal.js` | 기존 43장, 대사·일러스트, 모든 222개 이미지와 도감 |
 | `dist/manual.html` | 실제 코드로부터 생성되는 스킬·진화·전직·특성·장비·난이도·보스와 에셋 목록 |
-| `dist/submission.html`, `dist/evidence/` | 과제 확인 4줄, 이용자의 판단 3줄, 재현 가능한 수치와 개별 시험 결과 |
+| `dist/submission.html`, `dist/evidence/` | 과제 확인 방법, AI에 맡긴 일과 사용자의 요청 사항, 재현 가능한 수치와 개별 시험 결과 |
 
 ### 성장과 데이터 보존
 
-각 헌터의 레벨·XP·속성·기술 레벨·진화·편성·전직·장비·특성·스토리·그림자·퀘스트·최고 기록을 `gatechronicles.save.v2`의 `profiles`에 보관합니다. 다음 레벨 요구량은 `floor(22 + 7L + 0.28L²)`, 레벨 상한은 100입니다. 저장 로직은 소모 자원과 해금 조건을 검증합니다. 동일 출격 보상은 한 번만 정산합니다. 직업과 능력치를 새로 적용할 때 원본 수치를 기준으로 계산합니다. 전투 중 콤보와 쿨타임은 다음 판에서 새로 시작합니다.
+각 헌터의 레벨·XP·속성·기술 레벨·진화·편성·전직·장비·특성·스토리·그림자·퀘스트·최고 기록을 `gatechronicles.save.v2`의 `profiles`에 보관합니다. 다음 레벨 요구량은 `floor(22 + 7L + 0.28L²)`, 레벨 상한은 100입니다. 저장 로직은 소모 자원과 해금 조건을 검증합니다. 동일 출격 보상은 한 번만 정산합니다. 직업과 능력치를 새로 적용할 때 원본 수치를 기준으로 계산합니다. 전투 중 콤보와 쿨타임은 다음 판에서 새로 시작합니다. 스토리 도중 새로고침하거나 정산에서 여러 레벨이 한꺼번에 올라도 미선택 강화는 헌터별로 저장합니다. 본부의 스킬 또는 퀘스트에서 레벨별로 하나씩 수령할 수 있습니다.
 
 v2 저장 → v2 백업 → v1 기록 → 새 프로필 순서로 검사합니다. 기존판은 v1 키를 계속 사용하므로 같은 출처에서 두 버전을 번갈아 플레이할 수 있습니다. 진행은 이 브라우저의 저장 공간에 귀속됩니다. 다른 기기와는 동기화되지 않습니다.
+
+| 저장 위치 | 내용 |
+| --- | --- |
+| `gatechronicles.save.v2` | JSON의 `version`, 마지막으로 선택한 `lastHunter`, 헌터 ID별 `profiles` |
+| `profiles[헌터 ID]` | `level`·`xp`·`cleared`는 성장과 진행 장, `pendingTraining`은 미수령 훈련, `loadout`·`inventory`·`gear`는 편성과 장비, `activeRun`은 출격 정산 상태 |
+| `gatechronicles.save.v2.backup` | 다음 저장으로 교체하기 전의 v2 기록. 기본 기록을 읽지 못하면 복구에 사용 |
+| `gatechronicles.save.v1` | 기존판 원본. 같은 사이트·브라우저 프로필에서 개편판을 열면 헌터별 진행을 읽고, 다음 저장 시 v2를 작성 |
+| `gatechronicles.settings.v2` | 키 배치, 음소거, 음악·효과음 음량과 연출 설정 |
+
+전투가 끝났을 때 지급하는 영구 경험치는 승리 보너스, 첫 스토리 클리어 보너스, 반복 게이트 처치 보너스를 합친 뒤 난이도 보상 배율을 곱하고 내림합니다. 승리 보너스는 `45 + 보스 처치 수 × 13`, 반복 게이트 처치 보너스는 `처치 수 × 3`입니다. 첫 스토리 클리어 보너스는 `round(3.6 × xpNeeded(min(100, 2 + 4 × 챕터 번호)))`입니다. 스토리 도중 주운 보석은 습득 시 별도로 영구 경험치가 됩니다.
 
 ### 수정한 플레이 경험
 
@@ -38,6 +50,7 @@ v2 저장 → v2 백업 → v1 기록 → 새 프로필 순서로 검사합니�
 - 조작 안내가 변경한 키와 일치합니다. 가로 휴대전화에서도 회피·스킬이 한 화면에 남고 정지·강화 선택에서 키보드로 선택한 뒤 전장으로 돌아갑니다.
 - 일반 피해·자원·쿨타임·보스 페이즈·그림자 연출을 구분합니다. 스토리 강화와 게이트 내부 임시 강화를 분리했습니다.
 - 임무별 최고 등급, 최소 피해, 생존 기록 등을 저장합니다. 보유 장비·스킬을 바꿔 재도전할 수 있습니다.
+- 전투 도중 새로고침하거나 정산에서 여러 레벨을 한꺼번에 올린 뒤 미수령 훈련이 사라지는 문제를 고쳤습니다. 저장 복구 후 수령하고 같은 훈련을 두 번 받지 않는지 확인했습니다. [훈련 복구 검사](dist/evidence/rebirth-training.json)
 
 ## 검증 및 제한
 

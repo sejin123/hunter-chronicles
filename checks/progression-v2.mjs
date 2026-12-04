@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { describeSkill } from '../dist/skills.js';
 import {
   SAVE_KEY, BACKUP_KEY, LEGACY_KEY, createSave, readSave, writeSave, beginExpedition,
-  awardBattleXp, finishExpedition, applyCommand, hubModel, combatStats, battleProfile, xpNeeded
+  awardBattleXp, finishExpedition, applyCommand, hubModel, combatStats, battleProfile, xpNeeded, rememberTrainingChoices
 } from '../dist/progression.js';
 
 class MemoryStorage {
@@ -189,4 +189,51 @@ const stale=readSave(cstore),fresh=readSave(cstore);
 earnedXp(fresh.profiles.jinwoo,500);assert.ok(writeSave(fresh,cstore));
 earnedXp(stale.profiles.jinwoo,200);
 assert.equal(writeSave(stale,cstore),false);
+// Restart with the training overlay open. The original three skills remain
+// available in the hub, and the old button cannot spend the next level's token.
+const ledgerStore=new MemoryStorage();
+const ledger=createSave(),learner=ledger.profiles.jinwoo;
+const deferredId=beginExpedition(learner,{mode:'story',chapter:1});
+const gained=awardBattleXp(learner,deferredId,xpNeeded(1)+xpNeeded(2)+xpNeeded(3));
+assert.equal(gained.levelUps,3);
+const offered=['jinwoo_q1','jinwoo_e1','passive_power'];
+assert.ok(rememberTrainingChoices(learner,deferredId,2,offered.map(id=>({id}))));
+assert.ok(writeSave(ledger,ledgerStore));
+const reopened=readSave(ledgerStore),hero=reopened.profiles.jinwoo;
+assert.deepEqual(hero.pendingTraining.map(t=>t.level),[2,3,4]);
+const offers=hubModel(hero).sections.skills[0].actions;
+assert.deepEqual(offers.map(a=>a.args.id),offered);
+const fromHub=offers[0];
+assert.ok(applyCommand(hero,fromHub.action,fromHub.args).ok);
+assert.equal(applyCommand(hero,fromHub.action,fromHub.args).ok,false);
+assert.equal(applyCommand(hero,'skillReward',{earnedLevel:2,runId:deferredId,id:'jinwoo_e1',level:2}).ok,false);
+assert.equal(hero.skillLevels.jinwoo_q1,2);
+// Skipping and selecting a temporary fallback both use the same one-time
+// consumption command. Rerolling does not consume a reward.
+assert.ok(rememberTrainingChoices(hero,deferredId,3,[{id:'passive_critical'}]));
+assert.equal(hero.pendingTraining.length,2);
+assert.ok(applyCommand(hero,'consumeBattleTraining',{earnedLevel:3,runId:deferredId}).ok);
+assert.equal(applyCommand(hero,'consumeBattleTraining',{earnedLevel:3,runId:deferredId}).ok,false);
+assert.ok(applyCommand(hero,'consumeBattleTraining',{earnedLevel:4,runId:deferredId}).ok);
+assert.equal(hero.pendingTraining.length,0);
+const result=finishExpedition(hero,deferredId,won);
+assert.ok(result.levelUps>1);
+assert.equal(hero.pendingTraining.length,result.levelUps);
+assert.equal(finishExpedition(hero,deferredId,won).applied,false);
+assert.ok(writeSave(reopened,ledgerStore));
+const post=readSave(ledgerStore).profiles.jinwoo;
+const newRunId=beginExpedition(post,{mode:'story',chapter:2});
+assert.equal(applyCommand(post,'consumeBattleTraining',{runId:newRunId,earnedLevel:post.pendingTraining[0].level}).ok,false);
+for(let count=0;count<result.levelUps;count++){
+ const card=hubModel(post).sections.quests[0];
+ assert.equal(card.id,'unclaimed-training');
+ assert.equal(card.actions.length,3);
+ assert.ok(applyCommand(post,card.actions[0].action,card.actions[0].args).ok);
+}
+assert.equal(post.pendingTraining.length,0);
+const old=JSON.parse(ledgerStore.getItem(SAVE_KEY));
+delete old.profiles.jinwoo.pendingTraining;
+ledgerStore.setItem(SAVE_KEY,JSON.stringify(old));
+assert.deepEqual(readSave(ledgerStore).profiles.jinwoo.pendingTraining,[]);
+console.log('PASS: interrupted choices, payout multi-level claims, skip, fallback, replay, restart and pre-ledger migration.');
 console.log('PASS: 4 independent profiles, 100-skill catalogue, migration/recovery, persisted story growth, idempotent settlement, gear, quests, advancement, talents, exclusive army, slots, evolution and cross-tab conflict handling.');

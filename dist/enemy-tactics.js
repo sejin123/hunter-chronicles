@@ -158,7 +158,7 @@ export function resolveWarning(run,e,w,hitsPlayer,hitsObjective){
    case 'poison':case 'scorch':case 'frost':
      if(run.hazards.length<10)run.hazards.push({...w,type:w.action,next:run.time+.65,expires:run.time+2.8,damage:e.damage*.28});
      break;
-   case 'detonate':e.hp=0;run.enemies=run.enemies.filter(a=>a!==e);break;
+   case 'detonate':e.hp=0;run.removeEnemy(e);break;
  }
  if(e.boss)e.recover=.40+(e.phase===3?.08:.2);
  run.addEffect(w,'danger',.26);

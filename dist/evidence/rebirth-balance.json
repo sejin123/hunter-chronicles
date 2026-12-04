@@ -29,7 +29,7 @@
     },
     "independentRenderMeasurements": "rebirth-render.json"
   },
-  "executedAt": "2026-12-04T03:23:15.980Z",
+  "executedAt": "2026-12-04T04:11:37.775Z",
   "groups": {
     "EASY-automatic": {
       "n": 6,
@@ -610,6 +610,7 @@
   },
   "rows": [
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -640,6 +641,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -670,6 +672,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -702,6 +705,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -732,6 +736,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -762,6 +767,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -792,6 +798,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -824,6 +831,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -856,6 +864,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -888,6 +897,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -920,6 +930,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -952,6 +963,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -984,6 +996,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -1016,6 +1029,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -1048,6 +1062,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -1080,6 +1095,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -1112,6 +1128,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -1144,6 +1161,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -1176,6 +1194,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -1208,6 +1227,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -1240,6 +1260,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -1272,6 +1293,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -1304,6 +1326,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -1336,6 +1359,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -1368,6 +1392,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -1400,6 +1425,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -1432,6 +1458,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -1464,6 +1491,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -1496,6 +1524,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -1528,6 +1557,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -1560,6 +1590,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -1592,6 +1623,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -1624,6 +1656,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -1656,6 +1689,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -1688,6 +1722,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -1720,6 +1755,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -1752,6 +1788,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -1784,6 +1821,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -1816,6 +1854,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -1848,6 +1887,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -1880,6 +1920,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -1912,6 +1953,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -1944,6 +1986,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -1976,6 +2019,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -2008,6 +2052,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -2040,6 +2085,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -2072,6 +2118,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -2104,6 +2151,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -2136,6 +2184,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "EASY",
@@ -2168,6 +2217,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "EASY",
@@ -2200,6 +2250,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "EASY",
@@ -2232,6 +2283,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "EASY",
@@ -2264,6 +2316,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "EASY",
@@ -2296,6 +2349,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "EASY",
@@ -2328,6 +2382,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -2358,6 +2413,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -2388,6 +2444,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -2418,6 +2475,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -2448,6 +2506,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -2478,6 +2537,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -2508,6 +2568,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -2538,6 +2599,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -2570,6 +2632,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -2602,6 +2665,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -2632,6 +2696,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -2662,6 +2727,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -2694,6 +2760,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -2726,6 +2793,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -2758,6 +2826,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -2790,6 +2859,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -2822,6 +2892,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -2854,6 +2925,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -2886,6 +2958,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -2918,6 +2991,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -2950,6 +3024,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -2982,6 +3057,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -3014,6 +3090,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -3046,6 +3123,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -3078,6 +3156,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -3110,6 +3189,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -3142,6 +3222,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -3174,6 +3255,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -3206,6 +3288,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -3238,6 +3321,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -3270,6 +3354,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -3302,6 +3387,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -3334,6 +3420,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -3366,6 +3453,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -3398,6 +3486,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -3430,6 +3519,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -3462,6 +3552,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -3494,6 +3585,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -3526,6 +3618,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -3558,6 +3651,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -3590,6 +3684,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -3622,6 +3717,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -3654,6 +3750,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -3686,6 +3783,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -3718,6 +3816,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -3750,6 +3849,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -3782,6 +3882,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -3814,6 +3915,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -3846,6 +3948,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "NORMAL",
@@ -3878,6 +3981,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "NORMAL",
@@ -3910,6 +4014,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "NORMAL",
@@ -3942,6 +4047,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "NORMAL",
@@ -3974,6 +4080,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "NORMAL",
@@ -4006,6 +4113,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "NORMAL",
@@ -4038,6 +4146,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -4068,6 +4177,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -4098,6 +4208,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -4128,6 +4239,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -4158,6 +4270,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -4188,6 +4301,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -4218,6 +4332,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -4248,6 +4363,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -4278,6 +4394,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -4308,6 +4425,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -4338,6 +4456,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -4368,6 +4487,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -4398,6 +4518,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -4428,6 +4549,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -4458,6 +4580,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -4488,6 +4611,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -4518,6 +4642,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -4548,6 +4673,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -4578,6 +4704,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -4608,6 +4735,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -4640,6 +4768,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -4672,6 +4801,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -4704,6 +4834,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -4736,6 +4867,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -4768,6 +4900,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -4800,6 +4933,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -4832,6 +4966,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -4864,6 +4999,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -4896,6 +5032,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -4928,6 +5065,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -4960,6 +5098,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -4992,6 +5131,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -5024,6 +5164,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -5056,6 +5197,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -5088,6 +5230,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -5120,6 +5263,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -5152,6 +5296,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -5184,6 +5329,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -5216,6 +5362,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -5248,6 +5395,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -5280,6 +5428,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -5312,6 +5461,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -5344,6 +5494,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -5376,6 +5527,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -5408,6 +5560,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -5440,6 +5593,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -5472,6 +5626,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -5504,6 +5659,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -5536,6 +5692,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HARD",
@@ -5568,6 +5725,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HARD",
@@ -5600,6 +5758,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HARD",
@@ -5632,6 +5791,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HARD",
@@ -5664,6 +5824,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HARD",
@@ -5696,6 +5857,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HARD",
@@ -5728,6 +5890,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -5758,6 +5921,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -5788,6 +5952,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -5818,6 +5983,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -5848,6 +6014,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -5878,6 +6045,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -5908,6 +6076,7 @@
       "strategy": "automatic"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -5938,6 +6107,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -5968,6 +6138,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -5998,6 +6169,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -6028,6 +6200,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -6058,6 +6231,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -6088,6 +6262,7 @@
       "strategy": "movement"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -6118,6 +6293,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -6148,6 +6324,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -6178,6 +6355,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -6208,6 +6386,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -6238,6 +6417,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -6268,6 +6448,7 @@
       "strategy": "dodge"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -6300,6 +6481,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -6330,6 +6512,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -6360,6 +6543,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -6390,6 +6574,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -6420,6 +6605,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -6450,6 +6636,7 @@
       "strategy": "qwe"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -6482,6 +6669,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -6512,6 +6700,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -6542,6 +6731,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -6572,6 +6762,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -6602,6 +6793,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -6632,6 +6824,7 @@
       "strategy": "ultimate"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -6664,6 +6857,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -6696,6 +6890,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -6728,6 +6923,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -6760,6 +6956,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -6792,6 +6989,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -6824,6 +7022,7 @@
       "strategy": "optimized"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -6854,6 +7053,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -6886,6 +7086,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -6918,6 +7119,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -6950,6 +7152,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -6982,6 +7185,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -7014,6 +7218,7 @@
       "strategy": "average"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -7046,6 +7251,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -7076,6 +7282,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -7108,6 +7315,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -7140,6 +7348,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -7172,6 +7381,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",
@@ -7202,6 +7412,7 @@
       "strategy": "below"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 37,
       "difficulty": "HELL",
@@ -7234,6 +7445,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 79,
       "difficulty": "HELL",
@@ -7266,6 +7478,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 173,
       "difficulty": "HELL",
@@ -7298,6 +7511,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 311,
       "difficulty": "HELL",
@@ -7330,6 +7544,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 521,
       "difficulty": "HELL",
@@ -7362,6 +7577,7 @@
       "strategy": "above"
     },
     {
+      "mode": "story",
       "chapter": 2,
       "seed": 887,
       "difficulty": "HELL",

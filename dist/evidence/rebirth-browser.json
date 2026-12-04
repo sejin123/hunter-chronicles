@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-04T03:38:48.792Z",
+  "timestamp": "2026-12-04T03:53:56.359Z",
   "checks": [
     {
       "name": "Desktop input and settings",
@@ -18,17 +18,17 @@
             "paused",
             "running"
           ],
-          "ms": 427
+          "ms": 118
         },
         "keyboard": {
           "rebound": "Q→Z",
           "attempts": 2,
           "rapid": 10,
-          "rapidMs": 241
+          "rapidMs": 178
         },
         "pause": {
           "focus": "resumeBtn",
-          "time": 0.6166666666666669,
+          "time": 0.4666666666666666,
           "allCooldownsFrozen": true
         },
         "layouts": [
@@ -102,8 +102,8 @@
             true
           ]
         ],
-        "pauseSeconds": 0.36666666666666664,
-        "defeatSeconds": 12.30000000000019,
+        "pauseSeconds": 0.3,
+        "defeatSeconds": 11.100000000000131,
         "restartSeconds": 0.08333333333333333,
         "restoredHP": 100
       }
@@ -182,9 +182,9 @@
         "upgrades": 5,
         "nextChapter": 2,
         "level": 9,
-        "xp": 71,
-        "gold": 193,
-        "inventory": 3
+        "xp": 64,
+        "gold": 191,
+        "inventory": 4
       }
     }
   ]

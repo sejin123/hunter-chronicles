@@ -33,6 +33,7 @@ function xpGain(p,amount){
  while(p.level<LEVEL_CAP&&p.xp>=xpNeeded(p.level)){
   p.xp-=xpNeeded(p.level);
   p.level++;
+  p.pendingTraining.push({level:p.level,choices:[]});
   if(p.hunter==='jinwoo')p.points+=2;
   p.talentPoints++;
  }
@@ -43,7 +44,7 @@ function fromDefault(hunter){
  const loadout=clone(getStarterLoadout(hunter));
  return {hunter,level:1,xp:0,cleared:0,points:0,talentPoints:0,gold:65,materials:0,best:0,
   attributes:Object.fromEntries(Object.keys(ATTRIBUTES).map(k=>[k,0])),stats:{attack:0,vitality:0,speed:0},talents:{},
-  skillLevels:Object.fromEntries(Object.values(loadout).flat().filter(Boolean).map(id=>[id,1])),evolved:[],loadout,
+  pendingTraining:[],skillLevels:Object.fromEntries(Object.values(loadout).flat().filter(Boolean).map(id=>[id,1])),evolved:[],loadout,
   inventory:[{uid:'starter',id:'training',plus:0}],gear:{...equippedItems(),weapon:'starter'},items:[],
   promotion:{tier:0,path:0},jobChange:false,shadows:[],equipped:'',shadowLevels:{},squad:[],
   totals:{runs:0,clears:0,kills:0,bosses:0},quests:[],daily:{date:today(),kills:0,claimed:false},records:{},activeRun:null,
@@ -67,6 +68,17 @@ function normalizeProfile(hunter,rawValue,legacy=false){
  p.cleared=integer(raw.cleared,0,CHAPTERS[hunter].length);
  p.level=integer(raw.level??1+p.cleared,1,LEVEL_CAP);
  p.xp=integer(raw.xp,0,p.level===LEVEL_CAP?0:xpNeeded(p.level)-1);
+ // Previous saves did not record which choices had already been taken.
+ // Start tracking future levels without granting the same historic choices again.
+ if(!legacy&&Array.isArray(raw.pendingTraining)){
+  const seen=new Set();
+  for(const token of raw.pendingTraining.slice(0,LEVEL_CAP)){
+   if(!Number.isInteger(token?.level)||token.level<2||token.level>p.level||seen.has(token.level))continue;
+   seen.add(token.level);
+   p.pendingTraining.push({level:token.level,choices:cleanTrainingIds(token.choices,hunter)});
+  }
+  p.pendingTraining.sort((a,b)=>a.level-b.level);
+ }
  for(const key of ['points','best','talentPoints','materials','revision'])p[key]=integer(raw[key],0,99999999);
  p.gold=integer(raw.gold??65,0,99999999);
  for(const key of Object.keys(p.stats))p.stats[key]=integer(raw.stats?.[key],0,300);
@@ -107,7 +119,7 @@ function normalizeProfile(hunter,rawValue,legacy=false){
   p.records[key]={clears:integer(r.clears),rank:allowed(rankValue,r.rank)?r.rank:'',damage:integer(r.damage),time:Number.isFinite(r.time)?Math.max(0,r.time):0,survival:integer(r.survival),kills:integer(r.kills)};
  }
  if(raw.activeRun&&typeof raw.activeRun.id==='string'&&raw.activeRun.id.length<=80){
-  const a=raw.activeRun;p.activeRun={id:a.id,...runSettings(p,a),xp:integer(a.xp),earnedLevels:integer(a.earnedLevels,0,100),settled:!!a.settled};
+  const a=raw.activeRun;p.activeRun={id:a.id,...runSettings(p,a),entryLevel:integer(a.entryLevel??(p.level-integer(a.earnedLevels)),1,p.level),xp:integer(a.xp),earnedLevels:integer(a.earnedLevels,0,100),settled:!!a.settled};
  }
  return p;
 }
@@ -156,7 +168,7 @@ function runSettings(p,o={}){
 }
 export function beginExpedition(p,o={}){
  const settings=runSettings(p,o);
- p.activeRun={...settings,id:uid(),xp:0,earnedLevels:0,settled:false};
+ p.activeRun={...settings,id:uid(),entryLevel:p.level,xp:0,earnedLevels:0,settled:false};
  changed(p);return p.activeRun.id;
 }
 export function awardBattleXp(p,id,amount){
@@ -298,7 +310,19 @@ const questDefs=[
 function action(p,command,args){
  const {id}=args, gear=p.inventory.find(i=>i.uid===id), spec=gear&&GEAR[gear.id];
  switch(command){
- case 'skillReward':return acquire(p,id,args.level,!!(args.evolved||args.evolve));
+ case 'skillReward':{
+  const token=battleToken(p,args.runId,args.earnedLevel);
+  if(!token)return fail('이미 처리했거나 활성 출격에 속하지 않는 강화입니다.');
+  const result=acquire(p,id,args.level,!!(args.evolved||args.evolve));
+  if(result.ok)removeTraining(p,token);
+  return result;
+ }
+ case 'consumeBattleTraining':{
+  const token=battleToken(p,args.runId,args.earnedLevel);
+  if(!token)return fail('이미 처리한 강화 선택입니다.');
+  removeTraining(p,token);return ok('이번 강화 선택을 마쳤습니다.');
+ }
+ case 'claimTraining':return claimTraining(p,args);
  case 'trainSkill':{
   const s=skillById(id),current=p.skillLevels[id]||0,price=30+current*24;
   if(!learnable(p,s)||current>=5||p.gold<price)return fail('해금 조건 또는 골드를 확인하세요.');
@@ -486,11 +510,91 @@ export function hubModel(p){
   return {id:n.id,title:n.title+' '+level+'/'+n.max,group:n.branch,detail:STAT_NAMES[n.stat]+' +'+n.amount+' / 단계',
    actions:[actionView(n.cost+'점 투자','talent',{id:n.id},reason)]};
  });
+ const unclaimed=trainingCard(p);
+ const skills=SKILLS.filter(s=>belongsTo(s,p.hunter)).map(s=>skillCard(p,s));
+ const quests=questCards(p);
+ if(unclaimed){skills.unshift(unclaimed);quests.unshift(unclaimed);}
  const shop=Object.values(GEAR).filter(g=>g.grade<=1&&(!g.hunter||g.hunter===p.hunter)).map(g=>({
   id:g.id,title:g.name,group:g.slot,grade:g.grade,icon:g.icon,detail:GRADES[g.grade]+' · '+SLOTS[g.slot]+' · '+bonuses(g.stats),
   actions:[actionView('구입 · '+g.price+' G','buy',{id:g.id},p.inventory.length>=250?'가방이 가득 찼습니다':p.gold<g.price?'골드 부족':'')]}));
  return {status:{name:HUNTERS[p.hunter].name,level:p.level,xp:p.xp,nextXp:xpNeeded(p.level),job:jobTitle(p),nextTrial:trial,
-  power:Math.round(s.attack*(1+s.haste/100)*(1+s.crit/100)+s.hp/4+s.defense*2),stats:s,gold:p.gold,materials:p.materials,points:p.points,talentPoints:p.talentPoints},
-  sections:{stats,skills:SKILLS.filter(s=>belongsTo(s,p.hunter)).map(s=>skillCard(p,s)),talents,promotion:promotionCards(p),equipment:p.inventory.map(i=>equipmentCard(p,i)),
-   shadows:shadowCards(p),quests:questCards(p),shop}};
+  power:Math.round(s.attack*(1+s.haste/100)*(1+s.crit/100)+s.hp/4+s.defense*2),stats:s,gold:p.gold,materials:p.materials,points:p.points,talentPoints:p.talentPoints,pendingTraining:p.pendingTraining.length},
+  sections:{stats,skills,talents,promotion:promotionCards(p),equipment:p.inventory.map(i=>equipmentCard(p,i)),
+   shadows:shadowCards(p),quests,shop}};
+}
+
+// One token per permanent level. A token can be consumed by the originating
+// story level-up, or by the hub after an interrupted run or results payout.
+const trainingReserves = [
+ {id:'reserve_gold',name:'보급 골드 30',give:p=>{p.gold+=30;}},
+ {id:'reserve_material',name:'강화 재료 2개',give:p=>{p.materials+=2;}},
+ {id:'reserve_talent',name:'특성 포인트 1점',give:p=>{p.talentPoints++;}}
+];
+function cleanTrainingIds(choices,hunter){
+ if(!Array.isArray(choices))return [];
+ return [...new Set(choices.map(c=>typeof c==='string'?c:c?.id).filter(id=>{
+  const skill=skillById(id);
+  return skill&&belongsTo(skill,hunter);
+ }))].slice(0,3);
+}
+function battleToken(p,runId,level){
+ const active=p.activeRun;
+ if(!active||active.settled||active.mode!=='story'||(runId!==undefined&&runId!==active.id))return null;
+ return p.pendingTraining.find(token=>token.level>active.entryLevel&&token.level<=active.entryLevel+active.earnedLevels&&
+  (level===undefined||token.level===level));
+}
+export function rememberTrainingChoices(p,runId,earnedLevel,offers){
+ const token=battleToken(p,runId,earnedLevel);
+ if(!token)return false;
+ token.choices=cleanTrainingIds(offers,p.hunter);
+ changed(p);
+ return true;
+}
+function removeTraining(p,token){
+ p.pendingTraining.splice(p.pendingTraining.indexOf(token),1);
+}
+function trainingPicks(p,token){
+ const unlocks={hunter:p.hunter,level:token.level,jobChange:p.jobChange};
+ const candidates=SKILLS.filter(skill=>canLearnSkill(skill,unlocks)).flatMap(skill=>{
+  const level=p.skillLevels[skill.id]||0;
+  const evolve=canEvolve(skill.id,p.skillLevels,p.evolved,p);
+  if(level>=5&&!evolve)return [];
+  const next=evolve?5:level+1;
+  const spec=describeSkill(skill.id,next,evolve,p);
+  return [{id:skill.id,level:next,evolve,name:spec.name+' · '+(evolve?'진화':'Lv.'+next)}];
+ });
+ const byId=new Map(candidates.map(choice=>[choice.id,choice]));
+ const picks=token.choices.map(id=>byId.get(id)).filter(Boolean);
+ // Settlement choices stay stable across render/reload. Rotate through legal
+ // options to avoid offering the same starter skills at every successive level.
+ const start=candidates.length?(token.level*11+HUNTER_IDS.indexOf(p.hunter)*3)%candidates.length:0;
+ for(let i=0;picks.length<3&&i<candidates.length;i++){
+  const choice=candidates[(start+i)%candidates.length];
+  if(!picks.includes(choice))picks.push(choice);
+ }
+ for(const reward of trainingReserves){
+  if(picks.length===3)break;
+  picks.push(reward);
+ }
+ return picks;
+}
+function claimTraining(p,args){
+ const token=p.pendingTraining[0];
+ if(!token||token.level!==args.earnedLevel)return fail('이미 수령했거나 갱신된 훈련 보상입니다.');
+ const choice=trainingPicks(p,token).find(choice=>choice.id===args.id);
+ if(!choice||choice.level!==args.level||Boolean(choice.evolve)!==Boolean(args.evolve))return fail('현재의 훈련 선택지를 다시 확인하세요.');
+ let result;
+ if(choice.give){choice.give(p);result=ok(choice.name+' 획득');}
+ else result=acquire(p,choice.id,choice.level,choice.evolve);
+ if(result.ok)removeTraining(p,token);
+ return result;
+}
+function trainingCard(p){
+ const token=p.pendingTraining[0];
+ if(!token)return null;
+ return {id:'unclaimed-training',title:'미수령 레벨업 훈련 · '+p.pendingTraining.length+'회',
+  detail:'Lv.'+token.level+' 달성 보상입니다. 세 가지 중 하나를 골라 영구 적용하세요.',
+  actions:trainingPicks(p,token).map(pick=>actionView(pick.name,'claimTraining',{
+   earnedLevel:token.level,id:pick.id,level:pick.level,evolve:Boolean(pick.evolve)
+  }))};
 }
