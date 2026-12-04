@@ -40,7 +40,7 @@ def fallback_classic(staging):
         subprocess.run([sys.executable, str(classic / "checks/package-source.py"), CLASSIC_SOURCE, "--output", str(dist/"source")], check=True)
         subprocess.run([sys.executable, str(classic/"checks/offline.py"), "--dist", str(dist), "--output", str(dist/"offline/hunter-chronicles.html")], check=True)
 
-def build(revision, source_revision, output_parent, retained):
+def build(revision, source_revision, output_parent, retained, retained_base=None):
     release = git(ROOT, "rev-parse", "--verify", revision + "^{commit}")
     source = git(ROOT, "rev-parse", "--verify", source_revision + "^{commit}")
     if git(ROOT, "rev-parse", source + "^{tree}") != git(ROOT, "rev-parse", release + "^{tree}"):
@@ -64,8 +64,18 @@ def build(revision, source_revision, output_parent, retained):
         shutil.copytree(staging/".openai",output_parent/".openai")
         tools=staging/"checks"
         for public_revision in dict.fromkeys([*retained, source]):
-            subprocess.run([sys.executable, str(tools/"package-source.py"), public_revision,
-                            "--repo", str(ROOT), "--output", str(new/"source")], check=True)
+            commit = git(ROOT, "rev-parse", "--verify", public_revision + "^{commit}")
+            if retained_base and commit != source:
+                # Keep the original pack filenames too. A browser or clone already
+                # reading the old info/refs must still be able to finish its fetch.
+                previous = retained_base / commit
+                if git(previous / "repo.git", "rev-parse", "HEAD") != commit:
+                    raise ValueError("Retained public source does not match its URL")
+                subprocess.run(["git", "-C", str(previous / "repo.git"), "fsck", "--full"], check=True)
+                shutil.copytree(previous, new / "source" / commit)
+            else:
+                subprocess.run([sys.executable, str(tools/"package-source.py"), commit,
+                                "--repo", str(ROOT), "--output", str(new/"source")], check=True)
         subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html")],check=True)
         (new/"release.json").write_text(json.dumps({"version":"rebirth","source":source,"sourceUrl":"./source/"+source+"/","classicUrl":"../"},indent=2)+"\n")
     dest=output_parent/"hunter-site.tar.gz"
@@ -78,4 +88,5 @@ if __name__=="__main__":
     args=argparse.ArgumentParser(description=__doc__)
     args.add_argument("revision");args.add_argument("source_revision");args.add_argument("directory",type=Path)
     args.add_argument("--retain-source", action="append", default=[], help="Previously published recovery commit to keep at its fixed URL.")
-    v=args.parse_args();build(v.revision,v.source_revision,v.directory.resolve(),v.retain_source)
+    args.add_argument("--retain-from", type=Path, help="A previous build’s source/ directory. Copy retained snapshots byte for byte.")
+    v=args.parse_args();build(v.revision,v.source_revision,v.directory.resolve(),v.retain_source,v.retain_from)
