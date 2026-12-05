@@ -105,7 +105,9 @@ def export_git(repo, commit, destination, work_dir):
     object_format = run_git(repo, "rev-parse", "--show-object-format").decode("ascii").strip()
     run_git(work_dir, "init", "--bare", "--object-format=" + object_format, str(bare))
     pack_dir = bare / "objects" / "pack"
-    run_git(repo, "pack-objects", "--revs", "--delta-base-offset", str(pack_dir / "pack"),
+    # Public static hosting caps individual files at 25 MiB. Multiple complete
+    # packs remain compatible with dumb HTTP Git clone and preserve all history.
+    run_git(repo, "pack-objects", "--revs", "--delta-base-offset", "--max-pack-size=20m", str(pack_dir / "pack"),
             data=(commit + "\n").encode("ascii"))
     run_git(bare, "symbolic-ref", "HEAD", "refs/heads/main")
     run_git(bare, "update-ref", "refs/heads/main", commit)

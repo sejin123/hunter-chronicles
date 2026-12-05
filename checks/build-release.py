@@ -85,6 +85,10 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
             f'id="github" href="https://github.com/sejin123/hunter-chronicles/commit/{source}"')
         report.write_text(report_html, encoding="utf-8")
         (new/"release.json").write_text(json.dumps({"version":"rebirth","source":source,"sourceUrl":"./source/"+source+"/","classicUrl":"../"},indent=2)+"\n")
+    oversized = [path.relative_to(out).as_posix() for path in out.rglob("*")
+                 if path.is_file() and path.stat().st_size > 25 * 1024 * 1024]
+    if oversized:
+        raise ValueError("Static files exceed the 25 MiB hosting limit: " + ", ".join(oversized))
     dest=output_parent/"hunter-site.tar.gz"
     with tarfile.open(dest,"w:gz",compresslevel=5) as tar:
         tar.add(output_parent/".openai/hosting.json",arcname=".openai/hosting.json")
