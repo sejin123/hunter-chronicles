@@ -3,6 +3,7 @@ import { DIFFICULTIES, GATES, recommendedForChapter, buildEncounter } from './ga
 import { hubModel, slotsUnlocked } from './progression.js';
 import { SLOTS, STAT_NAMES, SHADOWS, MASTERY } from './rpg-data.js';
 import { SKILL_BY_ID, describeSkill, skillResourceCost } from './skills.js';
+import { skillIconURL, HUNTER_VISUALS } from './skill-icons.js';
 
 const PAGES = [
   ['status', '헌터 상태', '◈'], ['skills', '스킬 장착', '✦'],
@@ -140,7 +141,7 @@ export function openHub(tab, options) {
   const dialog=el('dialog','hunter-hub');
   dialog.id='hunterHub';
   dialog.dataset.hunter=hunter;
-  dialog.style.setProperty('--hc-accent',hunter==='jinwoo'?'#92d5ff':info.color);
+  dialog.style.setProperty('--hc-accent',HUNTER_VISUALS[hunter]?.accent||info.color);
   dialog.setAttribute('aria-labelledby','hubPageTitle');
   const shell=el('div','hc-shell'), rail=el('aside','hc-rail'), nav=el('div','hc-nav');
   const identity=el('div','hc-identity');
@@ -336,9 +337,14 @@ export function openHub(tab, options) {
       const rack=el('div','hc-skill-rack');
       for(const key of ['q','w','e','r']) {
         const slot=el('div','hc-slot');
+        slot.dataset.slot=key;
         const entry=cards.find(c=>c.id===profile.loadout?.[key]);
+        const skillId=profile.loadout?.[key];
+        const spec=describeSkill(skillId,profile.skillLevels[skillId]||1,profile.evolved.includes(skillId),profile);
+        const icon=el('img','hc-slot-art');icon.alt='';
+        icon.src=skillIconURL(spec||{slot:key,pattern:'empty'},hunter);
         const binding=keyLabel(settings.bindings?.[key]||DEFAULT_BINDINGS[key]);
-        slot.append(el('kbd','',binding===key.toUpperCase()?binding:key.toUpperCase()+' 슬롯 · '+binding+' 키'),el('span','',entry?.title||'미장착'));
+        slot.append(icon,el('kbd','',binding===key.toUpperCase()?binding:key.toUpperCase()+' 슬롯 · '+binding+' 키'),el('span','',entry?.title||'미장착'));
         rack.append(slot);
       }
       view.append(rack);
@@ -436,12 +442,18 @@ export function openHub(tab, options) {
     const list=el('div','hc-cards');
     for(const card of cards) {
       const entry=el('article','hc-card');
+      const skill=page==='skills'?SKILL_BY_ID[card.id]:null;
+      entry.dataset.equipped=String(!!card.equipped);
+      if(skill)entry.dataset.slot=skill.slot;
       const top=el('div','hc-card-top');
-      const icon=image(card.icon,'hc-item-icon');
+      const icon=skill?el('img','hc-item-icon hc-skill-icon'):image(card.icon,'hc-item-icon');
+      if(skill){
+        icon.alt='';
+        icon.src=skillIconURL(describeSkill(card.id,profile.skillLevels[card.id]||1,profile.evolved.includes(card.id),profile),hunter);
+      }
       if(icon)top.append(icon);
       const text=el('div','hc-card-text');
       text.append(el('h4','',card.title));
-      const skill=page==='skills'?SKILL_BY_ID[card.id]:null;
       if(skill){
         const level=profile.skillLevels[card.id]||0;
         const spec=describeSkill(card.id,Math.max(1,level),profile.evolved.includes(card.id),profile);
@@ -663,7 +675,8 @@ export function openHub(tab, options) {
   dialog.addEventListener('close',()=>{
     clearTimeout(lastStatusTimer);
     dialog.remove();
-    if(opener?.isConnected && !opener.closest('[hidden]') && !document.querySelector('dialog[open]'))opener.focus({preventScroll:true});
+    const restore=opener?.isConnected?opener:opener?.id?document.getElementById(opener.id):null;
+    if(restore && !restore.closest('[hidden]') && !document.querySelector('dialog[open]'))restore.focus({preventScroll:true});
   },{once:true});
   render();
   dialog.showModal();

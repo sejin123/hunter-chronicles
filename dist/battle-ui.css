@@ -134,3 +134,155 @@ body.playing .top{display:none}
 
 .battle-instruments .hud[data-health="low"] #hpLabel{color:#ffb7af;font-weight:800}
 .battle-instruments .hud[data-health="low"] #hpLabel::before{content:"! ";font-weight:900}
+
+/* Combat presentation: shared hunter colours, readable states and restrained light. */
+.expedition-shell{--combat-accent:var(--accent,#bd9aff);--combat-rgb:189,154,255;--combat-soft:#e9dcff;--panel:#121622;--edge:#36394e;--soft:#bcc4d6;gap:7px}
+.expedition-shell .battle-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:42px}
+.expedition-shell .battle-top>div:first-child{min-width:0;grid-column:1;grid-row:1}
+.expedition-shell .battle-top>div:nth-child(2){grid-column:3;grid-row:1}
+.expedition-shell .battle-top h2{font-size:clamp(16px,1.5vw,23px);margin:3px 0 0;letter-spacing:-.04em;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.expedition-shell .battle-top .eyebrow{color:var(--combat-accent);letter-spacing:.15em}
+.expedition-shell #stateLabel{font-size:13px;color:#d2d6e3;white-space:nowrap}
+.expedition-shell #pauseBtn{border-color:#464a62;background:linear-gradient(145deg,#25293a,#131724)}
+.battle-instruments{padding:9px 12px;gap:12px;border-radius:8px;background:linear-gradient(130deg,rgba(var(--combat-rgb),.07),transparent 45%),linear-gradient(180deg,#1b1f2d,#111520);box-shadow:inset 0 1px 0 #ffffff0b,0 5px 20px #0002}
+.battle-instruments .hud,.battle-instruments #missionHud{min-width:0}
+.battle-portrait{width:42px;height:56px;border-radius:5px;border-color:rgba(var(--combat-rgb),.6);box-shadow:0 0 0 3px rgba(var(--combat-rgb),.05)}
+.hunter-meters{gap:3px}
+.battle-instruments #hudName{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-instruments .hud span,.battle-exp,.battle-telemetry{font-size:12px;line-height:1.3}
+.battle-instruments #hpLabel{font-variant-numeric:tabular-nums;color:#ffe0e5}
+.hunter-meters .meter{height:7px;background:#352632;border-radius:3px;box-shadow:inset 0 1px 2px #0005}
+.hunter-meters .meter>i{background:linear-gradient(90deg,#d76b88,#ffb0ac);box-shadow:inset 0 1px 0 #fff5;transition:width .12s linear}
+.hunter-meters .meter.resource{height:4px;background:#292b3d}
+.hunter-meters .meter.resource>i{background:linear-gradient(90deg,var(--combat-accent),var(--combat-soft))}
+.battle-instruments #missionHud{gap:3px;border-left:1px solid #ffffff0d;padding-left:12px}
+.battle-instruments #clock{font:750 20px/1 ui-monospace,Consolas,monospace;letter-spacing:.035em;color:#f4f5fb}
+.battle-instruments #goalNow{font-size:13px;line-height:1.3;color:#e5e7ef;overflow-wrap:anywhere}
+.battle-compass{font-size:12px;line-height:1.25;color:#b4e5d2}
+.battle-next-goal{font-size:12px;line-height:1.25;color:#aeb8cb}
+.battle-progress{gap:5px;padding-left:9px;border-left:1px solid #ffffff0d}
+.battle-level{font:800 20px/1.15 ui-monospace,Consolas,monospace;color:var(--combat-soft)}
+.battle-mini-meter{position:relative;overflow:hidden;height:5px;background:linear-gradient(90deg,var(--combat-accent) 0 var(--fill,0%),#32364a var(--fill,0%) 100%)}
+.battle-mini-meter:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#fff3,transparent 65%);pointer-events:none}
+.battle-telemetry{gap:3px}.battle-aim-mode{font-size:12px;color:#bbcfdf}
+.battle-telemetry .hunter-count:first-of-type{font-size:14px;font-weight:700;color:#f0f3fa}
+.battle-boss{position:relative;padding:7px 11px 7px 26px;gap:11px;border:1px solid #65414b;border-radius:5px;background:linear-gradient(90deg,#35232d,#191b27);font-size:13px;color:#ffd4c4}
+.battle-boss:before{content:"";position:absolute;left:10px;top:50%;width:6px;height:6px;border:1px solid #ffb6aa;transform:translateY(-50%) rotate(45deg);background:#af5b67}
+.boss-name{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boss-phase{white-space:nowrap;font-variant-numeric:tabular-nums}
+.boss-meter{height:7px;background:linear-gradient(90deg,#dc7a86 0 var(--fill,0%),#42303b var(--fill,0%) 100%)}
+.boss-meter:after{background:linear-gradient(90deg,transparent 29.7%,#1a1523 29.7% 30.3%,transparent 30.3% 69.7%,#1a1523 69.7% 70.3%,transparent 70.3%),linear-gradient(180deg,#ffd4bc44,transparent)}
+.battle-boss[data-phase="3"]{border-color:#a96566;background:linear-gradient(90deg,#4b2932,#211c29)}
+.expedition-shell #arena{border-color:#45465b;border-radius:8px;box-shadow:0 8px 32px #0004}
+.battle-deck{border-radius:9px;padding:8px;background:linear-gradient(180deg,#1b1f2d,#111520);box-shadow:inset 0 1px 0 #ffffff0a,0 6px 23px #0003;gap:6px 9px}
+.battle-rack{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.12fr)}
+.battle-skill{isolation:isolate;min-height:78px;gap:7px;padding:8px 7px 9px;border-radius:6px;border-color:#484b62;background:linear-gradient(150deg,rgba(var(--combat-rgb),.09),transparent 80%),#181d2b;box-shadow:inset 0 1px 0 #ffffff0a;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.battle-skill:after{height:3px;background:linear-gradient(90deg,var(--combat-accent) 0 var(--fill,0%),#ffffff08 var(--fill,0%) 100%)}
+.battle-skill:hover{border-color:var(--combat-accent)}
+.battle-skill[data-state="ready"]{border-color:rgba(var(--combat-rgb),.58);background-color:#1c2231}
+.battle-skill[data-action="r"]{background:linear-gradient(135deg,#d6a6531a,transparent 80%),#231f2d;border-color:#806b4a}
+.battle-skill[data-action="r"]:after{background:linear-gradient(90deg,#e7c588 0 var(--fill,0%),#d0ac6712 var(--fill,0%) 100%)}
+.battle-skill[data-action="r"][data-state="ready"]{border-color:#dec084;background:linear-gradient(135deg,#d6a65326,transparent 80%),#292332;box-shadow:inset 0 0 20px #dba75b0c,0 0 12px #efbd6112}
+.battle-skill[data-action="r"][data-state="ready"] .battle-shortcut{color:#1a1820;background:#f0d69a;border-color:#fff0c6}
+.battle-skill[data-state="cooldown"] .battle-skill-art{opacity:.58}
+.battle-skill[data-state="empty"] .battle-skill-art,.battle-skill[data-state="locked"] .battle-skill-art{opacity:.45;filter:saturate(.35)}
+.battle-skill[data-state="empty"] .battle-skill-state{color:#f2c0a2}
+.battle-skill[data-state="locked"] .battle-skill-state{color:#b8c0d1}
+.battle-skill[data-evolved="true"] .battle-skill-info{color:var(--combat-soft)}
+.battle-skill-emblem{position:relative;display:block;width:46px;height:46px;flex:none;margin-top:5px}
+.battle-skill-art{display:block;width:100%;height:100%;object-fit:contain}
+.battle-skill[data-state="cooldown"] .battle-skill-emblem:after{content:"";position:absolute;inset:0;border-radius:9px;background:conic-gradient(transparent 0 var(--fill,0%),#080b15bb var(--fill,0%) 100%);pointer-events:none}
+.battle-skill-timer{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:800 19px/1 ui-monospace,Consolas,monospace;color:white;text-shadow:0 2px 5px #000,0 0 3px #000}
+.battle-skill-timer:empty{display:none}
+.battle-shortcut{z-index:2;top:5px;left:5px;min-width:23px;max-width:calc(100% - 10px);height:21px;padding:0 3px;display:grid;place-items:center;overflow:hidden;white-space:nowrap;font-size:13px;border-radius:4px;background:#171c2eee;border:1px solid #817892;box-shadow:0 2px 4px #0005}
+.battle-skill-detail{gap:4px}
+.battle-skill-title{font-size:14px;line-height:1.2;letter-spacing:-.02em}
+.battle-skill-state{font-size:13px;line-height:1.2;color:#cbd0df;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.battle-skill-info{font-size:12px;line-height:1.2;color:#aeb8cc;white-space:nowrap}
+.battle-skill[data-state="ready"] .battle-skill-state{color:var(--combat-soft)}
+.battle-skill[data-action="r"][data-state="ready"] .battle-skill-state{color:#ffe4ab;font-weight:700}
+.battle-skill-tier{position:absolute;top:4px;right:6px;font-size:10px;line-height:1;color:#efcd92;letter-spacing:.03em}
+.battle-skill-tier:empty{display:none}
+.battle-skill.is-casting{animation:skill-confirm .26s ease-out}
+@keyframes skill-confirm{0%{box-shadow:inset 0 0 0 1px var(--combat-soft),inset 0 0 26px rgba(var(--combat-rgb),.28)}100%{box-shadow:inset 0 1px 0 #ffffff08}}
+.battle-tools{gap:5px}
+.expedition-shell #touch button{min-height:33px;padding:5px 7px;border-radius:5px;border-color:#464d64;background:linear-gradient(155deg,#252b3e,#171d2c);font-size:12px;color:#e5e8f0}
+.expedition-shell #touch .tool-key{font-size:11px;min-width:16px;padding:2px 3px;color:var(--combat-soft);border:1px solid #666b83;border-radius:3px;background:#111625}
+.battle-tool[data-available="true"][data-action="interact"]{background:linear-gradient(135deg,#24463c,#172c27)!important}
+.battle-conditions{font-size:12px;line-height:1.3;color:#c9c3db}
+.battle-signal{grid-column:2;grid-row:1;position:relative;inset:auto;transform:none;width:max-content;max-width:300px;height:40px;gap:8px;padding:0 11px 0 0;overflow:hidden;border:1px solid rgba(var(--combat-rgb),.5);border-radius:5px;background:linear-gradient(100deg,rgba(var(--combat-rgb),.17),#171d2a 90%)}
+.signal-copy{display:grid;gap:3px;padding-left:10px;min-width:0}
+.signal-portrait{width:60px;height:100%;flex:none;max-width:none;object-fit:cover;object-position:center 30%;mask-image:linear-gradient(90deg,#000 60%,transparent)}
+.signal-portrait:not([hidden])+.signal-copy{padding-left:0}
+.signal-caption{font-size:10px;line-height:1;color:var(--combat-accent);letter-spacing:.06em}
+.signal-line{font-size:14px;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.battle-signal[data-kind="ultimate"]{border-color:#c0a575;background:linear-gradient(100deg,rgba(var(--combat-rgb),.22),#231e2c 90%)}
+.battle-signal[data-kind="ultimate"] .signal-caption{color:#efcf93}
+.battle-signal[data-kind="skillBlocked"]{border-color:#866b64}
+.battle-signal[data-kind="perfectDodge"]{border-color:#7db6a0}
+.battle-signal[data-kind="perfectDodge"] .signal-caption{color:#b3e8d2}
+.expedition-shell #toast{top:auto;bottom:10px;max-width:min(90%,38rem);padding:7px 13px;font-size:13px;line-height:1.35;white-space:normal;border:1px solid #8c7c9b55;background:#131a27ed;box-shadow:0 4px 16px #0003;text-align:center}
+.battle-tutorial{font-size:12px;line-height:1.3;color:#e4d8b6}
+.battle-tutorial kbd{padding:2px 5px;background:#302a20;border-color:#806c48;color:#fff0bf}
+.battle-instruments .hud[data-health="low"] .battle-portrait{border-color:#f09a92;box-shadow:0 0 0 3px #c85d6118}
+.battle-instruments .hud[data-health="low"] .meter:not(.resource)>i{background:#ff9994}
+@media(min-width:1100px) and (min-height:800px){
+  .battle-skill-emblem{width:53px;height:53px}.battle-skill{min-height:86px;gap:9px}
+  .battle-skill-state,.expedition-shell #touch button{font-size:14px}
+  .battle-shortcut{font-size:14px;min-width:25px;height:23px}
+  .battle-skill-tier,.signal-caption{font-size:12px}.battle-instruments #goalNow{font-size:14px}
+}
+@media(max-width:900px) and (min-width:641px) and (min-height:561px){
+  .battle-instruments{gap:9px;padding:8px 10px}.battle-portrait{width:34px;height:48px}
+  .battle-skill{gap:5px;padding:8px 5px;min-height:75px}.battle-skill-emblem{width:35px;height:35px}
+  .battle-skill-title{font-size:13px}.battle-skill-state,.battle-skill-info{font-size:11px}
+  .battle-signal{max-width:220px}.signal-line{font-size:13px}
+  .expedition-shell #touch button{padding:5px;font-size:11px}
+}
+@media(pointer:coarse){
+  .expedition-shell #touch button{min-height:44px;min-width:44px}
+  .expedition-shell #stick{background:radial-gradient(circle,#3b3649,#242736)}
+  .expedition-shell #stick i{background:var(--combat-accent);box-shadow:0 2px 8px #0005}
+}
+@media(max-width:640px) and (orientation:portrait){
+  .expedition-shell .battle-top{min-height:40px;gap:6px;grid-template-columns:minmax(0,1fr) auto}
+  .expedition-shell .battle-top>div:nth-child(2){grid-column:2}.expedition-shell .battle-top h2{font-size:16px}
+  .expedition-shell #stateLabel{font-size:12px}.expedition-shell .battle-top .eyebrow{font-size:10px}
+  .battle-instruments{gap:7px 9px;padding:8px}.battle-portrait{width:35px;height:51px}
+  .battle-instruments #hudName{font-size:13px}.battle-instruments #goalNow{font-size:12px}.battle-instruments #clock{font-size:18px}
+  .battle-instruments .hud span,.battle-exp,.battle-telemetry,.battle-compass,.battle-next-goal,.battle-aim-mode{font-size:11px}
+  .battle-progress{padding:0;border:0;gap:4px 7px}.battle-level{font-size:17px}
+  .battle-telemetry{gap:3px 7px}.battle-telemetry .hunter-count:first-of-type{font-size:12px}
+  .battle-boss{padding:6px 7px 6px 20px;gap:6px;font-size:11px}.battle-boss:before{left:7px;width:5px;height:5px}.boss-name{font-size:12px;max-width:115px}
+  .battle-rack{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .battle-skill{min-height:104px;gap:5px;padding:7px 3px 8px}.battle-skill-emblem{width:37px;height:37px;margin-top:4px}
+  .battle-shortcut{top:4px;left:4px;min-width:21px;height:20px;font-size:12px}
+  .battle-skill-detail{gap:3px}.battle-skill-title,.battle-skill-state{font-size:12px}.battle-skill-info{font-size:10px}.battle-skill-tier{font-size:9px;right:3px;top:5px}.battle-skill-timer{font-size:17px}
+  .battle-deck{gap:7px;padding:7px}.battle-tools{gap:4px}.expedition-shell #touch button{min-height:48px;font-size:12px;padding:4px 2px}
+  .battle-conditions,.battle-tutorial{font-size:11px}
+  .battle-signal{position:absolute;left:0;right:auto;top:0;grid-column:1;max-width:calc(100% - 100px);height:100%;background:linear-gradient(100deg,#28233b,#171e2d 90%)}
+  .signal-portrait{width:40px;max-width:none}.signal-line{font-size:13px}.signal-caption{font-size:10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .expedition-shell{gap:3px 5px}.expedition-shell .battle-top{min-height:0;gap:7px}.expedition-shell .battle-top h2{margin:0;font-size:16px}.expedition-shell #stateLabel{font-size:12px}
+  .battle-instruments{padding:4px 7px;gap:7px;border-radius:5px}.battle-portrait{width:24px;height:30px;border-radius:3px;box-shadow:none}
+  .hunter-meters{gap:2px 4px}.hunter-meters #hudName{font-size:12px}.hunter-meters .meter{height:5px;align-self:center}.hunter-meters .meter.resource{height:3px}
+  .battle-instruments .hud span,.battle-exp,.battle-telemetry{font-size:10px}.battle-instruments #missionHud{gap:2px;padding-left:6px}.battle-instruments #clock{font-size:14px}.battle-instruments #goalNow{font-size:11px}
+  .battle-compass,.battle-next-goal,.battle-aim-mode{font-size:10px}.battle-progress{gap:3px;padding-left:6px}.battle-level{font-size:16px}.battle-mini-meter{height:4px}
+  .battle-telemetry{gap:2px}.battle-telemetry .hunter-count:first-of-type{font-size:11px}
+  .battle-boss{padding:4px 7px 4px 20px;gap:8px;font-size:11px}.battle-boss:before{left:7px;width:4px;height:4px}.boss-name{font-size:12px}.boss-meter{height:5px}
+  .expedition-shell #arena{border-radius:5px}.battle-rack{gap:3px;grid-template-columns:1fr}
+  .battle-skill{padding:3px 4px 5px;min-height:0;gap:4px;border-radius:5px}.battle-skill-emblem{width:25px;height:25px;margin-top:4px}
+  .battle-shortcut{top:2px;left:2px;min-width:17px;height:16px;font-size:10px}.battle-skill-detail{gap:2px}
+  .battle-skill-title,.battle-skill-state{font-size:11px}.battle-skill-info{font-size:9px}.battle-skill-tier{top:2px;right:3px;font-size:8px}.battle-skill-timer{font-size:14px}
+  .battle-tools{gap:3px}.expedition-shell #touch button{min-height:44px;min-width:0;font-size:11px;padding:2px}.expedition-shell #touch .tool-key{font-size:10px;padding:1px 2px}
+  .battle-tutorial{font-size:10px}.battle-tutorial kbd{padding:1px 3px}
+  .battle-signal{height:30px;max-width:260px;gap:4px}.signal-portrait{width:38px}.signal-copy{gap:1px;padding-left:6px}.signal-caption{font-size:8px}.signal-line{font-size:12px}
+  .expedition-shell #toast{font-size:11px;padding:4px 8px;bottom:6px}
+}
+@media(max-width:570px) and (orientation:landscape){
+  .battle-skill-emblem{width:18px;height:22px}.battle-skill-title,.battle-skill-state{font-size:10px}.battle-skill-info{font-size:8px}
+  .battle-signal{max-width:155px}.signal-line{font-size:11px}.signal-portrait{display:none}
+}
+@media(prefers-reduced-motion:reduce){.battle-skill,.hunter-meters .meter>i{transition:none}.battle-skill.is-casting{animation:none}}
+.no-motion .battle-skill.is-casting{animation:none}

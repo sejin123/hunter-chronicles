@@ -2,7 +2,8 @@ import { HUNTERS, CHAPTERS, ART } from './data.js';
 import { AdventureRun } from './adventure-run.js';
 import { DIFFICULTIES, buildEncounter, getGate } from './gates.js';
 import { readSave, writeSave, createSave, beginExpedition, awardBattleXp, rememberTrainingChoices, finishExpedition, battleProfile, applyCommand, hubModel, describeReward, GEAR, jobTitle } from './progression.js';
-import { SKILLS, SKILL_BY_ID, canLearnSkill } from './skills.js';
+import { SKILLS, SKILL_BY_ID, canLearnSkill, describeSkill } from './skills.js';
+import { skillIconURL, HUNTER_VISUALS } from './skill-icons.js';
 import { installMenuKeyboard, releaseScreenKeys } from './keyboard.js';
 import { openGrowthRewards, openSkillEquipChoice } from './reward-flow.js';
 import { openHub, DEFAULT_BINDINGS, keyLabel } from './hub.js';
@@ -69,10 +70,12 @@ function notify(message){$('toast').textContent=message;clearTimeout(feedbackTim
 function refreshSettings(){
   audio.setMuted(settings.muted);audio.setVolumes?.(settings.musicVolume,settings.sfxVolume);
   document.body.classList.toggle('no-motion',settings.reducedMotion);
+  document.body.classList.toggle('no-particles',!settings.particles);
   $('quickSound').innerHTML=settings.muted?'&#9834;<small>×</small>':'&#9835;';
   $('quickSound').setAttribute('aria-label',settings.muted?'음소거 해제':'음소거');
   $('quickSound').setAttribute('aria-pressed',String(settings.muted));
   setBattleBindings(settings.bindings);
+  if (!$('mainMenu').hidden) renderLoadoutPreview(profile());
   run?.setAimMode(settings.aim);run?.setReducedMotion(settings.reducedMotion);
 }
 function changeSettings(patch){Object.assign(settings,patch);try{localStorage.setItem(settingsKey,JSON.stringify(settings));}catch{}refreshSettings();}
@@ -84,7 +87,10 @@ function goHome(next=true){
   if(next&&selected.mode==='story')selected.chapter=Math.min(profile().cleared+1,CHAPTERS[hunter].length);
   const p=profile(),info=HUNTERS[hunter],isStory=selected.mode==='story';
   const mission=buildEncounter({...selected,hunter,seed:1}),gate=getGate(selected.mode);
-  document.documentElement.style.setProperty('--accent',info.color);
+  const visual=HUNTER_VISUALS[hunter];
+  document.documentElement.style.setProperty('--accent',visual?.accent||info.color);
+  document.documentElement.style.setProperty('--accent-rgb',visual?.rgb||'164, 135, 255');
+  document.body.dataset.hunter=hunter;
   $('featured').style.setProperty('--portrait','url("./art/portraits/'+hunter+'.webp")');
   $('rank').textContent=hunter==='jinwoo'?(p.cleared>0?'시스템 플레이어':'E급 헌터'):'S급 헌터';
   $('hunterName').textContent=info.name;$('hunterEnglish').textContent=names[hunter];$('hunterDesc').textContent=hunter==='jinwoo'&&!p.jobChange?'그림자 군단을 얻기 전의 성진우. 단검과 회피로 빈틈을 만들고, 집중 공격으로 눈앞의 위협을 돌파하세요.':info.blurb;
@@ -99,7 +105,35 @@ function goHome(next=true){
   $('roster').innerHTML=ids.map(h=>'<button class="roster-card" data-hunter="'+h+'" aria-pressed="'+(h===hunter)+'"><span class="thumb" style="background-image:url(./art/portraits/'+h+'.webp)"></span><b>'+HUNTERS[h].name+'</b><small>Lv.'+save.profiles[h].level+' · '+jobTitle(save.profiles[h])+'</small></button>').join('');
   if(focusHunter)document.querySelector('[data-hunter="'+focusHunter+'"]')?.focus({preventScroll:true});
   updateHeadquarters(p);
+  renderLoadoutPreview(p);
   audio.scene('lobby');
+}
+function renderLoadoutPreview(p){
+  const rack=$('loadoutPreview');
+  if(!rack)return;
+  const roles={q:'주력기',w:'광역기',e:'고유기',r:'궁극기'};
+  rack.replaceChildren(...['q','w','e','r'].map(key=>{
+    const skillId=p.loadout[key],level=p.skillLevels[skillId]||0;
+    const spec=describeSkill(skillId,Math.max(1,level),p.evolved.includes(skillId),p);
+    const button=document.createElement('button');
+    button.type='button';button.id='loadout-'+key;button.className='loadout-card';button.dataset.hub='skills';button.dataset.slot=key;
+    const available=!!spec&&level>0&&canLearnSkill(spec,p);
+    button.dataset.available=String(available);
+    const keycap=document.createElement('kbd');
+    const shortKeys={Backspace:'⌫',BracketLeft:'[',BracketRight:']',ShiftLeft:'L⇧',ShiftRight:'R⇧',Semicolon:';',Comma:',',Period:'.',Slash:'/',Backquote:'`',Minus:'−',Equal:'=',Enter:'↵',Space:'␣'};
+    keycap.textContent=shortKeys[settings.bindings[key]]||keyLabel(settings.bindings[key]);
+    keycap.title=keyLabel(settings.bindings[key]);
+    const icon=document.createElement('img');icon.alt='';icon.width=48;icon.height=48;
+    icon.src=skillIconURL(spec||{slot:key,pattern:'empty'},hunter);
+    const copy=document.createElement('span');copy.className='loadout-copy';
+    const label=document.createElement('small');label.textContent=roles[key]+(spec?.evolved?' · 진화':'');
+    const name=document.createElement('strong');name.textContent=spec?.name||'미장착';
+    const state=document.createElement('span');state.className='loadout-level';
+    state.textContent=available?'Lv.'+level:spec?'습득 필요':'편성하기';
+    copy.append(label,name);button.append(keycap,icon,copy,state);
+    button.setAttribute('aria-label',keyLabel(settings.bindings[key])+' · '+roles[key]+' · '+(spec?.name||'미장착')+' · '+state.textContent+' · 스킬 편성 열기');
+    return button;
+  }));
 }
 function updateHeadquarters(p){
   const pending=p.pendingTraining.length,badge=$('readyRewards'),tasks=$('headquartersTasks');

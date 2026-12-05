@@ -1,5 +1,6 @@
 import { ART } from './data.js';
 import { ENCOUNTER_RULES } from './gates.js';
+import { HUNTER_VISUALS, skillIconURL } from './skill-icons.js';
 
 const sprite = new Map(ART.map(entry => [entry.category + '/' + entry.id, entry]));
 const SLOTS = ['q', 'w', 'e', 'r'];
@@ -16,9 +17,15 @@ function text(node, value) {
   if (node && node.textContent !== next) node.textContent = next;
 }
 
+const KEY_CAPS = { ArrowUp:'↑', ArrowDown:'↓', ArrowLeft:'←', ArrowRight:'→', Escape:'Esc',
+  Backspace:'⌫', Enter:'↵', ShiftLeft:'L⇧', ShiftRight:'R⇧', BracketLeft:'[', BracketRight:']',
+  Semicolon:';', Comma:',', Period:'.', Slash:'/', Backquote:'`', Minus:'−', Equal:'=' };
 function keyLabel(value) {
-  return String(value || '').replace(/^Key|^Digit/, '').replace('ArrowUp','↑').replace('ArrowDown','↓')
-    .replace('ArrowLeft','←').replace('ArrowRight','→').replace('Escape','Esc');
+  return KEY_CAPS[value] || String(value || '').replace(/^Key|^Digit/, '');
+}
+function keyName(value) {
+  return String(value || '').replace(/^Key|^Digit/, '').replace('ArrowUp','위쪽 방향키').replace('ArrowDown','아래쪽 방향키')
+    .replace('ArrowLeft','왼쪽 방향키').replace('ArrowRight','오른쪽 방향키').replace('ShiftLeft','왼쪽 Shift').replace('ShiftRight','오른쪽 Shift');
 }
 
 function gauge(meter, value, max) {
@@ -53,6 +60,7 @@ export function setBattleBindings(input = {}) {
   if (!controls) return;
   for (const [key, slot] of Object.entries(controls)) {
     text(slot.key, keyLabel(bindings[key]));
+    slot.key.title = keyName(bindings[key]);
   }
 }
 
@@ -107,7 +115,10 @@ export function mountBattleUI(callbacks = {}) {
   const feedbackPortrait = node('img','signal-portrait');
   feedbackPortrait.alt = '';
   const feedbackLine = node('b','signal-line');
-  feedback.append(feedbackPortrait, feedbackLine);
+  const feedbackCaption = node('small','signal-caption');
+  const feedbackCopy = node('span','signal-copy');
+  feedbackCopy.append(feedbackCaption, feedbackLine);
+  feedback.append(feedbackPortrait, feedbackCopy);
   document.querySelector('.battle-top').append(feedback);
 
   const deck = node('div','battle-deck');
@@ -130,14 +141,21 @@ export function mountBattleUI(callbacks = {}) {
     const button = actionButton(key, 'battle-skill');
     const image = node('img', 'battle-skill-art');
     image.alt = '';
+    image.decoding = 'async';
+    const emblem = node('span','battle-skill-emblem');
+    const timer = node('span','battle-skill-timer');
+    timer.setAttribute('aria-hidden','true');
+    emblem.append(image, timer);
     const cap = node('kbd','battle-shortcut');
     const detail = node('span','battle-skill-detail');
     const title = node('b','battle-skill-title');
     const state = node('span','battle-skill-state');
     const info = node('small','battle-skill-info');
     detail.append(title, state, info);
-    button.append(image, cap, detail);
-    skills[key] = {button, image, key:cap, title, state, info};
+    const tier = node('span','battle-skill-tier',key === 'r' ? '궁극기' : '');
+    tier.setAttribute('aria-hidden','true');
+    button.append(emblem, cap, detail, tier);
+    skills[key] = {button, image, key:cap, title, state, info, timer};
     rack.append(button);
   }
   const status = actionButton('stats','battle-status-button');
@@ -154,8 +172,8 @@ export function mountBattleUI(callbacks = {}) {
   lesson.append(lessonKey,lessonText);
   deck.append(conditions, lesson);
   arena.after(deck);
-  hud = {instruments, vitals, resource, portrait, level, experience, experienceBar, kills, combo, gold, compass, nextGoal, aim,
-    bossPanel, bossName, bossPhase, bossHP, skills, toolButtons, conditions, lesson, lessonKey, lessonText, feedback, feedbackPortrait, feedbackLine};
+  hud = {shell, instruments, vitals, resource, portrait, level, experience, experienceBar, kills, combo, gold, compass, nextGoal, aim,
+    bossPanel, bossName, bossPhase, bossHP, skills, toolButtons, conditions, lesson, lessonKey, lessonText, feedback, feedbackPortrait, feedbackLine, feedbackCaption};
   setBattleBindings(bindings);
 }
 
@@ -196,18 +214,21 @@ function updateSkills(run) {
     if (!view) continue;
     const label = slot.name || key.toUpperCase();
     const imageURL = iconURL(slot.icon, key, run.hunter);
-    if (view.image.getAttribute('src') !== imageURL) view.image.src = imageURL;
+    const displayIcon = skillIconURL(slot, run.hunter) || imageURL;
+    if (view.image.getAttribute('src') !== displayIcon) view.image.src = displayIcon;
     const cooldown = Number(slot.remaining) || 0;
     const charge = Math.max(0, Math.ceil((slot.cost || 0) - run.player.resource));
     const locked = slot.blockedReason || (run.status !== 'running' ? '전투 정지' : '조건 대기');
     const mode = cooldown > .05 ? 'cooldown' : charge > 0 ? 'empty' : slot.ready ? 'ready' : 'locked';
     const state = mode === 'cooldown' ? (cooldown < 3 ? cooldown.toFixed(1) : Math.ceil(cooldown)) + '초'
-      : mode === 'empty' ? run.player.resourceName + ' ' + charge + ' 부족' : mode === 'ready' ? '준비' : locked;
+      : mode === 'empty' ? run.player.resourceName + ' ' + charge + ' 부족' : mode === 'ready' ? key === 'r' ? '궁극기 준비' : '사용 가능' : locked;
     text(view.title, label);
     text(view.state, state);
     text(view.info, (slot.evolved ? '진화' : 'Lv.' + (slot.level || 1)) + ' · 소모 ' + (slot.cost || 0));
+    text(view.timer, mode === 'cooldown' ? (cooldown < 3 ? cooldown.toFixed(1) : Math.ceil(cooldown)) : '');
     if (view.button.dataset.state !== mode) view.button.dataset.state = mode;
-    const aria = keyLabel(bindings[key]) + ' ' + label + ', ' + state;
+    view.button.dataset.evolved = String(Boolean(slot.evolved));
+    const aria = keyName(bindings[key]) + ' ' + label + ', ' + state;
     if (view.button.getAttribute('aria-label') !== aria) view.button.setAttribute('aria-label',aria);
     const details = label+' · '+(slot.aimLabel || '자동 조준')+' · '+run.player.resourceName+' '+slot.cost+' 소모';
     if (view.button.title !== details) view.button.title = details;
@@ -244,6 +265,16 @@ export function updateBattleUI(run, settings = {}) {
     nextUpdate = 0;
     hud.portrait.src = './art/portraits/' + run.hunter + '.webp';
     hud.feedback.hidden = true;
+    clearTimeout(feedbackTimeout);
+    const theme = HUNTER_VISUALS[run.hunter] || HUNTER_VISUALS.jinwoo;
+    hud.shell.dataset.hunter = run.hunter;
+    hud.shell.style.setProperty('--combat-accent', theme.accent);
+    hud.shell.style.setProperty('--combat-rgb', theme.rgb);
+    hud.shell.style.setProperty('--combat-soft', theme.soft);
+    for (const view of Object.values(hud.skills)) {
+      clearTimeout(view.castTimeout);
+      view.button.classList.remove('is-casting');
+    }
   }
   if (now < nextUpdate && lastStatus === run.status) return;
   nextUpdate = now + 100;
@@ -273,6 +304,7 @@ export function updateBattleUI(run, settings = {}) {
     text(hud.bossName, art?.label || boss.name || '게이트 보스');
     const pct = Math.ceil(boss.hp / Math.max(1, boss.maxHp) * 100);
     const phase = boss.phase ?? (pct > 70 ? 1 : pct > 30 ? 2 : 3);
+    hud.bossPanel.dataset.phase = String(phase);
     text(hud.bossPhase, boss.invincible ? '위협 · 생존 목표' : '페이즈 ' + phase + ' · ' + pct + '%');
     hud.bossHP.hidden = boss.invincible === true;
     if (!boss.invincible) gauge(hud.bossHP,boss.hp,boss.maxHp);
@@ -305,6 +337,14 @@ export function updateBattleUI(run, settings = {}) {
 
 export function battleFeedback(event, settings = {}) {
   if (!hud || !event) return;
+  if (event.type === 'skill' || event.type === 'ultimate') {
+    const view = hud.skills[event.key];
+    if (view && !settings.reducedMotion) {
+      clearTimeout(view.castTimeout);
+      view.button.classList.add('is-casting');
+      view.castTimeout = setTimeout(() => view.button.classList.remove('is-casting'), 260);
+    }
+  }
   let message, kind = event.type;
   switch (kind) {
     case 'ultimate': message = event.name || '궁극기'; break;
@@ -320,6 +360,7 @@ export function battleFeedback(event, settings = {}) {
   clearTimeout(feedbackTimeout);
   const cutIn = kind === 'ultimate' && settings.cutIns !== false && !settings.reducedMotion;
   hud.feedback.dataset.kind = kind;
+  text(hud.feedbackCaption, kind === 'ultimate' ? '궁극기 발동' : kind === 'perfectDodge' ? '회피 성공' : kind === 'skillBlocked' ? '사용 조건' : kind === 'promotion' ? '각성' : '전장 정보');
   hud.feedbackPortrait.hidden = !cutIn;
   if (cutIn) hud.feedbackPortrait.src = './art/portraits/' + (event.hunter || activeRun?.hunter || 'jinwoo') + '.webp';
   text(hud.feedbackLine, message);
