@@ -5,6 +5,7 @@ Both commits must have the same source tree. Output is assembled in a fresh dire
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -40,6 +41,32 @@ def fallback_classic(staging):
         dist = staging / "dist"
         subprocess.run([sys.executable, str(classic / "checks/package-source.py"), CLASSIC_SOURCE, "--output", str(dist/"source")], check=True)
         subprocess.run([sys.executable, str(classic/"checks/offline.py"), "--dist", str(dist), "--output", str(dist/"offline/hunter-chronicles.html")], check=True)
+
+def share_prior_objects(source_root, commit):
+    prior_objects = source_root / PRIOR_REBIRTH / "repo.git" / "objects"
+    if commit == PRIOR_REBIRTH or not prior_objects.is_dir():
+        return
+    ancestry = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", PRIOR_REBIRTH, commit])
+    if ancestry.returncode == 1:
+        return
+    ancestry.check_returncode()
+    bare = source_root / commit / "repo.git"
+    objects = bare / "objects"
+    # Replace only the newly generated pack set. Immutable retained repositories
+    # keep their published pack names, matching outstanding dumb HTTP requests.
+    with TemporaryDirectory(dir=bare.parent) as tmp:
+        new_pack = Path(tmp) / "pack"
+        new_pack.mkdir()
+        subprocess.run(["git", "-C", str(ROOT), "pack-objects", "--revs", "--delta-base-offset",
+                        "--max-pack-size=20m", str(new_pack / "pack")],
+                       input=f"{commit}\n^{PRIOR_REBIRTH}\n", text=True, check=True)
+        shutil.rmtree(objects / "pack")
+        new_pack.rename(objects / "pack")
+    info = objects / "info"
+    (info / "alternates").write_text(os.path.relpath(prior_objects, objects) + "\n", encoding="utf-8")
+    (info / "http-alternates").write_text(
+        f"{ORIGIN}/rebirth/source/{PRIOR_REBIRTH}/repo.git/objects\n", encoding="utf-8")
+    git(bare, "update-server-info", "--force")
 
 def build(revision, source_revision, output_parent, retained, retained_base=None):
     release = git(ROOT, "rev-parse", "--verify", revision + "^{commit}")
@@ -77,6 +104,7 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
             else:
                 subprocess.run([sys.executable, str(tools/"package-source.py"), commit,
                                 "--repo", str(ROOT), "--output", str(new/"source")], check=True)
+        share_prior_objects(new/"source", source)
         subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html")],check=True)
         if subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", PRIOR_REBIRTH+"^{commit}"],
                           stderr=subprocess.DEVNULL).returncode == 0:
