@@ -123,7 +123,7 @@ function exercise({profile,chapter,seed,difficulty,style,variant=0,limit=240,bos
        newLevels:payout.levelUps,pending:p.pendingTraining.length,level:p.level,replayApplied:replay.applied});
    }
  }
- return {mode,chapter,seed,difficulty,hunter,initialLevel,won:r?.won??false,reason:r?.reason??'timeout',time:num(time),stage:run.stage+1,objective:run.objective.type,damageTaken:num(run.damageTaken),hp:num(run.player.hp),maxHP:run.player.maxHp,kills:run.kills,levelUps:events.choose??run.metrics.levelUps,casts:run.metrics.casts,ultimates:run.metrics.ultimates,dodgeUses:events.dodge||0,healingPickups:run.potionsCollected||0,bossKillSeconds:bossTimes,dps:num((run.metrics.totalDamage||0)/Math.max(.01,time)),nextChapter:r?.nextChapter??null};
+ return {mode,chapter,seed,difficulty,hunter,initialLevel,won:r?.won??false,rank:r?.rank??null,reason:r?.reason??'timeout',time:num(time),stage:run.stage+1,objective:run.objective.type,damageTaken:num(run.damageTaken),hp:num(run.player.hp),maxHP:run.player.maxHp,kills:run.kills,levelUps:events.choose??run.metrics.levelUps,casts:run.metrics.casts,ultimates:run.metrics.ultimates,dodgeUses:events.dodge||0,healingPickups:run.potionsCollected||0,bossKillSeconds:bossTimes,dps:num((run.metrics.totalDamage||0)/Math.max(.01,time)),nextChapter:r?.nextChapter??null};
 }
 function fixture(hunter,chapter,style){
  const p=createSave().profiles[hunter];p.cleared=chapter-1;

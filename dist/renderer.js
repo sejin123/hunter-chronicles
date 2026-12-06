@@ -1,5 +1,8 @@
 import { drawRemasteredImpact, isRemasteredImpact } from './impact-remaster.js';
 import { drawTechniqueInk } from './technique-ink.js';
+import { bodySetup, effectPhase, footprintGeometry, paintSkill, skillVisual } from './hunter-vfx.js';
+import { hunterFrame } from './hunter-skill-motion.js';
+import { atlasFrame, drawAtlasFrame } from './hunter-atlas.js';
 
 const TAU = Math.PI * 2;
 const HUNTER_POSES = ['idle', 'walk_a', 'walk_b', 'back_idle', 'back_walk_a', 'back_walk_b',
@@ -28,6 +31,8 @@ const MATERIAL = {
 };
 const FX_LIFETIME = .46;
 const QUIET = new Set(['shadow','auto','dot']);
+const ATLAS_FOREGROUND=new Set(['pillar','fall','counter']);
+const overActors=frame=>ATLAS_FOREGROUND.has(frame.mode)||frame.id==='yoonho_r4';
 const AMBIENT_DUST = Array.from({length:28}, (_,i)=>({
   x:hashSeed(i*3+1), y:hashSeed(i*3+2), speed:4+hashSeed(i+71)*9,
 }));
@@ -158,7 +163,8 @@ export class Renderer {
     if (!this.assets.has(key)) {
       const image = new Image();
       image.decoding = 'async';
-      image.src = `./art/${key}.webp`;
+      const extension=key.startsWith('atlasfx/')?'png':'webp';
+      image.src = `./art/${key}.${extension}`;
       this.assets.set(key, image);
     }
     const image = this.assets.get(key);
@@ -168,6 +174,7 @@ export class Renderer {
   preload(run) {
     const hunter = this.hunterId(run);
     this.asset('remaster', hunter.replace(/_early$/, ''));
+    for(const slot of ['q','w','e','r'])this.asset('atlasfx',run.loadout?.[slot]);
     for (const id of new Set([hunter, 'beast', ...(hunter === 'jinwoo_early' ? ['jinwoo'] : [])])) {
       for (const pose of HUNTER_POSES) {
         this.asset('hunters', this.poseId(id, pose));
@@ -434,7 +441,17 @@ export class Renderer {
 
   drawActiveZones(run, reduced = false) {
     const ctx=this.ctx;
-    const loop=(shape,color,strong)=>{
+    const loop=(shape,color,strong,skillId)=>{
+      const visual=skillVisual(skillId);
+      if(visual?.phases.field){
+        const geo=footprintGeometry(shape);
+        if(!this.paintAtlas(visual,'field',geo,.32,reduced)){
+          ctx.save();shapePath(ctx,shape);ctx.clip();
+          paintSkill(ctx,visual,'field',geo,.32,run.time,this.quietVfx(reduced));ctx.restore();
+        }
+        shapePath(ctx,shape);ctx.strokeStyle=visual.palette.glow+'bb';ctx.lineWidth=1.6;ctx.stroke();
+        return;
+      }
       shapePath(ctx,shape);ctx.fillStyle=color+'0a';ctx.fill();
       ctx.lineWidth=strong?2:1.2;ctx.strokeStyle=color+(strong?'bb':'88');ctx.stroke();
       if(this.quality&&!this.crowded){
@@ -453,11 +470,40 @@ export class Renderer {
         ctx.restore();
       }
     };
-    if(run.domain)loop(run.domain,'#c39ff6',true);
+    if(run.domain)loop(run.domain,'#c39ff6',true,run.domain.skillId);
+    const visible=new Set();
     for(const pending of run.delayed??[]){
-      if(pending.stage===run.stage&&['wall','field'].includes(pending.skill?.pattern))
-        loop(pending.shape,AURA[run.hunter]??'#e6cfaf',false);
+      if(pending.stage!==run.stage||visible.has(pending.shape)||!['wall','field'].includes(pending.skill?.pattern))continue;
+      visible.add(pending.shape);
+      loop(pending.shape,AURA[run.hunter]??'#e6cfaf',false,pending.skill.id);
     }
+  }
+
+  quietVfx(reduced) {
+    return reduced || this.crowded || this.quality===0 || this.showParticles===false;
+  }
+
+  getAtlas(visual,phase,geometry) {
+    if(!visual||this.showParticles===false)return null;
+    const frame=atlasFrame(visual.id,phase,geometry);
+    const image=frame&&this.asset('atlasfx',visual.id);
+    return image?{image,frame}:null;
+  }
+
+  paintAtlas(visual,phase,geometry,progress,reduced) {
+    const layer=this.getAtlas(visual,phase,geometry);
+    return !!layer&&drawAtlasFrame(this.ctx,layer.image,layer.frame,geometry,phase,progress,reduced);
+  }
+
+  effectGeometry(effect) {
+    const geo=footprintGeometry(effect);
+    geo.innerImpact=effect.innerImpact;
+    geo.counter=effect.counter;
+    if(effect.counter&&Number.isFinite(effect.hitX)&&Number.isFinite(effect.hitY)){
+      geo.from={x:effect.originX??effect.x,y:effect.originY??effect.y};
+      geo.to={x:effect.hitX,y:effect.hitY};
+    }
+    return geo;
   }
 
   drawMarkers(run) {
@@ -518,6 +564,20 @@ export class Renderer {
   drawProjectile(projectile, reduced = false) {
     const ctx=this.ctx, {x,y,r=4,vx=0,vy=0}=projectile;
     const hostile=projectile.hostile??projectile.type==='enemy';
+    const visual=!hostile&&skillVisual(projectile.skillId);
+    if(visual?.phases.travel){
+      const calm=this.quietVfx(reduced),facing=Math.atan2(vy,vx),at={x,y:y-11};
+      const travelled=Math.hypot(vx,vy)*Math.max(0,(projectile.duration??.15)-(projectile.remaining??.15));
+      const length=Math.min(travelled,calm?12:46);
+      const from={x:at.x-Math.cos(facing)*length,y:at.y-Math.sin(facing)*length};
+      const geometry={at,from,to:at,facing,length,radius:r,scale:1.25,projectile:true};
+      if(this.paintAtlas(visual,'travel',geometry,phaseOf(projectile),reduced))return;
+      const patch=visual.phases.travel.kind==='bolt'?{}:{kind:'bolt'};
+      if(projectile.returning)patch.tone='core';
+      paintSkill(ctx,visual,'travel',geometry,phaseOf(projectile),
+        this.lastRun?.time??0,calm,null,patch);
+      return;
+    }
     const fire=projectile.type==='fire', shadow=projectile.type==='shadow';
     const material=MATERIAL[projectile.type==='jinwoo'&&this.lastRun?.jobChanged===false?'jinwoo_early':projectile.type]||MATERIAL.jinwoo;
     const color=hostile?'#ff879c':fire?'#ff9c4e':shadow?'#ae95dd':material.edge;
@@ -585,19 +645,22 @@ export class Renderer {
     const player = layer === 'hunter';
     const shadow = layer === 'shadow';
     const boss = !player && unit.boss;
-    const { x, y, r = 12 } = unit;
+    const r=unit.r??12;
     const holdPose = player && !reduced && this.stillThrough > time;
-    const pose = this.unitPose(unit, holdPose ? this.poseHeldAt : time, reduced);
-    const hunter = unit.transformed ? 'beast' : this.hunterId(run);
+    const basePose=this.unitPose(unit,holdPose?this.poseHeldAt:time,reduced);
+    const pose=player?hunterFrame(run,unit,time,reduced,basePose):basePose;
+    const x=pose.x??unit.x,y=pose.y??unit.y;
+    const beast = unit.transformed && unit.transformedBy!=='yoonho_e2';
+    const hunter = beast ? 'beast' : this.hunterId(run);
     const spriteId = unit.sprite ?? unit.id ?? unit.type;
     const image = player
       ? this.asset('hunters', this.poseId(hunter, pose.frame)) ?? this.asset('hunters', this.poseId(hunter, 'idle'))
       : this.asset(shadow ? 'shadows' : boss ? 'bosses' : 'enemies', spriteId);
-    const height = player ? (unit.transformed ? 70 : 61) : boss ? clamp(r * 2.8, 78, 126)
+    const height = player ? (beast ? 70 : 61) : boss ? clamp(r * 2.8, 78, 126)
       : clamp(r * (shadow ? 2.5 : 2.75), 35, 72);
     const lifted = !reduced && layer==='enemy' && !boss && unit.liftUntil>time;
     const lift = lifted ? 14*Math.sin(Math.PI*clamp((unit.liftUntil-time)/.52,0,1)) : 0;
-    const foot = y + r * 0.18 + pose.bob - lift;
+    const foot = y + r * 0.18 + pose.bob - lift - (pose.lift??0);
     const tier = player ? run.profile?.promotion?.tier || 0 : 0;
     const teamColor = player ? AURA[run.hunter] || '#b9b8ff' : shadow ? '#9c8cf8' : boss ? '#ffa07e' : '#ff8297';
     if(this.quality&&!this.crowded&&(player||boss||unit.elite)){
@@ -650,10 +713,20 @@ export class Renderer {
       ctx.strokeStyle=inDomain?'#e2b9ff':'#ad8dea';ctx.lineWidth=inDomain?2.5:1.5;ctx.stroke();
     }
     if (image) {
+      const phantom=player&&!this.quietVfx(reduced)&&(run.effects??[]).find(effect=>effect.skillId==='haein_e4'&&!effect.windup&&effect.remaining>0);
+      if(phantom){
+        ctx.save();ctx.globalAlpha=.20*(1-phaseOf(phantom));
+        const a=phantom.castAngle??0;
+        this.sprite(image,phantom.originX-Math.cos(a)*15,phantom.originY+unit.r*.18-Math.sin(a)*15,height,pose.flip);
+        ctx.restore();
+      }
       if (unit.hurt && !reduced && this.quality && !this.crowded) ctx.filter = 'brightness(1.65) saturate(0.82)';
       if (!player && unit.attacking && !reduced && this.quality && !this.crowded) ctx.filter = shadow ? 'brightness(1.35)' : 'brightness(1.24) saturate(1.35)';
-      const lean=player && unit.attacking && !reduced ? (pose.frame==='attack_windup'?-2:3)*(unit.transformed?1.6:1) : 0;
-      this.sprite(image, x + lean*Math.cos(unit.attackAngle||0), foot + lean*Math.sin(unit.attackAngle||0), height, pose.flip, Infinity, !player && !boss && !shadow);
+      const lean=player && unit.attacking && !reduced ? (pose.lean??0)*(unit.transformed?1.6:1) : 0;
+      const veiled=player&&run.buffs?.stealthSkill&&run.buffs.ambushUntil>time;
+      ctx.globalAlpha=(pose.opacity??1)*(veiled?(reduced?.82:.58):1);
+      this.sprite(image, x + lean*Math.cos(pose.angle??0), foot + lean*Math.sin(pose.angle??0), height, pose.flip, Infinity, !player && !boss && !shadow);
+      ctx.globalAlpha=1;
       ctx.filter = 'none';
     } else {
       oval(ctx, x, y - r / 2, r * 0.8, r * 0.92);
@@ -684,13 +757,45 @@ export class Renderer {
     if (!unit.invincible && (boss || unit.elite || (!shadow && !player && unit.hp < unit.maxHp))) {
       healthBar(ctx, unit, foot - height - 8, boss ? Math.max(60, r * 2.2) : Math.max(19, r * 1.7), teamColor);
     }
-    if (!player && !shadow && unit.burnStacks) {
-      for (let index = 0; index < unit.burnStacks; index++) {
-        const offset = (index - (unit.burnStacks - 1) / 2) * 7;
-        oval(ctx, x + offset, foot - height - 15, 2.2);
-        ctx.fillStyle = '#ffab72';
-        ctx.fill();
+    this.drawUnitSkills(unit,layer,run,time,reduced,foot,height,inDomain,x);
+  }
+
+  drawUnitSkills(unit,layer,run,time,reduced,foot,height,inDomain,x) {
+    const calm=this.quietVfx(reduced),facing=unit.attackAngle??Math.atan2(unit.facingY??0,unit.facingX??1);
+    const radius=Math.max(9,unit.r??12);
+    const status=(id,y,r=radius,patch,from)=>{
+      const visual=skillVisual(id);
+      if(!visual?.phases.status)return;
+      const at={x,y};
+      const geo={at,center:at,from,to:at,facing,radius:r};
+      if(!this.paintAtlas(visual,'status',geo,.35,reduced))paintSkill(this.ctx,visual,'status',geo,.35,time,calm,null,patch);
+    };
+    if(layer==='hunter'){
+      const buffs=run.buffs??{};
+      if(buffs.shield>0&&buffs.shieldUntil>time)status(buffs.shieldSkill,foot-height*.36,radius*1.55);
+      if(buffs.hasteUntil>time){
+        const at={x:x-Math.cos(facing)*19,y:foot-Math.sin(facing)*19};
+        const moving=!calm&&Math.hypot(unit.vx??0,unit.vy??0)>1;
+        if(moving)status(buffs.hasteSkill,foot,radius,null,at);
+        else if(buffs.hasteSkill==='haein_e3')status(buffs.hasteSkill,foot-3,8);
+        if(buffs.hasteSkill==='yoonho_w3')status(buffs.hasteSkill,foot-height*.74,8,{kind:'mark'});
       }
+      if(buffs.ambushUntil>time)status(buffs.stealthSkill,foot-1,radius*1.15);
+      if(unit.transformed>0)status(unit.transformedBy,foot-height*.37,radius*1.35);
+      if(run.remaster?.jinwooRiposteUntil>time)status('jinwoo_w5',foot-height*.42,9);
+    }else if(layer==='shadow'){
+      const visual=skillVisual(run.commandSkill);
+      if(run.commandTime>0&&time-run.commandCastAt<.65&&visual?.phases.active){
+        const at={x,y:foot};
+        const geo={at,center:at,facing,radius:radius*1.15,part:'shadow'},phase=(time-run.commandCastAt)/.65;
+        if(!this.paintAtlas(visual,'active',geo,phase,reduced))paintSkill(this.ctx,visual,'active',geo,phase,time,calm);
+      }
+      if(inDomain||run.commandTime>0&&unit.attacking>0)status(inDomain?'jinwoo_w4':run.commandSkill,foot-height*.45,radius*.7);
+    }else if(unit.hp>0){
+      if(unit.burnStacks>0&&unit.burnRemaining>0)status('jongin_q1',foot-8,radius*.75,{count:unit.burnStacks});
+      if(unit.adventureBleed?.until>time)status('yoonho_q1',foot-height*.43,radius*.78);
+      if(unit.staggerUntil>time)status(unit.staggerSkill,unit.boss?foot-height*.64:foot-1,radius*.8);
+      if(unit.snareUntil>time)status('yoonho_w5',foot,radius*.9);
     }
   }
 
@@ -848,6 +953,18 @@ export class Renderer {
 
   drawEffect(effect, run, reduced) {
     const ctx=this.ctx, p=phaseOf(effect);
+    if(p>=1)return;
+    if(effect.followBeam){
+      const {unit,id,range}=effect.followBeam;
+      const dx=unit.x-run.player.x,dy=unit.y-run.player.y,length=Math.hypot(dx,dy);
+      if(unit.id!==id||unit.hp<=0||unit.retired||unit.invincible||length>range+(unit.r??0))return;
+      effect={...effect,x:run.player.x,y:run.player.y,angle:Math.atan2(dy,dx),length};
+    }
+    if(effect.followTarget){
+      const {unit,id}=effect.followTarget;
+      if(unit.id!==id||unit.hp<=0||unit.retired||!run.enemies?.includes(unit))return;
+      effect={...effect,x:unit.x,y:unit.y};
+    }
     const {x,y}=effect;
     if (!Number.isFinite(x)||!Number.isFinite(y))return;
     const type=effect.type??'impact', hunterId=run.hunter?.id??run.hunter;
@@ -858,20 +975,24 @@ export class Renderer {
     const quiet=shadow||QUIET.has(effect.source)||effect.source==='basic';
     const zone=type==='firefield'||['wall','field','vortex'].includes(effect.pattern);
     const attack=/skill|burst|attack|slash/.test(type);
-    const color=hostile?'#ff8eaa':shadow?'#b89cfa':material.edge;
+    const manualArt = effect.source==='manual' && effect.skillId;
+    const visual=manualArt?skillVisual(effect.skillId,effect.pattern):null;
+    const phase=effectPhase(effect),illustrated=isRemasteredImpact(effect);
+    const tone=visual?.phases[phase]?.tone;
+    const color=hostile?'#ff8eaa':shadow?'#b89cfa':visual?.palette[tone]??visual?.palette.glow??material.edge;
     const fade=Math.min(1,(1-p)*3.5);
     const radius=effect.r??effect.radius??20, length=effect.length??radius;
     ctx.save();
-    if(effect.shape){
+    if(effect.shape&&!bodySetup(effect)){
       shapePath(ctx,effect);
-      ctx.fillStyle=color+(effect.windup?'0b':zone?'10':quiet?'08':'15');
-      ctx.strokeStyle=color+(effect.windup?'cc':quiet?'55':'aa');
+      ctx.fillStyle=color+(effect.windup?'0b':visual?'0b':zone?'10':quiet?'08':'15');
+      ctx.strokeStyle=color+(effect.windup?'9a':quiet?'55':'aa');
       ctx.lineWidth=effect.finale?2.8:1.45;
       ctx.globalAlpha=fade;
       if(effect.windup)ctx.setLineDash([3,5]);
       ctx.fill();ctx.stroke();ctx.setLineDash([]);
     }
-    if(effect.windup&&effect.shape==='circle'){
+    if(effect.windup&&effect.shape==='circle'&&!visual){
       ctx.save();shapePath(ctx,effect);ctx.clip();
       ctx.strokeStyle=color+'95';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.arc(x,y,Math.max(1,radius*.84),-Math.PI/2,-Math.PI/2+p*TAU);ctx.stroke();
@@ -884,7 +1005,6 @@ export class Renderer {
     }
     const suffix=p<.23?'start':p<.64?'peak':'fade';
     const id=effect.sprite?.replace(/((?:stone|frost|_[ab])_)(?:start|peak|fade)(?=\.webp$|$)/,`$1${suffix}`);
-    const manualArt = effect.source==='manual' && effect.skillId;
     if(id&&!manualArt&&!effect.windup && !(quiet&&this.crowded)){
       const image=this.asset('vfx',id);
       if(image){
@@ -902,13 +1022,78 @@ export class Renderer {
         ctx.restore();
       }
     }
-    // Footprints stay beneath actors. The four illustrated impacts are composited in the foreground.
-    const painted = manualArt && (isRemasteredImpact(effect) || drawTechniqueInk(ctx,effect,run,p,reduced,this.crowded||!this.quality||!this.showParticles,shapePath));
+    let painted=illustrated;
+    if(visual){
+      const geometry=this.effectGeometry(effect);
+      const motif=visual.phases[phase];
+      let fallback=effect.windup?(visual.phases.field??visual.phases.cast??visual.phases.status):null;
+      let patch=null;
+      if(bodySetup(effect)){
+        geometry.at={x,y:y-21};geometry.center=geometry.at;geometry.radius=20;
+      }
+      if(phase==='active'&&motif?.kind==='summon')patch={kind:'portal'};
+      if(phase==='active'&&effect.skillId==='jinwoo_e5')fallback={kind:'burst',variant:'crack',count:5,width:1.6};
+      if(phase==='active'&&effect.innerImpact&&effect.skillId==='jongin_e2')patch={kind:'burst',count:8};
+      if(phase==='active'&&effect.innerImpact&&effect.skillId==='jongin_e1')patch={kind:'burst',count:6};
+      if(phase==='active'&&effect.skillId==='yoonho_r4'&&!effect.innerImpact)patch={kind:'ring',count:1,width:2.4};
+      if(phase==='active'&&effect.skillId==='jinwoo_r5'&&effect.shape==='strip')patch={kind:'pillar',variant:'ghost'};
+      if(phase==='active'&&effect.skillId==='jongin_r5'&&effect.finale)patch={kind:'burst',tone:'core',count:7};
+      const atlas=this.getAtlas(visual,phase,geometry);
+      if(atlas){
+        if(!overActors(atlas.frame))drawAtlasFrame(ctx,atlas.image,atlas.frame,geometry,phase,p,reduced);
+        painted=true;
+      }else if(!illustrated){
+        ctx.save();
+        ctx.globalAlpha=fade;
+        if(effect.shape&&!bodySetup(effect)){
+          shapePath(ctx,effect);ctx.clip();
+        }
+        if((patch?.kind??motif?.kind)==='pillar'){
+          // The base is bound to the hit shape. The rising plume is painted above the actors.
+          painted=paintSkill(ctx,visual,phase,geometry,p,run.time??0,this.quietVfx(reduced),fallback,{...patch,kind:'runes'});
+        }else{
+          painted=paintSkill(ctx,visual,phase,geometry,p,run.time??0,this.quietVfx(reduced),fallback,patch);
+        }
+        ctx.restore();
+      }
+    }
+    if(!painted&&manualArt)painted=drawTechniqueInk(ctx,effect,run,p,reduced,this.quietVfx(reduced),shapePath);
     if(!painted&&attack&&effect.shape&&!hostile&&!effect.windup&&!shadow){
       ctx.globalAlpha=fade*(quiet?.46:.95);
       this.drawWeaponTrace(effect,hunter,p,reduced);
     }
     ctx.restore();
+  }
+
+  drawSkillForeground(effect, run, reduced) {
+    if(effect.source!=='manual'||effect.remaining<=0)return false;
+    const visual=skillVisual(effect.skillId,effect.pattern);
+    if(!visual)return false;
+    if(effect.windup){
+      const duel=effect.skillId==='jinwoo_r4',hunt=effect.skillId==='jinwoo_r5';
+      if(!duel&&!hunt)return false;
+      const target=hunt?effect.followTarget?.unit:run.remaster?.jinwooDuel?.enemy;
+      if(!target||target.hp<=0||target.retired||!run.enemies?.includes(target))return false;
+      const at={x:target.x,y:target.y-Math.max(29,target.r*1.5)};
+      const phase=duel?'status':'cast',geometry={at,center:at,radius:12};
+      if(!this.paintAtlas(visual,phase,geometry,phaseOf(effect),reduced))
+        paintSkill(this.ctx,visual,phase,geometry,phaseOf(effect),run.time,this.quietVfx(reduced));
+      return true;
+    }
+    const atlasGeo=this.effectGeometry(effect),atlas=this.getAtlas(visual,'active',atlasGeo);
+    if(atlas){
+      if(overActors(atlas.frame))
+        drawAtlasFrame(this.ctx,atlas.image,atlas.frame,atlasGeo,'active',phaseOf(effect),reduced);
+      return true;
+    }
+    if(isRemasteredImpact(effect))return false;
+    const specialDrop=effect.skillId==='jinwoo_r5'&&effect.shape==='strip';
+    if(visual.phases.active?.kind!=='pillar'&&!specialDrop)return false;
+    const geometry=footprintGeometry(effect);
+    if(specialDrop){geometry.at=geometry.to;geometry.center=geometry.to;geometry.radius=20;}
+    paintSkill(this.ctx,visual,'active',geometry,phaseOf(effect),run.time,this.quietVfx(reduced),null,
+      specialDrop?{kind:'pillar',variant:'ghost'}:null);
+    return true;
   }
 
   onBattleEvent(event) {
@@ -917,9 +1102,10 @@ export class Renderer {
     const located = Number.isFinite(x) && Number.isFinite(y);
     const hero=event.hunter==='jinwoo'&&this.lastRun?.jobChanged===false?'jinwoo_early':event.hunter;
     const material=MATERIAL[hero]||MATERIAL.jinwoo;
+    const visual=skillVisual(event.skillId??event.id,event.pattern);
     // A cast cue lives at the hunter's feet. It never fabricates a hit, damage
     // number, hit stop, or camera impulse when the attack has missed.
-    if(this.showParticles!==false&&located&&this.bursts.length<26&&(type==='ultimate'||type==='skill')){
+    if(!visual&&this.showParticles!==false&&located&&this.bursts.length<26&&(type==='ultimate'||type==='skill')){
       this.bursts.push({x,y,time,cast:true,large:type==='ultimate',hunter:event.hunter,
         color:material.edge,core:material.core,angle:event.angle??0});
     }
@@ -950,13 +1136,26 @@ export class Renderer {
         }
         if(heavy||finale){this.poseHeldAt=time;this.stillThrough=time+(finale?.065:.036);}
       }
-      if(this.showParticles!==false && !quiet && type==='hit' && this.bursts.length<22){
+      if(manual&&visual&&this.bursts.length<34){
+        const hitVisual=event.riposte?skillVisual('jinwoo_w5'):visual;
+        this.bursts.push({x,y,time,visual:hitVisual,phase:'hit',radius:event.radius,angle:event.angle??0,
+          large:!!finale,ground:hitVisual.phases.hit?.kind==='embers'});
+      }else if(this.showParticles!==false && !quiet && type==='hit' && this.bursts.length<22){
         this.bursts.push({x,y,time,hit:true,large:!!finale,hunter:event.hunter,
           color:material.edge,core:material.core,angle:event.angle??this.lastRun?.player.attackAngle??0});
       }
     }
-    if(type==='dashTrail'&&located&&Number.isFinite(event.fromX)&&Number.isFinite(event.fromY)&&this.bursts.length<26)
+    if(located&&visual&&this.bursts.length<34){
+      if(['dashTrail','skillMotion','skillLink','skillRestore'].includes(type)&&Number.isFinite(event.fromX)&&Number.isFinite(event.fromY)){
+        this.bursts.push({x,y,time,fromX:event.fromX,fromY:event.fromY,visual,phase:'travel',
+          ground:type==='skillMotion',delay:type==='skillLink'?(event.order??0)*.055:0});
+      }else if(type==='skillGuard'){
+        const angle=event.angle??0;
+        this.bursts.push({x:x+Math.cos(angle)*15,y:y+Math.sin(angle)*15,time,visual,phase:'hit',angle,radius:13});
+      }
+    }else if(type==='dashTrail'&&located&&Number.isFinite(event.fromX)&&Number.isFinite(event.fromY)&&this.bursts.length<26){
       this.bursts.push({x,y,time,fromX:event.fromX,fromY:event.fromY,color:material.edge,core:material.core});
+    }
     if(this.showParticles!==false && located && this.bursts.length<26 && (type==='kill'&&event.boss || type==='perfectDodge'))
       this.bursts.push({x,y,time,large:!!event.boss,color:event.boss?'#ffd28b':material.edge,core:material.core});
   }
@@ -965,6 +1164,22 @@ export class Renderer {
     const ctx = this.ctx;
     let pending = 0;
     for (const burst of this.bursts) {
+      if(burst.visual){
+        const elapsed=time-burst.time-(burst.delay??0);
+        const duration=burst.phase==='hit'?(burst.large?.28:.20):.32;
+        if(elapsed>=duration)continue;
+        this.bursts[pending++]=burst;
+        if(elapsed<0)continue;
+        const height=burst.ground?2:15,at={x:burst.x,y:burst.y-height};
+        const from=Number.isFinite(burst.fromX)?{x:burst.fromX,y:burst.fromY-height}:null;
+        const facing=from?Math.atan2(at.y-from.y,at.x-from.x):burst.angle??0;
+        const radius=Math.max(7,Math.min(25,burst.radius??12))*(burst.large?1.26:1);
+        const fallback={kind:burst.phase==='travel'?'dash':'burst',count:3,width:1.6};
+        const geo={at,from,to:at,center:at,facing,radius};
+        if(!this.paintAtlas(burst.visual,burst.phase,geo,elapsed/duration,reduced))
+          paintSkill(ctx,burst.visual,burst.phase,geo,elapsed/duration,time,this.quietVfx(reduced),fallback);
+        continue;
+      }
       const age = (time - burst.time) / FX_LIFETIME;
       if (age < 0 || age >= 1) continue;
       this.bursts[pending++] = burst;
@@ -1111,7 +1326,8 @@ export class Renderer {
     }
     for (const projectile of run.projectiles ?? []) this.drawProjectile(projectile, reducedMotion);
     for (const effect of run.effects ?? []) {
-      if (isRemasteredImpact(effect)) drawRemasteredImpact(this, effect, phaseOf(effect), reducedMotion);
+      if (!this.drawSkillForeground(effect,run,reducedMotion)&&isRemasteredImpact(effect))
+        drawRemasteredImpact(this, effect, phaseOf(effect), reducedMotion);
     }
     this.drawMarkers(run);
     this.drawBursts(time, reducedMotion);

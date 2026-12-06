@@ -8,6 +8,7 @@ import {jinwooSpells,updateJinwoo,incomingJinwoo,dodgeJinwoo,modifyJinwooDamage,
 import {haeinSpells} from './remaster-haein.js';
 import {yoonhoSpells} from './remaster-yoonho.js';
 import {jonginSpells,reflectRanged} from './remaster-jongin.js';
+import {beginHunterMotion, moveHunterMotion, releaseHunterMotion} from './hunter-skill-motion.js';
 
 const remasterCasts={...jinwooSpells,...haeinSpells,...yoonhoSpells,...jonginSpells};
 const MANUAL = ['q','w','e','r'];
@@ -218,6 +219,7 @@ export class AdventureRun extends Run {
     Object.assign(s,{castX:p.x,castY:p.y,castAngle:aim.angle,castTargetX:aim.x,castTargetY:aim.y});
     p.attackAngle=aim.angle;
     p.attacking=.25;
+    beginHunterMotion(this,s,aim);
     this.emit(name==='r'?'ultimate':'skill',{key:name,id:s.id,name:s.name,pattern:s.pattern,x:p.x,y:p.y,targetX:aim.x,targetY:aim.y,angle:aim.angle});
     this.cast(s,aim);
     return true;
@@ -225,6 +227,12 @@ export class AdventureRun extends Run {
   // Timed casts belong to the gate simulation. Pausing or choosing freezes them.
   schedule(delay,kind,skill,shape,damage,repetitions=1,interval=.23,finalDamage=0) {
     this.delayed.push({due:this.time+delay,kind,skill,shape,damage,repetitions,interval,finalDamage,stage:this.stage});
+  }
+  skillProjectile(skill, from, to, returning=false) {
+    const shot=this.addProjectile(from,to.x,to.y,this.hunter==='jongin'?'fire':this.hunter);
+    if(skill.slot!=='auto')Object.assign(shot,{skillId:skill.id,returning});
+    if(from===this.player&&!returning)releaseHunterMotion(this,skill.id);
+    return shot;
   }
   cast(s,aim) {
     const p=this.player;
@@ -248,35 +256,37 @@ export class AdventureRun extends Run {
           const angle=enemy?Math.atan2(enemy.y-p.y,enemy.x-p.x):aim.angle+(i-(s.pulses-1)/2)*.12;
           const beam=strip(p.x,p.y,angle,s.length,s.width);
           const end={x:p.x+Math.cos(angle)*beam.length,y:p.y+Math.sin(angle)*beam.length};
-          this.addProjectile(p,end.x,end.y,this.hunter==='jongin'?'fire':this.hunter);
+          this.skillProjectile(s,p,end);
           this.schedule(.15,'impact',s,beam,damage*s.first);
         }
         break;
       }
       case 'fireball':case 'mine':case 'meteor': {
         const delay=s.pattern==='meteor'?.45:s.pattern==='mine'?.65:.15;
-        this.addProjectile(p,aim.x,aim.y,this.hunter==='jongin'?'fire':this.hunter);
+        if(s.pattern==='fireball')this.skillProjectile(s,p,aim);
         display(target,delay);
         this.schedule(delay,'impact',s,target,damage*s.first,s.pulses,s.interval);
         break;
       }
       case 'flurry':case 'focus':
         display(line,.07);impact(line);repeat(line);
-        if(s.pattern==='focus') {this.buffs.hasteUntil=this.time+s.duration;this.buffs.shield+=p.maxHp*.12;this.buffs.shieldUntil=this.time+s.duration;this.applyPassives();}
+        if(s.pattern==='focus') {this.buffs.hasteUntil=this.time+s.duration;this.buffs.hasteSkill=null;this.buffs.shield+=p.maxHp*.12;this.buffs.shieldUntil=this.time+s.duration;this.buffs.shieldSkill=s.id;this.applyPassives();}
         break;
       case 'pull':case 'vortex':
-        this.displace(target,true,radius*.75);
-        if(s.pattern==='vortex')this.detonate(target,damage);
+        this.displace(target,true,radius*.75,s);
+        if(s.pattern==='vortex')this.detonate(target,damage,s);
         impact(target);repeat(target,'impact',.4);break;
-      case 'ignite':this.detonate(target,damage);impact(target);break;
+      case 'ignite':this.detonate(target,damage,s);impact(target);break;
       case 'wall':case 'field':case 'domain': {
         const zone=s.pattern==='wall'?line:target;
-        if(s.pattern==='domain')this.domain={...target,until:this.time+s.duration,stage:this.stage};
+        if(s.pattern==='domain')this.domain={...target,until:this.time+s.duration,stage:this.stage,skillId:s.id};
         impact(zone);repeat(zone,'impact',.45);break;
       }
       case 'legion':case 'command': {
         if(!this.jobChanged)break;
         this.command={x:aim.x,y:aim.y};
+        this.commandSkill=s.slot==='auto'?null:s.id;
+        this.commandCastAt=this.time;
         this.commandTime=s.duration+1+this.passive('command')*.45;
         if(s.pattern==='legion')this.legionUntil=this.time+s.duration;
         this.updateShadows(0);
@@ -292,14 +302,15 @@ export class AdventureRun extends Run {
         this.emit('dashTrail',{fromX:x,fromY:y,x:p.x,y:p.y,pattern:s.pattern,id:s.id});
         p.invulnerable=Math.max(p.invulnerable,.4);impact(circle(p.x,p.y,radius));break;
       }
-      case 'stealth':p.invulnerable=Math.max(p.invulnerable,1+.12*s.level);this.buffs.ambushUntil=this.time+s.duration;display(origin);break;
+      case 'stealth':p.invulnerable=Math.max(p.invulnerable,1+.12*s.level);this.buffs.ambushUntil=this.time+s.duration;this.buffs.stealthSkill=s.id;display(origin);break;
       case 'guard':case 'counter':
         this.buffs.shield=Math.max(this.buffs.shield,p.maxHp*(s.pattern==='guard'?.21:.12));
         this.buffs.shieldUntil=this.time+s.duration;
+        this.buffs.shieldSkill=s.id;
         if(s.pattern==='counter'){this.buffs.counterUntil=this.buffs.shieldUntil;this.counterSkill=s;}
         display(origin);break;
-      case 'haste':this.buffs.hasteUntil=this.time+s.duration;this.applyPassives();display(origin);break;
-      case 'transform':p.transformed=Math.max(p.transformed,s.duration);impact(origin);break;
+      case 'haste':this.buffs.hasteUntil=this.time+s.duration;this.buffs.hasteSkill=s.id;this.applyPassives();display(origin);break;
+      case 'transform':p.transformed=Math.max(p.transformed,s.duration);p.transformedBy=s.id;impact(origin);break;
       case 'dash':{
         const fromX=p.x,fromY=p.y;
         this.moveUnit(p,Math.cos(aim.angle)*s.length,Math.sin(aim.angle)*s.length);
@@ -310,7 +321,7 @@ export class AdventureRun extends Run {
         this.emit('dashTrail',{fromX,fromY,x:p.x,y:p.y,pattern:s.pattern,id:s.id});
         break;
       }
-      case 'push':impact(origin);this.displace(origin,false,64);break;
+      case 'push':impact(origin);this.displace(origin,false,64,s);break;
       case 'chain': {
         let point=aim;
         const visited=new Set();
@@ -319,40 +330,52 @@ export class AdventureRun extends Run {
           for(const enemy of this.enemies){const d=distance(enemy,point);if(!enemy.invincible&&enemy.hp>0&&!visited.has(enemy.id)&&d<gap){closest=enemy;gap=d;}}
           if(!closest)break;
           visited.add(closest.id);
-          this.addProjectile(i===0?p:point,closest.x,closest.y,this.hunter==='jongin'?'fire':this.hunter);
-          this.strike(s,closest,damage*(i?s.follow:s.first));point=closest;
+          const from=i===0?p:point;
+          if(s.slot==='auto')this.skillProjectile(s,from,closest);
+          else this.emit('skillLink',{skillId:s.id,fromX:from.x,fromY:from.y,x:closest.x,y:closest.y,order:i});
+          this.strike(s,closest,damage*(i?s.follow:s.first),Math.atan2(closest.y-from.y,closest.x-from.x));point=closest;
         }
         display(target);break;
       }
-      case 'charge':p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.47);impact(origin);break;
+      case 'charge':{
+        const before=p.resource;
+        p.resource=Math.min(p.maxResource,p.resource+p.maxResource*.47);
+        if(p.resource>before&&s.slot!=='auto')this.emit('skillRestore',{skillId:s.id,
+          fromX:p.x-Math.cos(aim.angle)*32,fromY:p.y-Math.sin(aim.angle)*32,x:p.x,y:p.y});
+        impact(origin);break;
+      }
       case 'storm':case 'orbit':
         impact(origin);repeat(origin,'follow');
         break;
       case 'pierce':impact(line);break;
       case 'bleed':case 'drain':case 'sweep':impact(arc);break;
       case 'burst':impact(target);break;
-      case 'roar':impact(origin);if(this.hunter==='yoonho')this.displace(origin,false,40);break;
+      case 'roar':impact(origin);if(this.hunter==='yoonho')this.displace(origin,false,40,s);break;
       case 'stun':impact(origin);break;
     }
   }
-  displace(shape,pull,amount) {
+  displace(shape,pull,amount,s) {
     for(const e of this.enemies) {
       const d=distance(e,shape);
       if(e.boss||e.invincible||e.hp<=0||d>shape.r+e.r||d<1)continue;
       const length=pull?-Math.min(amount,d*.8):amount;
+      const fromX=e.x,fromY=e.y;
       this.moveUnit(e,(e.x-shape.x)/d*length,(e.y-shape.y)/d*length);
+      if(s&&s.slot!=='auto')this.emit('skillMotion',{skillId:s.id,fromX,fromY,x:e.x,y:e.y});
     }
   }
-  detonate(shape,damage) {
+  detonate(shape,damage,s) {
     const sources=this.enemies.filter(e=>e.burnStacks && !e.invincible && distance(e,shape)<=shape.r+e.r);
     for(const e of sources) {
       const stacks=e.burnStacks;e.burnStacks=0;
       this.stageBurnBursts++;
       this.areaHit(circle(e.x,e.y,54+12*stacks),damage*(.32+.19*stacks),7);
-      this.addEffect(circle(e.x,e.y,64),'burst',.28);
+      if(s)this.skillEffect(s,circle(e.x,e.y,54+12*stacks),.28).innerImpact=true;
+      else this.addEffect(circle(e.x,e.y,64),'burst',.28);
     }
   }
   skillEffect(s,shape,duration,windup=false,finale=false){
+    if(!windup)releaseHunterMotion(this,s.id);
     const effect=this.addEffect(shape,'skill',duration,'vfx/'+s.animation+'.webp');
     Object.assign(effect,{skillId:s.id,slot:s.slot,pattern:s.pattern,source:s.slot==='auto'?'auto':'manual',windup,finale,
       originX:s.castX??this.player.x,originY:s.castY??this.player.y,
@@ -363,11 +386,11 @@ export class AdventureRun extends Run {
     const effect=super.addEffect(shape,type,duration,sprite);
     // Pooled effects retain their record. Clear optional skill-specific fields on every acquisition.
     Object.assign(effect,{skillId:null,slot:null,pattern:null,source:type==='shadow'?'shadow':'basic',windup:false,finale:false,
-      counter:false,echo:false,originX:null,originY:null,targetX:null,targetY:null,castAngle:null,hitX:null,hitY:null,hitRadius:null});
+      counter:false,echo:false,innerImpact:false,followTarget:null,followBeam:null,originX:null,originY:null,targetX:null,targetY:null,castAngle:null,hitX:null,hitY:null,hitRadius:null});
     return effect;
   }
   impact(s,shape,damage,finale=false) {
-    const effect=this.skillEffect(s,shape,.26,false,finale);
+    const effect=this.skillEffect(s,shape,s.pattern==='flurry'?.17:.26,false,finale);
     if(s.id==='jongin_r1'){
       effect.echo=!!s.meteorLanded;
       if(!s.meteorLanded)this.emit('meteorLand',{x:shape.x,y:shape.y});
@@ -377,7 +400,7 @@ export class AdventureRun extends Run {
     // Base areaHit owns strip/cone/radius collision and emits hit events. Apply
     // status to the hit recipients only, rather than retesting a different shape.
     const prev=this.hitContext;
-    this.hitContext={skill:s,finale};
+    this.hitContext={skill:s,finale,angle:shape.angle};
     // Hits use one collision predicate. A locked target receives priority only
     // while its body still intersects the skill (delayed attacks can miss).
     const locked=this.aimTarget;
@@ -401,8 +424,8 @@ export class AdventureRun extends Run {
       }
     }finally{this.hitContext=prev;}
   }
-  strike(s,e,damage){
-    const before=e.hp,prev=this.hitContext;this.hitContext={skill:s,finale:false};
+  strike(s,e,damage,angle=s.castAngle){
+    const before=e.hp,prev=this.hitContext;this.hitContext={skill:s,finale:false,angle};
     try{this.damageEnemy(e,damage);if(e.hp<before)this.afterStrike(s,e,before-e.hp);}
     finally{this.hitContext=prev;}
   }
@@ -416,11 +439,16 @@ export class AdventureRun extends Run {
     if((s.pattern==='bleed'||s.bonusStatus==='bleed')&&e.hp>0) {
       e.adventureBleed={until:this.time+2.8,tick:this.time+.6,damage:damage*(.15+(this.profile.combat?.bleed||0)/100)};
     }
-    if(s.pattern==='drain')this.player.hp=Math.min(this.player.maxHp,this.player.hp+damage*.10);
+    if(s.pattern==='drain'){
+      const p=this.player, before=p.hp;
+      p.hp=Math.min(p.maxHp,p.hp+damage*.10);
+      if(p.hp>before)this.emit('skillRestore',{skillId:s.id,fromX:e.x,fromY:e.y,x:p.x,y:p.y});
+    }
     if(s.pattern==='stun'||s.pattern==='roar') {
       e.cooldown=Math.max(e.cooldown,e.boss?.45:1.8);
       if(!e.boss)e.rootUntil=this.time+.75;
       if(s.pattern==='roar')e.exposedUntil=this.time+2.5;
+      e.staggerSkill=s.id;e.staggerUntil=this.time+(e.boss?.45:s.pattern==='roar'?2.5:.75);
       this.emit('stagger',{id:e.id,x:e.x,y:e.y});
     }
   }
@@ -464,6 +492,7 @@ export class AdventureRun extends Run {
     if(this.domain&&(this.domain.until<=this.time||this.domain.stage!==this.stage))this.domain=null;
     const buffs=this.buffs,p=this.player;
     if (buffs.hasteUntil>0 && buffs.hasteUntil<=this.time) { buffs.hasteUntil=0;this.applyPassives(); }
+    if (buffs.ambushUntil<=this.time) buffs.stealthSkill=null;
     if (buffs.shieldUntil<=this.time) buffs.shield=0;
     if (this.comboUntil<=this.time) this.combo=0;
     const regen=(this.profile.combat?.regen||0)+.35*this.passive('recovery');
@@ -529,12 +558,14 @@ export class AdventureRun extends Run {
   }
 
   emit(type,details={}) {
+    if(type==='dashTrail'&&this.adventureReady)moveHunterMotion(this,details);
     if(type==='hit'&&this.adventureReady){
       const skill=this.hitContext?.skill;
       const source=this.shadowAttack?'shadow':this.dealingDot||this.burnTicking?'dot':skill?(skill.slot==='auto'?'auto':'manual'):'basic';
       if(details.damage<=0){super.emit('guarded',{...details,source});return;}
       const finale=!!this.hitContext?.finale,heavy=source==='manual'&&(finale||['meteor','dash','burst','roar','transform'].includes(skill.pattern));
-      details={...details,source,skillId:skill?.id,key:skill?.slot,pattern:skill?.pattern,critical:!!this.criticalHit,finale,finisher:finale,heavy};
+      details={...details,source,skillId:skill?.id,key:skill?.slot,pattern:skill?.pattern,angle:this.hitContext?.angle,
+        riposte:this.hitContext?.riposte,critical:!!this.criticalHit,finale,finisher:finale,heavy};
       if(!this.reducedMotion&&heavy&&this.time>=this.nextHitStop){
         this.hitStop=Math.max(this.hitStop,finale?.065:.035);this.nextHitStop=this.time+.24;
       }
@@ -652,6 +683,9 @@ export class AdventureRun extends Run {
           hitX:x,hitY:y,hitRadius:target?.r??null,angle:Math.atan2(y-p.y,x-p.x),castAngle:Math.atan2(y-p.y,x-p.x)});
       }
       this.areaHit(zone,p.attack*2,8);
+      if(counter&&counter.id!=='haein_e2')this.skillEffect(counter,circle(p.x,p.y,32),.26,false,true);
+      if(counter)this.emit('skillGuard',{skillId:counter.id,x:p.x,y:p.y,
+        angle:target?Math.atan2(target.y-p.y,target.x-p.x):counter.castAngle});
       this.emit('counter',{id:counter?.id,x:hitPoint?.x??p.x,y:hitPoint?.y??p.y});
       this.counterSkill=null;
       return false;
@@ -659,6 +693,11 @@ export class AdventureRun extends Run {
     if (this.buffs.shield>0) {
       const absorbed=Math.min(damage,this.buffs.shield);
       this.buffs.shield-=absorbed;damage-=absorbed;
+      if(absorbed>0&&this.buffs.shieldSkill){
+        const source=this.incomingSource?.enemy;
+        this.emit('skillGuard',{skillId:this.buffs.shieldSkill,x:p.x,y:p.y,
+          angle:source?Math.atan2(source.y-p.y,source.x-p.x):p.attackAngle});
+      }
       if (damage===0) {p.invulnerable=.18;return false;}
     }
     return super.hurtPlayer(damage);
@@ -667,7 +706,7 @@ export class AdventureRun extends Run {
   dodge() {
     if (!super.dodge()) return false;
     if(this.adventureReady&&this.hunter==='jinwoo')dodgeJinwoo(this);
-    if (this.passive('phantom')) this.buffs.ambushUntil=this.time+2;
+    if (this.passive('phantom')) {this.buffs.ambushUntil=this.time+2;this.buffs.stealthSkill=null;}
     if (this.evolutions.has('passive_dodge')&&this.passive('dodge')) {
       const shape=circle(this.player.x,this.player.y,105);
       this.schedule(.2,'impact',describeSkill(this.loadout.q,this.levels[this.loadout.q],false),shape,this.player.attack*1.7);
@@ -719,7 +758,7 @@ export class AdventureRun extends Run {
     const c=this.choices[index];
     if(c.fallback) {
       if (c.id==='gate_charge') this.player.resource=Math.min(this.player.maxResource,this.player.resource+this.player.maxResource*.2);
-      if (c.id==='gate_shield') {this.buffs.shield=this.player.maxHp*.12; this.buffs.shieldUntil=this.time+8;}
+      if (c.id==='gate_shield') {this.buffs.shield=this.player.maxHp*.12; this.buffs.shieldUntil=this.time+8;this.buffs.shieldSkill=null;}
       if (c.id==='gate_speed') {this.buffs.hasteUntil=this.time+6; this.applyPassives();}
     } else {
       this.levels[c.id]=c.level;

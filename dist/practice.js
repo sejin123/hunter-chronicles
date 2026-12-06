@@ -66,7 +66,8 @@ function practiceProfile(s) {
 
 function setupTargets(sim, s) {
   const {player:p}=sim;
-  const reactive=['haein_e2','yoonho_e4','jinwoo_w5','jinwoo_r4','jinwoo_e5'].includes(s.id);
+  if(s.id==='yoonho_q4')p.hp=p.maxHp*.72;
+  const reactive=['haein_e2','haein_w3','yoonho_w2','yoonho_e4','jongin_w2','jinwoo_w5','jinwoo_r4','jinwoo_e5'].includes(s.id);
   const crossing=['jinwoo_q5','yoonho_w5'].includes(s.id);
   const ranged=s.id==='jongin_w5';
   const lead=reactive?30:ranged?163:crossing?(s.id==='yoonho_w5'?sim.slotInfo(s.slot).radius+37:119):74;

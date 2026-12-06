@@ -1,0 +1,691 @@
+{
+  "card": "T02 PC",
+  "testedLiveSource": "5cd2bc3afd88f5babf425b61eb46cbb34a2e247b",
+  "testedLiveUrl": "https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/",
+  "browserChecksFinishedAt": "2026-12-06T15:07:34.894Z",
+  "enduranceStartedAt": "2026-12-06T15:01:37.508Z",
+  "enduranceFinishedAt": "2026-12-06T15:11:38.022Z",
+  "checks": {
+    "C03": {
+      "status": "pass",
+      "rule": "기본 공격은 자동입니다. 전장 목표를 모두 달성하면 승리합니다. 체력이 0이 되거나 보호 대상을 잃으면 실패합니다. 공격 예고를 피하고, 문이나 추출 대상에 가까이 가서 상호작용하세요. 터치 화면에서는 패드로 이동하고 기술 버튼을 누릅니다.",
+      "lobbyObjective": "동료의 탈출을 62초간 엄호한 뒤 신전 제단에서 시스템 제안을 수락하세요."
+    },
+    "C04": {
+      "status": "pass",
+      "rows": [
+        {
+          "label": "이동",
+          "keys": [
+            "↑",
+            "←",
+            "↓",
+            "→"
+          ]
+        },
+        {
+          "label": "전투 기술",
+          "keys": [
+            "Q",
+            "W",
+            "E"
+          ]
+        },
+        {
+          "label": "궁극기",
+          "keys": [
+            "R"
+          ]
+        },
+        {
+          "label": "회피",
+          "keys": [
+            "Space"
+          ]
+        },
+        {
+          "label": "포션 사용",
+          "keys": [
+            "C"
+          ]
+        },
+        {
+          "label": "상호작용",
+          "keys": [
+            "F"
+          ]
+        },
+        {
+          "label": "능력치 정보",
+          "keys": [
+            "Tab"
+          ]
+        },
+        {
+          "label": "일시정지 · 재개",
+          "keys": [
+            "Esc"
+          ]
+        },
+        {
+          "label": "성장 보상 선택",
+          "keys": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "label": "메뉴 이동 및 선택",
+          "keys": [
+            "↑",
+            "↓",
+            "←",
+            "→",
+            "Enter"
+          ]
+        },
+        {
+          "label": "다음 · 이전 항목",
+          "keys": [
+            "Tab",
+            "Shift+Tab"
+          ]
+        },
+        {
+          "label": "이전 화면",
+          "keys": [
+            "Esc"
+          ]
+        }
+      ]
+    },
+    "C05": {
+      "status": "pass",
+      "labels": {
+        "stateLabel": "전투 중",
+        "hpLabel": "HP 100 / 100",
+        "clock": "00:00",
+        "goalNow": "62초 동안 석상의 공세에서 동료 엄호 · 0/62초",
+        "battleTitle": "이중 던전"
+      },
+      "gauge": "마나 100/100",
+      "skills": [
+        "Q",
+        "W",
+        "E",
+        "R"
+      ]
+    },
+    "C06": {
+      "status": "pass",
+      "input": "Q",
+      "from": 0,
+      "to": 1,
+      "simulationCalls": 1,
+      "resourceBefore": 100,
+      "resourceAfter": 90,
+      "cooldown": 4.8
+    },
+    "C07": {
+      "status": "pass",
+      "result": "won",
+      "time": 16.38,
+      "kills": 10,
+      "overlay": "작전 성공 · S"
+    },
+    "C08": {
+      "status": "pass",
+      "previous": {
+        "time": 16.38,
+        "kills": 10
+      },
+      "hunter": "haein",
+      "chapter": 1,
+      "difficulty": "NORMAL",
+      "time": 0.15,
+      "restoredHealth": 131,
+      "kills": 0,
+      "inputs": {
+        "movement": 0,
+        "dodge": 0,
+        "skill": 0,
+        "interact": 0,
+        "potion": 0,
+        "q": 0,
+        "w": 0,
+        "e": 0,
+        "r": 0
+      },
+      "cooldowns": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "C09": {
+      "status": "pass",
+      "previous": {
+        "result": "lost",
+        "time": 11.68,
+        "hp": 0
+      },
+      "hunter": "jinwoo",
+      "chapter": 1,
+      "difficulty": "NORMAL",
+      "time": 0.18,
+      "restoredHealth": 100,
+      "kills": 0,
+      "inputs": {
+        "movement": 0,
+        "dodge": 0,
+        "skill": 0,
+        "interact": 0,
+        "potion": 0,
+        "q": 0,
+        "w": 0,
+        "e": 0,
+        "r": 0
+      },
+      "cooldowns": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "C10": {
+      "status": "pass",
+      "viewport": [
+        1366,
+        768
+      ],
+      "scrollWidth": 1366,
+      "canvas": {
+        "x": 205.765625,
+        "y": 201.28125,
+        "width": 954.453125,
+        "height": 428.578125,
+        "right": 1160.21875,
+        "bottom": 629.859375
+      },
+      "controls": [
+        {
+          "id": "pauseBtn",
+          "x": 1125.21875,
+          "y": 13,
+          "width": 36,
+          "height": 36,
+          "right": 1161.21875,
+          "bottom": 49,
+          "label": "Ⅱ"
+        },
+        {
+          "id": "dodge",
+          "x": 907.3125,
+          "y": 650.359375,
+          "width": 119.953125,
+          "height": 33,
+          "right": 1027.265625,
+          "bottom": 683.359375,
+          "label": "Space\n회피"
+        },
+        {
+          "id": "interact",
+          "x": 1032.265625,
+          "y": 650.359375,
+          "width": 119.953125,
+          "height": 33,
+          "right": 1152.21875,
+          "bottom": 683.359375,
+          "label": "F\n상호작용"
+        },
+        {
+          "id": "potion",
+          "x": 907.3125,
+          "y": 688.359375,
+          "width": 119.953125,
+          "height": 33,
+          "right": 1027.265625,
+          "bottom": 721.359375,
+          "label": "C\n포션 2 · HP 최대"
+        },
+        {
+          "id": "stats",
+          "x": 1032.265625,
+          "y": 688.359375,
+          "width": 119.953125,
+          "height": 33,
+          "right": 1152.21875,
+          "bottom": 721.359375,
+          "label": "Tab\n상태"
+        },
+        {
+          "id": "q",
+          "x": 213.765625,
+          "y": 646.859375,
+          "width": 161.046875,
+          "height": 78,
+          "right": 374.8125,
+          "bottom": 724.859375,
+          "label": "5\nQ\n난도\n5초\nLv.1 · 소모 10"
+        },
+        {
+          "id": "w",
+          "x": 381.8125,
+          "y": 646.859375,
+          "width": 161.0625,
+          "height": 78,
+          "right": 542.875,
+          "bottom": 724.859375,
+          "label": "W\n단검의 위압\n사용 가능\nLv.1 · 소모 19"
+        },
+        {
+          "id": "e",
+          "x": 549.875,
+          "y": 646.859375,
+          "width": 161.046875,
+          "height": 78,
+          "right": 710.921875,
+          "bottom": 724.859375,
+          "label": "E\n은신 기습\n사용 가능\nLv.1 · 소모 28"
+        },
+        {
+          "id": "r",
+          "x": 717.921875,
+          "y": 646.859375,
+          "width": 180.390625,
+          "height": 78,
+          "right": 898.3125,
+          "bottom": 724.859375,
+          "label": "R\n극한 집중\n궁극기 준비\nLv.1 · 소모 55\n궁극기"
+        }
+      ]
+    },
+    "C11": {
+      "status": "pass",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "scrollWidth": 1920,
+      "canvas": {
+        "x": 221,
+        "y": 205.015625,
+        "width": 1478,
+        "height": 707.25,
+        "right": 1699,
+        "bottom": 912.265625
+      },
+      "controls": [
+        {
+          "id": "pauseBtn",
+          "x": 1664,
+          "y": 14.21875,
+          "width": 36,
+          "height": 36,
+          "right": 1700,
+          "bottom": 50.21875,
+          "label": "Ⅱ"
+        },
+        {
+          "id": "dodge",
+          "x": 1510.9375,
+          "y": 936.765625,
+          "width": 87.53125,
+          "height": 33,
+          "right": 1598.46875,
+          "bottom": 969.765625,
+          "label": "Space\n회피"
+        },
+        {
+          "id": "interact",
+          "x": 1603.46875,
+          "y": 936.765625,
+          "width": 87.53125,
+          "height": 33,
+          "right": 1691,
+          "bottom": 969.765625,
+          "label": "F\n상호작용"
+        },
+        {
+          "id": "potion",
+          "x": 1510.9375,
+          "y": 974.765625,
+          "width": 87.53125,
+          "height": 33,
+          "right": 1598.46875,
+          "bottom": 1007.765625,
+          "label": "C\n포션 2"
+        },
+        {
+          "id": "stats",
+          "x": 1603.46875,
+          "y": 974.765625,
+          "width": 87.53125,
+          "height": 33,
+          "right": 1691,
+          "bottom": 1007.765625,
+          "label": "Tab\n상태"
+        },
+        {
+          "id": "q",
+          "x": 229,
+          "y": 929.265625,
+          "width": 303.859375,
+          "height": 86,
+          "right": 532.859375,
+          "bottom": 1015.265625,
+          "label": "2.8\nQ\n난도\n2.8초\nLv.1 · 소모 10"
+        },
+        {
+          "id": "w",
+          "x": 539.859375,
+          "y": 929.265625,
+          "width": 303.875,
+          "height": 86,
+          "right": 843.734375,
+          "bottom": 1015.265625,
+          "label": "W\n단검의 위압\n사용 가능\nLv.1 · 소모 19"
+        },
+        {
+          "id": "e",
+          "x": 850.734375,
+          "y": 929.265625,
+          "width": 303.859375,
+          "height": 86,
+          "right": 1154.59375,
+          "bottom": 1015.265625,
+          "label": "E\n은신 기습\n사용 가능\nLv.1 · 소모 28"
+        },
+        {
+          "id": "r",
+          "x": 1161.59375,
+          "y": 929.265625,
+          "width": 340.34375,
+          "height": 86,
+          "right": 1501.9375,
+          "bottom": 1015.265625,
+          "label": "R\n극한 집중\n궁극기 준비\nLv.1 · 소모 55\n궁극기"
+        }
+      ]
+    },
+    "C12": {
+      "status": "pass",
+      "input": "ArrowRight",
+      "trustedEvents": 20,
+      "elapsedMs": 460,
+      "rows": [
+        {
+          "index": 1,
+          "handled": 1,
+          "displacement": 3.17
+        },
+        {
+          "index": 2,
+          "handled": 1,
+          "displacement": 6.33
+        },
+        {
+          "index": 3,
+          "handled": 1,
+          "displacement": 6.33
+        },
+        {
+          "index": 4,
+          "handled": 1,
+          "displacement": 9.5
+        },
+        {
+          "index": 5,
+          "handled": 1,
+          "displacement": 6.33
+        },
+        {
+          "index": 6,
+          "handled": 1,
+          "displacement": 12.67
+        },
+        {
+          "index": 7,
+          "handled": 1,
+          "displacement": 6.33
+        },
+        {
+          "index": 8,
+          "handled": 1,
+          "displacement": 9.5
+        },
+        {
+          "index": 9,
+          "handled": 1,
+          "displacement": 9.5
+        },
+        {
+          "index": 10,
+          "handled": 1,
+          "displacement": 9.5
+        }
+      ],
+      "processed": 10,
+      "displacement": 79.17
+    },
+    "C13": {
+      "status": "pass",
+      "viewportSequence": [
+        "1366×768",
+        "1920×1080",
+        "1366×768"
+      ],
+      "timeBefore": 1.9,
+      "timeAfter": 5.5,
+      "x": 480,
+      "casts": 1,
+      "cooldownBefore": 3.08,
+      "cooldownAfter": 0
+    },
+    "C14": {
+      "status": "pass",
+      "events": [
+        [
+          "blur",
+          true
+        ],
+        [
+          "focus",
+          true
+        ]
+      ],
+      "pausedTime": 6.57,
+      "preservedX": 571.83,
+      "movedAfterResume": -12.67,
+      "latchedMovementCleared": true
+    },
+    "C15": {
+      "status": "pass",
+      "frozenAt": 6.25,
+      "resumedAt": 6.37,
+      "cooldownsFrozen": true,
+      "focus": "resumeBtn"
+    },
+    "C16": {
+      "status": "pass",
+      "mode": "Normal endless",
+      "hunter": "haein",
+      "input": "keyboard only",
+      "browser": "158.0.8127.89",
+      "freshProfile": true,
+      "simulatedClockAltered": false,
+      "requiredMs": 600000,
+      "elapsedMs": 600510,
+      "activeGameSeconds": 574.28,
+      "longestRunGameSeconds": 211.28,
+      "terminalStates": [
+        {
+          "realSeconds": 187.31,
+          "time": 179.85,
+          "kills": 249,
+          "status": "lost"
+        },
+        {
+          "realSeconds": 382.87,
+          "time": 183.15,
+          "kills": 308,
+          "status": "lost"
+        }
+      ],
+      "postDurationInput": {
+        "sentAtMs": 600088,
+        "key": "ArrowLeft",
+        "beforeMoves": 170,
+        "afterMoves": 171,
+        "beforeX": 562.4,
+        "afterX": 521.27,
+        "beforeTime": 211.5,
+        "afterTime": 211.68
+      },
+      "actions": {
+        "movement": 455,
+        "evade": 173,
+        "skill": 0,
+        "interact": 0,
+        "growth": 66,
+        "restarts": 2,
+        "casts": {
+          "q": 95,
+          "w": 14,
+          "e": 0,
+          "r": 3
+        },
+        "potion": 12,
+        "equips": 5,
+        "deferrals": 2
+      },
+      "peakEnemies": 44,
+      "worstFrameGapMs": 2583.7,
+      "measurementNote": "Other headless browser QA sessions were active on the same machine during the interval in which the worst frame gap was observed. The logged gap includes concurrent test conditions.",
+      "checkpoints": [
+        {
+          "wallSeconds": 60,
+          "gameSeconds": 59.13,
+          "fpsMean": 57.9,
+          "worstFrameMs": 149.9,
+          "hp": [
+            72.85,
+            112
+          ],
+          "enemies": 26,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 120.09,
+          "gameSeconds": 118.48,
+          "fpsMean": 56.66,
+          "worstFrameMs": 149.9,
+          "hp": [
+            84.7,
+            112
+          ],
+          "enemies": 22,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 181.73,
+          "gameSeconds": 176.38,
+          "fpsMean": 55.18,
+          "worstFrameMs": 252.5,
+          "hp": [
+            69.61,
+            112
+          ],
+          "enemies": 21,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 240.13,
+          "gameSeconds": 225.75,
+          "fpsMean": 51.67,
+          "worstFrameMs": 2583.7,
+          "hp": [
+            114.98,
+            136
+          ],
+          "enemies": 24,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 300.04,
+          "gameSeconds": 284.02,
+          "fpsMean": 50.93,
+          "worstFrameMs": 2583.7,
+          "hp": [
+            88.13,
+            145
+          ],
+          "enemies": 21,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 360.24,
+          "gameSeconds": 340.8,
+          "fpsMean": 49.82,
+          "worstFrameMs": 2583.7,
+          "hp": [
+            72.47,
+            145
+          ],
+          "enemies": 22,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 420.13,
+          "gameSeconds": 399.12,
+          "fpsMean": 50.53,
+          "worstFrameMs": 2583.7,
+          "hp": [
+            136.94,
+            148
+          ],
+          "enemies": 14,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 480.08,
+          "gameSeconds": 457.4,
+          "fpsMean": 49.83,
+          "worstFrameMs": 2583.7,
+          "hp": [
+            109.62,
+            148
+          ],
+          "enemies": 22,
+          "errors": 0
+        },
+        {
+          "wallSeconds": 540.02,
+          "gameSeconds": 514.83,
+          "fpsMean": 49.22,
+          "worstFrameMs": 2583.7,
+          "hp": [
+            75.39,
+            148
+          ],
+          "enemies": 21,
+          "errors": 0
+        }
+      ]
+    },
+    "C17": {
+      "status": "pass",
+      "browserErrors": [],
+      "enduranceBrowserErrors": [],
+      "checkedCategories": [
+        "console errors",
+        "page exceptions",
+        "failed HTTP responses",
+        "network request failures"
+      ]
+    }
+  }
+}

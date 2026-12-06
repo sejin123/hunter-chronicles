@@ -753,7 +753,10 @@ export class Run {
     shot.duration = duration;
     shot.remaining = duration;
     shot.type = type;
+    shot.skillId = null;
+    shot.returning = false;
     this.projectiles.push(shot);
+    return shot;
   }
 
   updateEffects(dt) {
@@ -799,7 +802,7 @@ export class Run {
     damage = adjustIncoming(this,enemy,damage);
     enemy.hp = Math.max(0, enemy.hp - damage);
     enemy.hurt = .13;
-    this.emit('hit', { id: enemy.id, damage, x: enemy.x, y: enemy.y });
+    this.emit('hit', { id: enemy.id, damage, x: enemy.x, y: enemy.y, radius: enemy.r });
     if (enemy.hp > 0) return;
     this.kills += 1;
     this.stageKills += 1;

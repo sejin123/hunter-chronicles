@@ -6,6 +6,7 @@ Both commits must have the same source tree. Output is assembled in a fresh dire
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -68,11 +69,15 @@ def share_prior_objects(source_root, commit):
         f"{ORIGIN}/rebirth/source/{PRIOR_REBIRTH}/repo.git/objects\n", encoding="utf-8")
     git(bare, "update-server-info", "--force")
 
-def build(revision, source_revision, output_parent, retained, retained_base=None):
+def build(revision, source_revision, output_parent, retained, retained_base=None, github_source=None):
     release = git(ROOT, "rev-parse", "--verify", revision + "^{commit}")
     source = git(ROOT, "rev-parse", "--verify", source_revision + "^{commit}")
-    if git(ROOT, "rev-parse", source + "^{tree}") != git(ROOT, "rev-parse", release + "^{tree}"):
+    release_tree = git(ROOT, "rev-parse", release + "^{tree}")
+    if git(ROOT, "rev-parse", source + "^{tree}") != release_tree:
         raise ValueError("Release and recovery trees differ")
+    if github_source and (not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", github_source)
+                          or git(ROOT, "rev-parse", "--verify", github_source + "^{tree}") != release_tree):
+        raise ValueError("GitHub commit must be fetched and contain the exact release tree")
     if output_parent.exists():
         raise FileExistsError(f"Choose a new output directory: {output_parent}")
     output_parent.mkdir(parents=True)
@@ -91,9 +96,10 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
         (staging/"dist").rename(new)
         shutil.copytree(staging/".openai",output_parent/".openai")
         tools=staging/"checks"
-        for public_revision in dict.fromkeys([*retained, source]):
+        revisions = retained if github_source else [*retained, source]
+        for public_revision in dict.fromkeys(revisions):
             commit = git(ROOT, "rev-parse", "--verify", public_revision + "^{commit}")
-            if retained_base and commit != source:
+            if retained_base and (commit != source or github_source):
                 # Keep the original pack filenames too. A browser or clone already
                 # reading the old info/refs must still be able to finish its fetch.
                 previous = retained_base / commit
@@ -104,8 +110,9 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
             else:
                 subprocess.run([sys.executable, str(tools/"package-source.py"), commit,
                                 "--repo", str(ROOT), "--output", str(new/"source")], check=True)
-        share_prior_objects(new/"source", source)
-        subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html")],check=True)
+        if not github_source:
+            share_prior_objects(new/"source", source)
+        subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html"),"--compact"],check=True)
         if subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", PRIOR_REBIRTH+"^{commit}"],
                           stderr=subprocess.DEVNULL).returncode == 0:
             prior = staging / "prior"
@@ -115,12 +122,17 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
                             "--output", str(new/"previous/hunter-rebirth-v7.html")], check=True)
         report = new / "submission.html"
         report_html = report.read_text(encoding="utf-8")
+        github_url = "https://github.com/sejin123/hunter-chronicles"
+        source_url = f"{github_url}/tree/{github_source}" if github_source else f"./source/{source}/"
         report_html = report_html.replace('id="source" href="./source/"',
-            f'id="source" href="./source/{source}/"').replace(
+            f'id="source" href="{source_url}"').replace(
             'id="github" href="https://github.com/sejin123/hunter-chronicles/tree/rebirth"',
-            f'id="github" href="https://github.com/sejin123/hunter-chronicles/commit/{source}"')
+            f'id="github" href="{github_url}/commit/{github_source or source}"')
         report.write_text(report_html, encoding="utf-8")
-        (new/"release.json").write_text(json.dumps({"version":"rebirth","source":source,"sourceUrl":"./source/"+source+"/","classicUrl":"../"},indent=2)+"\n")
+        release_info = {"version":"rebirth","source":source,"sourceUrl":source_url,"classicUrl":"../"}
+        if github_source:
+            release_info["githubSource"] = github_source
+        (new/"release.json").write_text(json.dumps(release_info,indent=2)+"\n")
     oversized = [path.relative_to(out).as_posix() for path in out.rglob("*")
                  if path.is_file() and path.stat().st_size > 25 * 1024 * 1024]
     if oversized:
@@ -136,4 +148,5 @@ if __name__=="__main__":
     args.add_argument("revision");args.add_argument("source_revision");args.add_argument("directory",type=Path)
     args.add_argument("--retain-source", action="append", default=[], help="Previously published recovery commit to keep at its fixed URL.")
     args.add_argument("--retain-from", type=Path, help="A previous build’s source/ directory. Copy retained snapshots byte for byte.")
-    v=args.parse_args();build(v.revision,v.source_revision,v.directory.resolve(),v.retain_source,v.retain_from)
+    args.add_argument("--github-source", help="Fetch the published GitHub commit first. Its tree replaces the new hosted source mirror.")
+    v=args.parse_args();build(v.revision,v.source_revision,v.directory.resolve(),v.retain_source,v.retain_from,v.github_source)

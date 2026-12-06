@@ -8,7 +8,8 @@ export const SAVE_KEY='gatechronicles.save.v2';
 export const BACKUP_KEY=SAVE_KEY+'.backup';
 export const LEGACY_KEY='gatechronicles.save.v1';
 const allowed=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k);
-const dict=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const isRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const dict=v=>isRecord(v)?v:{};
 const integer=(v,min=0,max=1000000)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):min;
 const uid=()=>globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 function today(){
@@ -137,7 +138,7 @@ function normalizeProfile(hunter,rawValue,legacy=false){
 }
 function defaultStorage(){try{return globalThis.localStorage}catch{return null}}
 function readKey(storage,key){try{return JSON.parse(storage?.getItem(key)||'null')}catch{return null}}
-const compatible=(s,v)=>s?.version===v&&typeof s.profiles==='object'&&s.profiles!==null&&!Array.isArray(s.profiles)&&HUNTER_IDS.some(h=>s.profiles[h]&&typeof s.profiles[h]==='object');
+const compatible=(s,v)=>s?.version===v&&isRecord(s.profiles)&&HUNTER_IDS.some(h=>isRecord(s.profiles[h]));
 function remember(save){
  Object.defineProperty(save,'_base',{value:Object.fromEntries(HUNTER_IDS.map(h=>[h,save.profiles[h].revision])),writable:true,configurable:true});
  return save;

@@ -64,6 +64,22 @@ function sampleArtwork(effect, run) {
   seen.add(effect.skillId);
 }
 
+function sampleProjectile(shot, run) {
+  if (sampledMotifs.has(shot.skillId)) return;
+  const ops = [];
+  const ctx = new Proxy({globalAlpha:1}, {
+    get: (obj,key) => key in obj ? obj[key] : (...args) => {
+      ops.push([key,...args]);
+      if (key.endsWith('Gradient')) return {addColorStop(){}};
+    },
+  });
+  const renderer = Object.assign(Object.create(Renderer.prototype), {ctx, lastRun:run, quality:1, asset:()=>null});
+  renderer.drawProjectile(shot);
+  assert(ops.some(([op]) => ['stroke','fill'].includes(op)), shot.skillId + ' visible projectile');
+  assert(ops.flatMap(([, ...args]) => args.filter(v => typeof v === 'number')).every(Number.isFinite));
+  sampledMotifs.add(shot.skillId);
+}
+
 async function webp(relativePath) {
   const bytes = await readFile(new URL('../dist/' + relativePath, import.meta.url));
   assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', relativePath);
@@ -167,6 +183,13 @@ for (const [hunter, rows] of Object.entries(expected)) {
 
       let effectSeen = false;
       function observeEffect() {
+        for (const shot of run.projectiles) {
+          if (shot.skillId !== id || shot.remaining <= 0) continue;
+          assert(Number.isFinite(shot.x) && Number.isFinite(shot.y) && shot.duration > 0, id + ' renderable projectile');
+          if(!signatureIds.includes(id))sampleProjectile(shot,run);
+          effectSeen = true;
+        }
+        if (events.some(e => e.skillId === id && e.type === 'skillLink')) effectSeen = true;
         for (const fx of run.effects) {
           if (fx.skillId !== id || fx.remaining <= 0) continue;
           assert(Number.isFinite(fx.x) && Number.isFinite(fx.y) && fx.duration > 0, id + ' renderable effect');

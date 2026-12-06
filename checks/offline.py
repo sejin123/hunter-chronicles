@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from io import BytesIO
 import json
 import mimetypes
 from pathlib import Path
@@ -56,7 +57,7 @@ def adapt_module(file, known_modules):
             ),
         ],
         "renderer.js": [
-            ("""image.src = `./art/${key}.webp`;""", """image.src = hunterOfflineAsset(`art/${key}.webp`);"""),
+            ("""image.src = `./art/${key}.${extension}`;""", """image.src = hunterOfflineAsset(`art/${key}.${extension}`);"""),
         ],
         "battle-ui.js": [
             ("const imageURL = iconURL(slot.icon, key, run.hunter);",
@@ -99,7 +100,7 @@ def adapt_module(file, known_modules):
     return IMPORT_PATH.sub(replace_import, source)
 
 
-def pack(dist, output):
+def pack(dist, output, compact=False):
     html = (dist / "index.html").read_text(encoding="utf-8")
     html = html.replace('<a class="practice-link" href="./practice.html">스킬 연습장</a>', "")
     module_files = sorted(dist.glob("*.js"))
@@ -111,13 +112,27 @@ def pack(dist, output):
     images = sorted(file for file in (dist / "art").rglob("*") if file.is_file())
     if not images:
         raise ValueError("The source has no art files.")
-    resources = {
-        file.relative_to(dist).as_posix(): [
-            mimetypes.guess_type(file.name)[0] or "application/octet-stream",
-            base64_text(file.read_bytes()),
-        ]
-        for file in images
-    }
+    if compact:
+        from PIL import Image
+
+    def offline_resource(file):
+        key = file.relative_to(dist).as_posix()
+        content = file.read_bytes()
+        media_type = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
+        # Compact only the copies embedded in the offline document. The public
+        # routes and source archives retain the original PNG and WebP files.
+        if compact and key.startswith(("art/atlasfx/", "art/skill-art/", "art/maps/")):
+            with Image.open(file) as image, BytesIO() as encoded:
+                if key.startswith("art/skill-art/"):
+                    image.thumbnail((768, 560), Image.Resampling.LANCZOS)
+                elif key.startswith("art/maps/"):
+                    image.thumbnail((1120, 740), Image.Resampling.LANCZOS)
+                image.save(encoded, format="WEBP", method=3, quality=76, alpha_quality=100)
+                if encoded.tell() < len(content):
+                    media_type, content = "image/webp", encoded.getvalue()
+        return key, [media_type, base64_text(content)]
+
+    resources = dict(offline_resource(file) for file in images)
 
     def css(name):
         source = (dist / name).read_text(encoding="utf-8")
@@ -190,5 +205,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=DEFAULT_DIST)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--compact", action="store_true", help="Optimize embedded media with Pillow for hosting size limits.")
     arguments = parser.parse_args()
-    pack(arguments.dist, arguments.output)
+    pack(arguments.dist, arguments.output, arguments.compact)

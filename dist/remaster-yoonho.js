@@ -8,7 +8,10 @@ export const yoonhoSpells={
     if(!target)return;
     run.strike(s,target,damage);
     if(!living(run,target))return;
-    if(target.boss)target.exposedUntil=Math.max(target.exposedUntil||0,run.time+2);
+    if(target.boss){
+      target.exposedUntil=Math.max(target.exposedUntil||0,run.time+2);
+      target.staggerSkill=s.id;target.staggerUntil=target.exposedUntil;
+    }
     else{
       target.liftUntil=run.time+.52;
       target.rootUntil=Math.max(target.rootUntil||0,target.liftUntil);
@@ -28,7 +31,10 @@ export const yoonhoSpells={
           tell.remaining=0;
           run.skillEffect(s,shape,.3);
         }
-        if(run.time-firstAt<=.16)e.rootUntil=Math.max(e.rootUntil||0,run.time+1.25);
+        if(run.time-firstAt<=.16){
+          e.rootUntil=Math.max(e.rootUntil||0,run.time+1.25);
+          e.snareUntil=run.time+1.25;
+        }
       }
       inside=new Set(current.map(e=>e.id));
       return firstAt!==null&&run.time-firstAt>.16;
@@ -47,12 +53,15 @@ export const yoonhoSpells={
     after(run,.44,()=>{
       dashTo(run,s,target);
       run.skillEffect(s,target,.34,false,true);
+      run.skillEffect(s,core,.28,false,true).innerImpact=true;
       const centered=new Set(targetsIn(run,core).map(e=>e.id));
       for(const e of targetsIn(run,target)){
         if(centered.has(e.id))run.strike(s,e,damage*1.45);
         else if(!e.boss){
           const a=Math.atan2(e.y-target.y,e.x-target.x);
+          const fromX=e.x,fromY=e.y;
           run.moveUnit(e,Math.cos(a)*66,Math.sin(a)*66);
+          run.emit('skillMotion',{skillId:s.id,fromX,fromY,x:e.x,y:e.y});
         }
       }
     });

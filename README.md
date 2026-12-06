@@ -2,6 +2,8 @@
 
 브라우저에서 즐기는 한국어 2D 액션 RPG입니다. 성진우 13장과 차해인·최종인·백윤호 각 10장의 독립 캠페인, 반복 게이트, 영구 성장 및 전직을 제공합니다. 공개 사이트의 루트는 클래식이며 개편판은 `/rebirth/`입니다.
 
+네 헌터의 Q1~R5 기술은 `dist/art/atlasfx/`의 투명 PNG 80종을 사용합니다. 검격, 돌진, 도약, 착지 연출은 실제 전투 이벤트에 맞춰 표시됩니다.
+
 [개편판 플레이](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/) · [기존판 플레이](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/) · [시스템 명세와 전체 이미지 목록](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/manual.html) · [현재 공개본의 고정 소스 및 시험 기록 찾기](https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site/rebirth/submission.html)
 
 ## 플레이와 배포
@@ -12,7 +14,8 @@
 - 최상단의 `README.md`, `.openai/hosting.json`, `.codex/agents/`, `dist/`, `checks/`가 각각 문서·사이트 설정·32개 협업 역할·플레이 파일·검증과 패키징 스크립트를 담습니다.
 - Classic이 포함된 전체 이력에서는 `classic-v1` 태그로 기존 작업을 복구할 수 있습니다. 고정 소스 웹페이지의 별도 복구 저장소에는 해당 게임 소스 트리 전체가 들어 있습니다. `checks/build-release.py`는 원래 배포 커밋이 없는 경우 공개 클래식 복구 저장소의 고정 커밋을 사용합니다.
 - 소스 전용 복제본에서 배포 자료를 만들 때는 비어 있는 새 출력 경로를 지정해 `python checks/build-release.py HEAD HEAD ../hunter-publish`를 실행합니다. `.openai/hosting.json`과 `out/`을 함께 게시하면 기존 버전과 개편 버전이 각각의 주소에서 열립니다. 각 버전 단독 배포 시에는 해당 버전의 정적 파일 폴더를 사용하세요. Python 3.12+와 Git, 클래식 소스가 없는 경우 네트워크가 필요합니다.
-- 독립 HTML은 `python checks/offline.py --dist dist --output ../hunter-rebirth.html`로 만들 수 있습니다.
+- 독립 HTML은 `python checks/offline.py --dist dist --output ../hunter-rebirth.html`로 만들 수 있습니다. 공개 배포용 빌드는 파일 크기 제한에 맞춰 Pillow로 독립 HTML에 포함된 이미지를 경량화합니다.
+- 배포 소스와 동일한 파일 트리가 공개 GitHub 커밋에 있으면 해당 커밋을 가져온 뒤 `--github-source <전체 커밋 ID>`를 배포 명령에 추가할 수 있습니다. 제출 안내는 그 고정 커밋으로 연결됩니다.
 
 ## 게임 데이터와 시스템별 변경
 

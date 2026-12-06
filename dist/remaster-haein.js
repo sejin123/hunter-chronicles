@@ -1,12 +1,12 @@
 import { after, watch, circle, strip, segment, endpoint, dashTo, targetsIn, living } from './remaster-core.js';
 
-function sweepFlight(run, skill, from, to, damage) {
+function sweepFlight(run, skill, from, to, damage, returning=false) {
   const flightTime = .15;
   const started = run.time;
   const hit = new Set();
   let previous = from;
-  run.addProjectile(from, to.x, to.y, 'haein');
-  run.skillEffect(skill, segment(from, to, 18), flightTime, true);
+  const angle=Math.atan2(to.y-from.y,to.x-from.x);
+  run.skillProjectile(skill, from, to, returning);
   // Sweep only the distance travelled this tick; each enemy can be cut once per leg.
   watch(run, flightTime + .1, () => {
     const t = Math.min(1, (run.time - started) / flightTime);
@@ -15,7 +15,7 @@ function sweepFlight(run, skill, from, to, damage) {
     for (const enemy of targetsIn(run, blade)) {
       if (hit.has(enemy.id)) continue;
       hit.add(enemy.id);
-      run.strike(skill, enemy, damage);
+      run.strike(skill, enemy, damage, angle);
     }
     previous = current;
     return t >= 1;
@@ -31,7 +31,7 @@ function returningCut(run, skill, aim, damage) {
   sweepFlight(run, skill, from, tip, damage * .8);
   after(run, .34, () => {
     const destination = { x: run.player.x, y: run.player.y };
-    sweepFlight(run, skill, tip, destination, damage * 1.05);
+    sweepFlight(run, skill, tip, destination, damage * 1.05, true);
   });
 }
 

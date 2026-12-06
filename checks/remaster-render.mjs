@@ -31,10 +31,11 @@ function recordingCanvas() {
     setTransform(...m) { state.m=m; },
     setLineDash(dash) { state.dash=[...dash]; },
     createRadialGradient() { return {addColorStop(){}}; },
+    createLinearGradient() { return {addColorStop(){}}; },
     drawImage(img,...args) { record('drawImage',[img.src || 'local-canvas',...args]); },
   };
   for (const name of ['beginPath','rect','clip','moveTo','lineTo','arc','ellipse',
-    'quadraticCurveTo','closePath','fill','stroke','fillText','strokeText','fillRect','strokeRect'])
+    'quadraticCurveTo','bezierCurveTo','closePath','fill','stroke','fillText','strokeText','fillRect','strokeRect'])
     methods[name]=(...args)=>record(name,args);
   const ctx = new Proxy(methods,{
     get(obj,key) { return Object.hasOwn(obj,key) ? obj[key] : state[key]; },
@@ -46,7 +47,12 @@ function recordingCanvas() {
 
 globalThis.document = {createElement:recordingCanvas};
 globalThis.window = {devicePixelRatio:1};
-globalThis.Image = class { complete=true; naturalWidth=704; naturalHeight=704; };
+// Keep fallback rendering covered even when the browser normally has the atlas.
+globalThis.Image = class {
+  get complete() { return !this.src?.includes('/atlasfx/'); }
+  naturalWidth=704;
+  naturalHeight=704;
+};
 
 const signatures = {jinwoo_q4:'jinwoo', haein_e2:'haein', yoonho_q3:'yoonho', jongin_r1:'jongin'};
 const actors = Object.values(signatures);

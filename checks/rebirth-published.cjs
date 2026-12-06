@@ -42,19 +42,27 @@ async function verifyPublished(gameUrl, expectedCommit) {
     }
     const report = new URL('submission.html',game);
     assert.equal((await page.goto(report.href)).status(),200);
-    const source = new URL('source/'+expectedCommit+'/',game);
-    await page.waitForFunction(url => document.getElementById('source')?.href === url, source.href);
-    assert.equal(await page.locator('#github').getAttribute('href'), 'https://github.com/sejin123/hunter-chronicles/commit/' + expectedCommit);
-    await page.locator('#results').getByText(/연속 플레이.*10분.*통과/).waitFor();
-    assert.equal((await page.goto(source.href)).status(),200);
-    assert.equal((await page.locator('code.hash').innerText()).trim(),expectedCommit);
-    const {release, refs, refStatus}=await page.evaluate(async ([gameMeta,gitInfo])=>{
-      const meta=await fetch(gameMeta),git=await fetch(gitInfo);
-      return {release:await meta.json(),refs:await git.text(),refStatus:git.status};
-    },[new URL('release.json',game).href,new URL('repo.git/info/refs',source).href]);
+    const metadata = await page.request.get(new URL('release.json',game).href);
+    assert.equal(metadata.status(),200);
+    const release = await metadata.json();
     assert.equal(release.source,expectedCommit);
-    assert.equal(refStatus,200);
-    assert(refs.includes(expectedCommit+'\trefs/heads/main'));
+    const source = new URL(release.sourceUrl,game);
+    const githubCommit=release.githubSource??expectedCommit;
+    await page.waitForFunction(url => document.getElementById('source')?.href === url, source.href);
+    assert.equal(await page.locator('#github').getAttribute('href'), 'https://github.com/sejin123/hunter-chronicles/commit/' + githubCommit);
+    await page.locator('#results').getByText(/연속 플레이.*10분.*통과/).waitFor();
+    if(release.githubSource){
+      assert.equal(source.href,'https://github.com/sejin123/hunter-chronicles/tree/'+githubCommit);
+      const commit=await page.request.get('https://api.github.com/repos/sejin123/hunter-chronicles/commits/'+githubCommit);
+      assert.equal(commit.status(),200);
+      assert.equal((await commit.json()).sha,githubCommit);
+    }else{
+      assert.equal((await page.goto(source.href)).status(),200);
+      assert.equal((await page.locator('code.hash').innerText()).trim(),expectedCommit);
+      const refs=await page.request.get(new URL('repo.git/info/refs',source).href);
+      assert.equal(refs.status(),200);
+      assert((await refs.text()).includes(expectedCommit+'\trefs/heads/main'));
+    }
     assert.equal(errors.length,0,JSON.stringify(errors));
     const route = await earlyResult({browser, url:game.href});
     console.log(JSON.stringify({classic:classic.href,game:game.href,source:source.href,errors:errors.length,

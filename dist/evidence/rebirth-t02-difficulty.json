@@ -1,0 +1,360 @@
+{
+  "rubric": "카드 3 · C18–C21",
+  "testedAt": "2026-12-06T15:06:19.114Z",
+  "scenario": {
+    "hunter": "jinwoo",
+    "chapter": 1,
+    "title": "이중 던전",
+    "mode": "story",
+    "difficulty": "NORMAL",
+    "profile": "매 시도 신규 성진우 저장 데이터 및 기본 장비·기술",
+    "seeds": [
+      37,
+      43,
+      79,
+      113,
+      173,
+      229,
+      311,
+      433,
+      577,
+      701
+    ],
+    "input": "같은 시드와 조작 규칙을 맞춘 자동 플레이. 초당 30회 입력하며 이동, 회피, Q/W/E, 포션을 사용한다."
+  },
+  "parameter": {
+    "key": "bossDamage",
+    "name": "보스 공격 피해 배율",
+    "before": 1,
+    "after": 1.2,
+    "afterUsesShippedDefault": true,
+    "adjacentChapterValue": 1
+  },
+  "scoring": "게임은 S/A/B 결과 등급을 표시한다. 처치 수는 별도 수치로 기록했다.",
+  "before": {
+    "count": 10,
+    "wins": 10,
+    "failures": 0,
+    "grades": {
+      "S": 3,
+      "A": 6,
+      "B": 1
+    },
+    "seconds": {
+      "min": 62.43,
+      "median": 63.65,
+      "max": 64.27
+    },
+    "damageTaken": {
+      "min": 0,
+      "median": 50.3,
+      "max": 87.9
+    },
+    "endHp": {
+      "min": 58.77,
+      "median": 74.8,
+      "max": 100
+    },
+    "kills": {
+      "min": 54,
+      "median": 70.5,
+      "max": 75
+    }
+  },
+  "after": {
+    "count": 10,
+    "wins": 10,
+    "failures": 0,
+    "grades": {
+      "S": 1,
+      "A": 8,
+      "B": 1
+    },
+    "seconds": {
+      "min": 62.43,
+      "median": 63.65,
+      "max": 64.27
+    },
+    "damageTaken": {
+      "min": 0,
+      "median": 57.86,
+      "max": 97.98
+    },
+    "endHp": {
+      "min": 58.14,
+      "median": 70.32,
+      "max": 100
+    },
+    "kills": {
+      "min": 54,
+      "median": 70.5,
+      "max": 75
+    }
+  },
+  "rows": [
+    {
+      "group": "before",
+      "seed": 37,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "A",
+      "kills": 71,
+      "seconds": 62.57,
+      "failureReason": null,
+      "damageTaken": 62.7,
+      "endHp": 67.3,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 37,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 71,
+      "seconds": 62.57,
+      "failureReason": null,
+      "damageTaken": 67.74,
+      "endHp": 62.26,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 43,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "S",
+      "kills": 70,
+      "seconds": 63.6,
+      "failureReason": null,
+      "damageTaken": 25.2,
+      "endHp": 74.8,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 43,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 70,
+      "seconds": 63.6,
+      "failureReason": null,
+      "damageTaken": 30.24,
+      "endHp": 69.76,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 79,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "A",
+      "kills": 71,
+      "seconds": 62.77,
+      "failureReason": null,
+      "damageTaken": 29.13,
+      "endHp": 70.88,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 79,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 71,
+      "seconds": 62.77,
+      "failureReason": null,
+      "damageTaken": 29.13,
+      "endHp": 70.88,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 113,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "A",
+      "kills": 72,
+      "seconds": 64.2,
+      "failureReason": null,
+      "damageTaken": 71.23,
+      "endHp": 58.77,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 113,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 72,
+      "seconds": 64.2,
+      "failureReason": null,
+      "damageTaken": 76.27,
+      "endHp": 83.73,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 173,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "A",
+      "kills": 68,
+      "seconds": 64.07,
+      "failureReason": null,
+      "damageTaken": 66.83,
+      "endHp": 63.17,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 173,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 68,
+      "seconds": 64.07,
+      "failureReason": null,
+      "damageTaken": 71.86,
+      "endHp": 58.14,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 229,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "B",
+      "kills": 72,
+      "seconds": 62.43,
+      "failureReason": null,
+      "damageTaken": 87.9,
+      "endHp": 81.2,
+      "maxHp": 107
+    },
+    {
+      "group": "after",
+      "seed": 229,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "B",
+      "kills": 72,
+      "seconds": 62.43,
+      "failureReason": null,
+      "damageTaken": 97.98,
+      "endHp": 71.12,
+      "maxHp": 107
+    },
+    {
+      "group": "before",
+      "seed": 311,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "S",
+      "kills": 65,
+      "seconds": 62.9,
+      "failureReason": null,
+      "damageTaken": 25.2,
+      "endHp": 74.8,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 311,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 65,
+      "seconds": 62.9,
+      "failureReason": null,
+      "damageTaken": 30.24,
+      "endHp": 69.76,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 433,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "A",
+      "kills": 68,
+      "seconds": 63.7,
+      "failureReason": null,
+      "damageTaken": 50.4,
+      "endHp": 79.6,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 433,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 68,
+      "seconds": 63.7,
+      "failureReason": null,
+      "damageTaken": 60.48,
+      "endHp": 69.52,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 577,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "A",
+      "kills": 75,
+      "seconds": 64.27,
+      "failureReason": null,
+      "damageTaken": 50.2,
+      "endHp": 79.8,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 577,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "A",
+      "kills": 75,
+      "seconds": 64.27,
+      "failureReason": null,
+      "damageTaken": 55.24,
+      "endHp": 74.76,
+      "maxHp": 100
+    },
+    {
+      "group": "before",
+      "seed": 701,
+      "bossDamage": 1,
+      "won": true,
+      "grade": "S",
+      "kills": 54,
+      "seconds": 63.93,
+      "failureReason": null,
+      "damageTaken": 0,
+      "endHp": 100,
+      "maxHp": 100
+    },
+    {
+      "group": "after",
+      "seed": 701,
+      "bossDamage": 1.2,
+      "won": true,
+      "grade": "S",
+      "kills": 54,
+      "seconds": 63.93,
+      "failureReason": null,
+      "damageTaken": 0,
+      "endHp": 100,
+      "maxHp": 100
+    }
+  ],
+  "selection": {
+    "value": 1.2,
+    "rationale": "누적 피격 중앙값이 50.30에서 57.86로 높아졌다. 두 조건 모두 10/10회 클리어했고 플레이 시간 중앙값은 63.65초로 같았다. 조정 후 가장 낮은 종료 체력은 58.14였다."
+  }
+}

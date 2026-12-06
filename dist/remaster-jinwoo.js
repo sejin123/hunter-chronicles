@@ -60,7 +60,8 @@ export const jinwooSpells={
     const enemy=targetOf(run,aim,s.castRange);
     if(!enemy||!run.storedShadows.has('beru'))return;
     const targetId=enemy.id;
-    effect(run,s,circle(enemy.x,enemy.y,enemy.r+10),.35,true);
+    const tell=effect(run,s,circle(enemy.x,enemy.y,enemy.r+10),.35,true);
+    tell.followTarget={unit:enemy,id:targetId};
     after(run,.35,()=>{
       if(!living(run,enemy)||enemy.id!==targetId)return;
       const {x,y}=enemy,ordinary=!enemy.elite&&!enemy.boss;
@@ -142,6 +143,7 @@ export function incomingJinwoo(run,source){
 export function modifyJinwooDamage(run,s,e,amount){
   if(s?.slot!=='q'||!living(run,e)||!(run.remaster.jinwooRiposteUntil>run.time))return amount;
   delete run.remaster.jinwooRiposteUntil;
+  if(run.hitContext)run.hitContext.riposte=true;
   return amount*1.65;
 }
 export function dodgeJinwoo(run){

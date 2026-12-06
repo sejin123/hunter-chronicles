@@ -1,0 +1,66 @@
+{
+  "status": "pass",
+  "verificationDate": "2026-12-07",
+  "browser": "Chromium",
+  "browserErrors": 0,
+  "checks": {
+    "C22": {
+      "status": "pass",
+      "route": "작전 본부 → 출격 → 이동 및 Q → 일시정지 → 재시작",
+      "newRunIdentifier": true,
+      "positionAndResourcesReset": true,
+      "elapsedSeconds": 0.117,
+      "startingHealth": 100,
+      "activeCooldowns": 0,
+      "kills": 0,
+      "recordedInputs": 0
+    },
+    "C23": {
+      "status": "pass",
+      "hunterSelectionPersisted": true,
+      "persistentProfileFieldsCompared": 32,
+      "resumedChapter": 2,
+      "settingsPersisted": ["음소거", "움직임 줄이기", "전투 파티클", "효과음 음량", "Q 단축키"]
+    },
+    "C24": {
+      "status": "pass",
+      "defaultsOnAbsentSave": true,
+      "defaultsOnEmptyWhitespaceOrNullSave": true
+    },
+    "C25": {
+      "status": "pass",
+      "recoversValidBackupWhenPrimaryIsDamaged": true,
+      "defaultsWhenNoUsableRecordExists": true,
+      "arrayProfileRejected": true
+    },
+    "C26": {
+      "status": "pass",
+      "effect": "Q 기술 시전 효과음",
+      "successfulCastSounds": 1,
+      "movementCastSounds": 0,
+      "cooldownAttemptCastSounds": 0
+    },
+    "C27": {
+      "status": "pass",
+      "activeSourcesBeforeMute": 3,
+      "activeSourcesImmediatelyAfterMute": 0,
+      "masterGainImmediatelyAfterMute": 0,
+      "mutedDodgeSounds": 0,
+      "reducedMotionAppliedToSameRun": true
+    },
+    "C28": {
+      "status": "pass",
+      "gameVisibleEmailsPhonesOrPersonalFields": 0,
+      "submissionVisibleEmailsPhonesOrPersonalFields": 0,
+      "publicRepositoryAttributionLinkPresent": true
+    },
+    "C29": {
+      "status": "pass",
+      "textFilesScanned": 1170,
+      "textBytesScanned": 67530682,
+      "scope": ["public game and report", "assembled deployment", "evidence", "source text available in deployment"],
+      "commonPlaintextCredentialPatternMatches": 0,
+      "absoluteLocalHomePathMatches": 0
+    }
+  }
+}
