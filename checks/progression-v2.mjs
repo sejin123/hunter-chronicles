@@ -27,7 +27,7 @@ assert.equal(empty.version,2);
 assert.equal(Object.keys(empty.profiles).length,4);
 for(const [hunter,p] of Object.entries(empty.profiles)){
   const model=hubModel(p);
-  assert.equal(model.sections.skills.length,hunter==='jinwoo'?37:36);
+  assert.equal(model.sections.skills.length,hunter==='jinwoo'?42:41);
   assert.equal(model.sections.skills.some(c=>c.id==='passive_command'),hunter==='jinwoo');
   assert.equal(model.sections.equipment.length,1);
   assert.equal(model.sections.talents.length,6);
@@ -240,7 +240,7 @@ delete old.profiles.jinwoo.pendingTraining;
 ledgerStore.setItem(SAVE_KEY,JSON.stringify(old));
 assert.deepEqual(readSave(ledgerStore).profiles.jinwoo.pendingTraining,[]);
 console.log('PASS: interrupted choices, payout multi-level claims, skip, fallback, replay, restart and pre-ledger migration.');
-console.log('PASS: 4 independent profiles, 100-skill catalogue, migration/recovery, persisted story growth, idempotent settlement, gear, quests, advancement, talents, exclusive army, slots, evolution and cross-tab conflict handling.');
+console.log('PASS: 4 independent profiles, 120-skill catalogue, migration/recovery, persisted story growth, idempotent settlement, gear, quests, advancement, talents, exclusive army, slots, evolution and cross-tab conflict handling.');
 
 // One-time first-clear acceleration is smaller only in chapter one.
 // A clean training clear now introduces three decisions (previously six).

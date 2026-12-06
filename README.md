@@ -20,7 +20,7 @@
 | --- | --- |
 | `dist/app.js`, `index.html`, `rebirth.css` | 본부·출격·입력·정지·강화 선택·임무 결산 연결 |
 | `dist/progression.js`, `rpg-data.js` | 영구 XP, 레벨, 직업 분기와 각성, 특성, 장비·강화·판매·분해, 그림자 편성·퀘스트·개인 기록 |
-| `dist/skills.js`, `adventure-run.js` | 100개 기본 기술·패시브, QWER와 자동 공격·자원·상태 이상, 6개 조합 진화, 강화 3택 |
+| `dist/skills.js`, `adventure-run.js` | 수동 기술 80종과 자동 기술 24종·패시브 16종, QWER·자원·상태 이상, 6개 조합 진화, 강화 3택 |
 | `dist/engine.js`, `enemy-tactics.js`, `gates.js` | 고정 시간 간격 전투, 보스 체력 구간과 예고, 일반 적의 아홉 가지 역할, 네 난이도와 16개 게이트 선택지 |
 | `dist/hub.js`, `battle-ui.js` 및 CSS | 본부의 정비·게이트·설정, 전장 바깥의 방향·체력·자원·쿨타임 HUD, 터치 조작 |
 | `dist/renderer.js`, `audio.js` | 캐릭터별 색·오라·컷인·타격 이펙트, 장면별 합성 음악과 이벤트 효과음 |

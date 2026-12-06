@@ -49,7 +49,7 @@ const CHIMES = {
 };
 
 const EFFECT_COOLDOWNS = {
-  attack: .18, hit: .105, lightHit:.29, finishHit:.32, dashTrail:.22, guarded:.35, hurt: .16, dodge: .13, skill: .24, summon: .28,
+  parryContact: .16, meteorLand: .25, attack: .18, hit: .105, lightHit:.29, finishHit:.32, dashTrail:.22, guarded:.35, hurt: .16, dodge: .13, skill: .24, summon: .28,
   critical:.17, kill:.17, bossKill:.65, ultimate:.48, perfectDodge:.25, promotion:1, gear:.25, legendary:.65, extract:.35, bossPhase:.4,
   warning: .32, select: .12, upgrade: .28, victory: 1, defeat: 1, stage: .65, boss: .75,
 };
@@ -271,6 +271,7 @@ export class GameAudio {
     let eventType = event;
     if (event && typeof event === 'object') {
       eventType = event.type === 'result' ? (event.won ? 'victory' : 'defeat') : event.type;
+      if (eventType === 'counter' && event.id === 'haein_e2') eventType='parryContact';
       if (eventType === 'kill' && event.boss) eventType = 'bossKill';
       if (eventType === 'hit') {
         if (!(event.damage>0)) return;
@@ -308,6 +309,16 @@ export class GameAudio {
         noise(dash?.11:.042, dash?.12:.065, filter);
         break;
       }
+      case 'parryContact':
+        tone(88,93,0,.060,.15,'sine');
+        tone(80,72,.045,.15,.12,'triangle');
+        noise(.06,.10,4100);
+        break;
+      case 'meteorLand':
+        tone(40,24,0,.32,.26,'sine');
+        noise(.16,.21,760);
+        noise(.065,.08,2200,.07);
+        break;
       case 'guarded':
         tone(73,58,0,.08,.075,'triangle');
         break;
@@ -334,6 +345,26 @@ export class GameAudio {
       case 'skill':
       case 'ultimate': {
         const key = typeof hunter === 'number' ? HUNTERS[hunter] : hunter;
+        if (event.id === 'jinwoo_q4') {
+          noise(.065,.13,4200);
+          tone(60,43,.055,.14,.14,'triangle');
+          break;
+        }
+        if (event.id === 'haein_e2') {
+          tone(79,81,0,.085,.12,'sine');
+          break;
+        }
+        if (event.id === 'yoonho_q3') {
+          tone(42,28,0,.17,.22,'sine');
+          noise(.10,.17,680);
+          noise(.08,.09,1450,.065);
+          break;
+        }
+        if (event.id === 'jongin_r1') {
+          tone(64,42,0,.36,.18,'triangle');
+          noise(.27,.13,1640);
+          break;
+        }
         const phrase = Object.hasOwn(SKILLS, key) ? SKILLS[key] : SKILLS.jinwoo;
         phrase.forEach(([note, end, delay, length, wave], index) => {
           const detune = event.key === 'w' ? 3 : event.key === 'e' ? -4 : 0;

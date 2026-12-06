@@ -101,6 +101,7 @@ def adapt_module(file, known_modules):
 
 def pack(dist, output):
     html = (dist / "index.html").read_text(encoding="utf-8")
+    html = html.replace('<a class="practice-link" href="./practice.html">스킬 연습장</a>', "")
     module_files = sorted(dist.glob("*.js"))
     names = {file.name for file in module_files}
     modules = {

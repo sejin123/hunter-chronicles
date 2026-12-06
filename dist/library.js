@@ -1,6 +1,7 @@
 import { ART, CHAPTERS, FREE_GATE, HUNTERS } from './data.js';
 import { buildEncounter } from './gates.js';
 import { DEFAULT_BINDINGS, keyLabel, missionKeys } from './hub.js';
+import { SKILLS, SKILL_BY_ID, canLearnSkill } from './skills.js';
 
 const TITLES = {
   campaign: '캠페인',
@@ -55,6 +56,75 @@ function entryImage(src, className) {
   image.loading = 'lazy';
   image.decoding = 'async';
   return image;
+}
+
+const SKILL_SLOTS = ['q', 'w', 'e', 'r'];
+const BATTLE_SCENES = new Set(['jinwoo_q4', 'haein_e2', 'yoonho_q3', 'jongin_r1']);
+
+function skillImage(skill, scene = false) {
+  const path = 'art/skill-art/' + skill.id + (scene ? '-scene' : '') + '.webp';
+  const image = entryImage(path, 'skill-art-image');
+  image.alt = HUNTERS[skill.hunter].name + ' · ' + skill.name + (scene ? ' 전투 장면' : ' 스킬 원화');
+  return image;
+}
+
+function openSkillArt(skill, opener) {
+  const dialog = element('dialog', 'skill-art-viewer');
+  dialog.setAttribute('aria-labelledby', 'skillArtTitle');
+  const heading = element('header', 'skill-art-head');
+  const copy = element('div');
+  const title = element('h2', '', skill.name);
+  title.id = 'skillArtTitle';
+  copy.append(element('small', '', HUNTERS[skill.hunter].name + ' · ' + skill.slot.toUpperCase()), title);
+  const close = button('skill-art-close', '닫기');
+  close.addEventListener('click', () => dialog.close());
+  heading.append(copy, close);
+  const figure = element('figure', 'skill-art-figure');
+  const sceneSwitch = element('div', 'skill-art-switch');
+  const modes = [];
+  function show(scene) {
+    const image = skillImage(skill, scene);
+    image.loading = 'eager';
+    figure.replaceChildren(image);
+    for (const [control, value] of modes) control.setAttribute('aria-pressed', String(value === scene));
+  }
+  const hasScene = BATTLE_SCENES.has(skill.id);
+  dialog.append(heading);
+  if (hasScene) {
+    sceneSwitch.setAttribute('role', 'group');
+    sceneSwitch.setAttribute('aria-label', '원화 종류');
+    for (const [label, scene] of [['스킬 원화', false], ['전투 장면', true]]) {
+      const control = button('skill-art-choice', label);
+      control.addEventListener('click', () => show(scene));
+      sceneSwitch.append(control);
+      modes.push([control, scene]);
+    }
+    dialog.append(sceneSwitch);
+  }
+  show(hasScene);
+  dialog.append(figure, element('p', 'skill-art-description', skill.description));
+  if (location.protocol !== 'file:' && typeof hunterOfflineAsset !== 'function') {
+    const practice = element('a','practice-link','연습장에서 시전');
+    practice.href = './practice.html#' + skill.id;
+    dialog.append(practice);
+  }
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  }, { once: true });
+  dialog.showModal();
+  close.focus({ preventScroll: true });
+}
+
+// The equipment panel uses the same viewer without loading art until requested.
+export function skillArtButton(id) {
+  const skill = SKILL_BY_ID[id];
+  if (!skill || !SKILL_SLOTS.includes(skill.slot)) return null;
+  const control = button('skill-art-trigger', BATTLE_SCENES.has(id) ? '원화 · 전투 장면 보기' : '스킬 원화 보기');
+  control.setAttribute('aria-haspopup', 'dialog');
+  control.addEventListener('click', () => openSkillArt(skill, control));
+  return control;
 }
 
 function chapterCover(chapter) {
@@ -155,7 +225,7 @@ function archiveUse(asset) {
 
 let selectedCategory = 'hunters';
 
-function renderArchive(body) {
+function renderArchive(body, options) {
   const tabs = element('div', 'library-category-list');
   tabs.setAttribute('role', 'group');
   tabs.setAttribute('aria-label', '에셋 분류');
@@ -163,14 +233,68 @@ function renderArchive(body) {
   summary.setAttribute('aria-live', 'polite');
   const gallery = element('ul', 'library-gallery');
   const categoryButtons = new Map();
+  const skills = SKILLS.filter(skill => SKILL_SLOTS.includes(skill.slot));
+  const hunterFilters = element('div', 'skill-art-hunters');
+  hunterFilters.setAttribute('role', 'group');
+  hunterFilters.setAttribute('aria-label', '스킬 원화 헌터');
+  let selectedHunter = HUNTERS[options.hunter]?.id || Object.keys(HUNTERS)[0];
+
+  function showSkills() {
+    const hunterSkills = skills.filter(skill => skill.hunter === selectedHunter);
+    const profile = options.save?.profiles?.[selectedHunter];
+    summary.textContent = HUNTERS[selectedHunter].name + ' · ' + hunterSkills.length + '개 / 스킬 원화 전체 ' + skills.length + '개';
+    for (const control of hunterFilters.children) {
+      control.setAttribute('aria-pressed', String(control.dataset.artHunter === selectedHunter));
+    }
+    const cards = hunterSkills.map(skill => {
+      const item = element('li', 'library-asset');
+      const card = button('skill-art-card');
+      card.setAttribute('aria-haspopup', 'dialog');
+      card.setAttribute('aria-label', skill.slot.toUpperCase() + ' · ' + skill.name + ' 크게 보기');
+      const image = skillImage(skill);
+      image.alt = '';
+      image.width = image.height = 320;
+      const caption = element('span', 'library-asset-caption');
+      const meta = element('span', 'library-asset-meta');
+      let state = '';
+      if (profile) {
+        if (profile.loadout?.[skill.slot] === skill.id) state = '장착 중';
+        else if (profile.skillLevels?.[skill.id]) state = '보유';
+        else state = canLearnSkill(skill, profile) ? '미습득' : '잠김';
+      }
+      meta.textContent = [skill.slot.toUpperCase(), state, BATTLE_SCENES.has(skill.id) ? '전투 장면' : ''].filter(Boolean).join(' · ');
+      caption.append(meta, element('strong', 'library-asset-name', skill.name));
+      card.append(image, caption);
+      card.addEventListener('click', () => openSkillArt(skill, card));
+      item.append(card);
+      return item;
+    });
+    gallery.replaceChildren(...cards);
+  }
+
+  for (const record of Object.values(HUNTERS)) {
+    const control = button('library-category', record.name);
+    control.dataset.artHunter = record.id;
+    control.addEventListener('click', () => {
+      selectedHunter = record.id;
+      showSkills();
+    });
+    hunterFilters.append(control);
+  }
 
   function showCategory(category) {
     selectedCategory = category;
-    const assets = ASSET_GROUPS.get(category);
-    summary.textContent = `${CATEGORIES[category]} ${assets.length}개 · 전체 ${ART.length}개`;
     for (const [key, control] of categoryButtons) {
       control.setAttribute('aria-pressed', String(key === category));
     }
+    hunterFilters.hidden = category !== 'skillArt';
+    body.scrollTop = 0;
+    if (category === 'skillArt') {
+      showSkills();
+      return;
+    }
+    const assets = ASSET_GROUPS.get(category);
+    summary.textContent = `${CATEGORIES[category]} ${assets.length}개 · 전체 ${ART.length}개`;
     const cards = assets.map(asset => {
       const card=element('li','library-asset');
       card.tabIndex=0;
@@ -188,9 +312,12 @@ function renderArchive(body) {
       return card;
     });
     gallery.replaceChildren(...cards);
-    body.scrollTop = 0;
   }
 
+  const artControl = button('library-category', '스킬 원화 ' + skills.length);
+  artControl.addEventListener('click', () => showCategory('skillArt'));
+  tabs.append(artControl);
+  categoryButtons.set('skillArt', artControl);
   for (const [key, label] of Object.entries(CATEGORIES)) {
     const items = ASSET_GROUPS.get(key);
     if (!items.length) continue;
@@ -199,7 +326,7 @@ function renderArchive(body) {
     tabs.append(control);
     categoryButtons.set(key, control);
   }
-  body.append(tabs, summary, gallery);
+  body.append(tabs, hunterFilters, summary, gallery);
   showCategory(selectedCategory);
 }
 
@@ -293,7 +420,7 @@ export function openPanel(kind, options = {}) {
 
   const render = {
     campaign: () => renderCampaign(body, dialog, options),
-    archive: () => renderArchive(body),
+    archive: () => renderArchive(body, options),
     guide: () => renderGuide(body, options),
     settings: () => renderSettings(body, dialog, options),
   };

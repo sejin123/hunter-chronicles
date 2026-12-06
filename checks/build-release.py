@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 CLASSIC = "57ab4a28a6e4e0a255c7fd944f834874138a79b2"
+PRIOR_REBIRTH = "f17894eb43313c4718de947a188f9b4d7ceec1c3"
 CLASSIC_SOURCE = "57537ba6220cad6020b41bc7062bfe52a49e740c"
 ORIGIN = "https://hunter-chronicle-gate-records.agreeablecoast3.chatgpt.site"
 CLASSIC_GIT = f"{ORIGIN}/source/{CLASSIC_SOURCE}/repo.git/"
@@ -77,6 +78,13 @@ def build(revision, source_revision, output_parent, retained, retained_base=None
                 subprocess.run([sys.executable, str(tools/"package-source.py"), commit,
                                 "--repo", str(ROOT), "--output", str(new/"source")], check=True)
         subprocess.run([sys.executable,str(tools/"offline.py"),"--dist",str(new),"--output",str(new/"offline/hunter-rebirth.html")],check=True)
+        if subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", PRIOR_REBIRTH+"^{commit}"],
+                          stderr=subprocess.DEVNULL).returncode == 0:
+            prior = staging / "prior"
+            prior.mkdir()
+            export(ROOT, PRIOR_REBIRTH, prior, "dist", "checks/offline.py")
+            subprocess.run([sys.executable, str(prior/"checks/offline.py"), "--dist", str(prior/"dist"),
+                            "--output", str(new/"previous/hunter-rebirth-v7.html")], check=True)
         report = new / "submission.html"
         report_html = report.read_text(encoding="utf-8")
         report_html = report_html.replace('id="source" href="./source/"',

@@ -1,3 +1,4 @@
+import { skillArtButton } from './library.js';
 import { ART, CHAPTERS, HUNTERS } from './data.js';
 import { DIFFICULTIES, GATES, recommendedForChapter, buildEncounter } from './gates.js';
 import { hubModel, slotsUnlocked } from './progression.js';
@@ -399,6 +400,8 @@ export function openHub(tab, options) {
     const skill=describeSkill(id,Math.max(1,level),evolved,profile);
     const next=level>0&&level<skill.maxLevel?describeSkill(id,level+1,evolved,profile):null;
     const section=el('div','hc-skill-details');
+    const art=skillArtButton(id);
+    if(art)section.append(art);
     const fields=el('dl','hc-detail-grid');
     if(skill.slot==='passive'){
       fields.append(metric('적용 조건','패시브 슬롯에 장착'),

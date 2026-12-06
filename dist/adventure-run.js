@@ -3,6 +3,13 @@ import {SKILLS,SKILL_BY_ID,describeSkill,getStarterLoadout,canLearnSkill,canEvol
 import {xpNeeded} from './progression.js';
 import {SHADOWS,LEVEL_CAP} from './rpg-data.js';
 
+import {stageState,tickTasks,targetOf} from './remaster-core.js';
+import {jinwooSpells,updateJinwoo,incomingJinwoo,dodgeJinwoo,modifyJinwooDamage,interceptJinwoo,jinwooDecoyTarget} from './remaster-jinwoo.js';
+import {haeinSpells} from './remaster-haein.js';
+import {yoonhoSpells} from './remaster-yoonho.js';
+import {jonginSpells,reflectRanged} from './remaster-jongin.js';
+
+const remasterCasts={...jinwooSpells,...haeinSpells,...yoonhoSpells,...jonginSpells};
 const MANUAL = ['q','w','e','r'];
 const clamp=(v,low,high)=>Math.max(low,Math.min(high,v));
 const circle=(x,y,r)=>({shape:'circle',x,y,r,length:r,width:r*2,angle:0,arc:Math.PI*2});
@@ -39,6 +46,10 @@ export class AdventureRun extends Run {
     this.cooldowns={q:0,w:0,e:0,r:0};
     this.autoCooldowns={};
     this.delayed=[];
+    this.remaster=null;
+    stageState(this);
+    this.counterSkill=null;
+    this.incomingSource=null;
     this.buffs={shield:0,shieldUntil:0,hasteUntil:0,counterUntil:0,ambushUntil:0};
     this.aimMode='auto';
     this.lastMove={x:1,y:0};
@@ -98,8 +109,15 @@ export class AdventureRun extends Run {
     const cost=skillResourceCost(skill,p.maxResource,this.passive('mana'),SHADOWS[this.shadows[0]?.kind]?.cost);
     const blockedReason=remaining>0?'재사용까지 '+Math.ceil(remaining)+'초':p.resource<cost?p.resourceName+' '+cost+' 필요':
       p.dodging>0?'회피 중':skill.pattern==='swap'&&!this.swapTarget?'교환할 편성 그림자가 사거리 안에 없습니다':
-      ['command','legion'].includes(skill.pattern)&&!this.storedShadows.size?'본부에서 그림자를 편성하세요':'';
+      skill.id==='jinwoo_r5'&&!this.storedShadows.has('beru')?'본부에서 베르를 편성하세요':
+      ['command','legion'].includes(skill.pattern)&&!this.storedShadows.size?'본부에서 그림자를 편성하세요':
+      this.missingMarkedTarget(skill)?'사거리 안에 지정할 적이 없습니다':'';
     return {...skill,key,cost,remaining,blockedReason,ready:this.status==='running'&&!blockedReason};
+  }
+  missingMarkedTarget(skill){
+    if(skill.id!=='jinwoo_r4'&&skill.id!=='jinwoo_r5')return false;
+    const angle=Math.atan2(this.lastMove.y,this.lastMove.x);
+    return !(this.aimMode==='direction'?targetOf(this,{angle},skill.castRange):this.selectEnemy(this.player,skill.castRange));
   }
   equipReward(id){
     const skill=SKILL_BY_ID[id];
@@ -197,6 +215,7 @@ export class AdventureRun extends Run {
     this.metrics.casts[name]++;
     if(name==='r'){this.metrics.ultimates++;p.invulnerable=Math.max(p.invulnerable,.55);}
     const aim=this.aim(s);
+    Object.assign(s,{castX:p.x,castY:p.y,castAngle:aim.angle,castTargetX:aim.x,castTargetY:aim.y});
     p.attackAngle=aim.angle;
     p.attacking=.25;
     this.emit(name==='r'?'ultimate':'skill',{key:name,id:s.id,name:s.name,pattern:s.pattern,x:p.x,y:p.y,targetX:aim.x,targetY:aim.y,angle:aim.angle});
@@ -210,6 +229,8 @@ export class AdventureRun extends Run {
   cast(s,aim) {
     const p=this.player;
     const radius=s.radius,damage=s.coefficient*p.attack*(p.transformed>0?1.25:1);
+    const remastered=remasterCasts[s.id];
+    if(remastered){stageState(this);remastered(this,s,aim,damage);return;}
     const origin=circle(p.x,p.y,s.castRange*.7);
     const target=circle(aim.x,aim.y,radius);
     const line=strip(p.x,p.y,aim.angle,s.length,s.width);
@@ -275,7 +296,7 @@ export class AdventureRun extends Run {
       case 'guard':case 'counter':
         this.buffs.shield=Math.max(this.buffs.shield,p.maxHp*(s.pattern==='guard'?.21:.12));
         this.buffs.shieldUntil=this.time+s.duration;
-        if(s.pattern==='counter')this.buffs.counterUntil=this.buffs.shieldUntil;
+        if(s.pattern==='counter'){this.buffs.counterUntil=this.buffs.shieldUntil;this.counterSkill=s;}
         display(origin);break;
       case 'haste':this.buffs.hasteUntil=this.time+s.duration;this.applyPassives();display(origin);break;
       case 'transform':p.transformed=Math.max(p.transformed,s.duration);impact(origin);break;
@@ -333,17 +354,25 @@ export class AdventureRun extends Run {
   }
   skillEffect(s,shape,duration,windup=false,finale=false){
     const effect=this.addEffect(shape,'skill',duration,'vfx/'+s.animation+'.webp');
-    Object.assign(effect,{skillId:s.id,slot:s.slot,pattern:s.pattern,source:s.slot==='auto'?'auto':'manual',windup,finale});
+    Object.assign(effect,{skillId:s.id,slot:s.slot,pattern:s.pattern,source:s.slot==='auto'?'auto':'manual',windup,finale,
+      originX:s.castX??this.player.x,originY:s.castY??this.player.y,
+      targetX:s.castTargetX??shape.x,targetY:s.castTargetY??shape.y,castAngle:s.castAngle??shape.angle});
     return effect;
   }
   addEffect(shape,type,duration,sprite){
     const effect=super.addEffect(shape,type,duration,sprite);
     // Pooled effects retain their record. Clear optional skill-specific fields on every acquisition.
-    Object.assign(effect,{skillId:null,slot:null,pattern:null,source:type==='shadow'?'shadow':'basic',windup:false,finale:false});
+    Object.assign(effect,{skillId:null,slot:null,pattern:null,source:type==='shadow'?'shadow':'basic',windup:false,finale:false,
+      counter:false,echo:false,originX:null,originY:null,targetX:null,targetY:null,castAngle:null,hitX:null,hitY:null,hitRadius:null});
     return effect;
   }
   impact(s,shape,damage,finale=false) {
-    this.skillEffect(s,shape,.26,false,finale);
+    const effect=this.skillEffect(s,shape,.26,false,finale);
+    if(s.id==='jongin_r1'){
+      effect.echo=!!s.meteorLanded;
+      if(!s.meteorLanded)this.emit('meteorLand',{x:shape.x,y:shape.y});
+      s.meteorLanded=true;
+    }
     const cap=s.slot==='r'?100:s.pattern==='bolt'&&!s.pierce?1:4+s.count+(s.pierce?5:0);
     // Base areaHit owns strip/cone/radius collision and emits hit events. Apply
     // status to the hit recipients only, rather than retesting a different shape.
@@ -356,7 +385,10 @@ export class AdventureRun extends Run {
     const hit=enemy=>{
       const hp=enemy.hp;
       this.damageEnemy(enemy,damage);
-      if(enemy.hp<hp)this.afterStrike(s,enemy,hp-enemy.hp);
+      if(enemy.hp<hp){
+        if(effect.hitX==null){effect.hitX=enemy.x;effect.hitY=enemy.y;effect.hitRadius=enemy.r;}
+        this.afterStrike(s,enemy,hp-enemy.hp);
+      }
     };
     try{
       let n=0;
@@ -396,6 +428,13 @@ export class AdventureRun extends Run {
   updateEffects(dt) {
     super.updateEffects(dt);
     if (!this.adventureReady) return;
+    const state=stageState(this);
+    if(state.focus){
+      if(state.focus.until>=this.time)state.focus.valid();
+      else delete state.focus;
+    }
+    tickTasks(this);
+    if(this.hunter==='jinwoo')updateJinwoo(this,dt);
     for (const key of MANUAL) this.cooldowns[key]=Math.max(0,this.cooldowns[key]-dt);
     const tasks=this.delayed;
     this.delayed=[];
@@ -458,6 +497,8 @@ export class AdventureRun extends Run {
 
   damageEnemy(enemy,amount) {
     if (!this.adventureReady || enemy.hp<=0 || enemy.invincible) return super.damageEnemy(enemy,amount);
+    if(this.hunter==='jinwoo'&&this.hitContext?.skill?.slot==='q')
+      amount=modifyJinwooDamage(this,this.hitContext.skill,enemy,amount);
     const before=enemy.hp,p=this.player,c=this.profile.combat||{};
     const critical=!this.dealingDot && this.random()*100<Math.min(85,(c.crit??4)+4*this.passive('critical'));
     let damage=amount*(enemy.exposedUntil>this.time?1.22:1);
@@ -559,9 +600,29 @@ export class AdventureRun extends Run {
     for (const {e,x,y} of rooted) {e.x=x;e.y=y;e.vx=0;e.vy=0;}
   }
 
+  remasterDecoyTarget(enemy){
+    return this.adventureReady&&this.hunter==='jinwoo'?jinwooDecoyTarget(this,enemy):null;
+  }
+
+  interceptWarning(enemy,warning){
+    if(!this.adventureReady)return false;
+    stageState(this);
+    if(this.hunter==='jinwoo')return interceptJinwoo(this,enemy,warning);
+    if(this.hunter==='jongin')reflectRanged(this,enemy,warning);
+    return false;
+  }
+
+  takeEncounterHit(amount,source){
+    const prior=this.incomingSource;
+    this.incomingSource=source;
+    try{return super.takeEncounterHit(amount,source);}
+    finally{this.incomingSource=prior;}
+  }
+
   hurtPlayer(amount) {
     if (!this.adventureReady) return super.hurtPlayer(amount);
     const p=this.player;
+    if(this.hunter==='jinwoo'&&this.incomingSource&&incomingJinwoo(this,this.incomingSource,amount))return false;
     if (p.invulnerable>0) {
       if (p.dodging>0 && this.perfectDodgeUntil<=this.time) {
         this.perfectDodgeUntil=this.time+.5;
@@ -577,8 +638,22 @@ export class AdventureRun extends Run {
     if (this.buffs.counterUntil>this.time) {
       this.buffs.counterUntil=0;
       p.invulnerable=.25;
-      this.areaHit(circle(p.x,p.y,115),p.attack*2,8);
-      this.emit('counter',{x:p.x,y:p.y});
+      const zone=circle(p.x,p.y,115),source=this.incomingSource?.enemy;
+      const target=source&&inShape(zone,source)&&!source.invincible&&source.hp>0?source:
+        this.enemies.find(e=>e.hp>0&&!e.invincible&&inShape(zone,e))||source;
+      const counter=this.counterSkill;
+      let hitPoint=null;
+      if(counter?.id==='haein_e2'){
+        const effect=this.skillEffect(counter,zone,.32,false,true);
+        const x=target?.x??p.x+Math.cos(counter.castAngle??0)*26;
+        const y=target?.y??p.y+Math.sin(counter.castAngle??0)*26;
+        hitPoint={x,y};
+        Object.assign(effect,{counter:true,originX:p.x,originY:p.y,targetX:x,targetY:y,
+          hitX:x,hitY:y,hitRadius:target?.r??null,angle:Math.atan2(y-p.y,x-p.x),castAngle:Math.atan2(y-p.y,x-p.x)});
+      }
+      this.areaHit(zone,p.attack*2,8);
+      this.emit('counter',{id:counter?.id,x:hitPoint?.x??p.x,y:hitPoint?.y??p.y});
+      this.counterSkill=null;
       return false;
     }
     if (this.buffs.shield>0) {
@@ -591,6 +666,7 @@ export class AdventureRun extends Run {
 
   dodge() {
     if (!super.dodge()) return false;
+    if(this.adventureReady&&this.hunter==='jinwoo')dodgeJinwoo(this);
     if (this.passive('phantom')) this.buffs.ambushUntil=this.time+2;
     if (this.evolutions.has('passive_dodge')&&this.passive('dodge')) {
       const shape=circle(this.player.x,this.player.y,105);

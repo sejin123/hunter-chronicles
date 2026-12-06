@@ -955,7 +955,7 @@ export class Run {
       enemy.warning = Math.max(0, enemy.warning - dt);
       const taunt = enemy.taunt?.until > this.time && this.shadows.includes(enemy.taunt.shadow) ? enemy.taunt.shadow : null;
       const targetsObjective = !taunt && objective.hp > 0 && !enemy.boss && between(enemy, p) > 96;
-      const target = taunt || (targetsObjective ? objective : p);
+      const target = this.remasterDecoyTarget?.(enemy) || taunt || (targetsObjective ? objective : p);
       const dx = target.x - enemy.x;
       const dy = target.y - enemy.y;
       const direction = normalized(dx, dy);
@@ -984,6 +984,7 @@ export class Run {
       const enemy = this.enemies.find(item => item.id === warning.source);
       if (!enemy) continue;
       enemy.attacking = .30;
+      if(this.interceptWarning?.(enemy,warning))continue;
       resolveWarning(this,enemy,warning,inShape(warning,p),objective.hp>0 && inShape(warning,objective));
     }
     this.telegraphs = running;

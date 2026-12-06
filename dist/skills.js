@@ -1,3 +1,4 @@
+import {REMASTER_CATALOG,remasterDelivery} from './remaster-catalog.js';
 // Each row is a separate learnable technique. The delivery describes both its
 // collision shape and its visible action. One catalogue drives the HUD and combat.
 const techniques = {
@@ -101,6 +102,12 @@ SKILLS.push(...passiveList.map(([stat,name,description],i) => ({
   sound:'upgrade',animation:null,icon:'art/icons/'+passiveIcon[stat]+'.webp',
 })));
 
+for(const entry of REMASTER_CATALOG){
+  const [hunter,code]=entry.id.split('_'),slot=code[0],index=Number(code.slice(1))-1;
+  const base=buildTechnique(hunter,slot,entry.name+'|'+entry.pattern,index);
+  SKILLS.push({...base,...entry,remastered:true});
+}
+
 export const SKILL_BY_ID = Object.fromEntries(SKILLS.map(s=>[s.id,s]));
 const combinations = [
   ['jinwoo_q2','passive_critical','단검 폭풍','volley'],
@@ -118,7 +125,8 @@ export function getStarterLoadout(hunter) {
 export function canLearnSkill(skill,profile={}) {
   const s=typeof skill==='string'?SKILL_BY_ID[skill]:skill;
   return !!s && (s.hunter==='common'||s.hunter===(profile.hunter||profile.id))
-    && (profile.level||1)>=s.unlockLevel && (!s.requiresShadow||(profile.jobChange===true&&(profile.cleared||0)>=s.needChapter));
+    && (profile.level||1)>=s.unlockLevel && (profile.cleared||0)>=(s.needChapter||0)
+    && (!s.requiresShadow||profile.jobChange===true);
 }
 export function canEvolve(id,levels,evolved=[],profile={}) {
   const r=SKILL_BY_ID[id]?.evolution;
@@ -130,7 +138,7 @@ export function getSkillStats(id,level=1,evolved=false) {
   if (!s) return null;
   const l=Math.max(1,Math.min(5,Math.floor(level)||1)), rank=l-1;
   const recipe=evolved?s.evolution:null;
-  const count=id==='jinwoo_q2' ? [1,2,3,5,6][rank]+(recipe?2:0)
+  const count=s.remastered?s.count:id==='jinwoo_q2' ? [1,2,3,5,6][rank]+(recipe?2:0)
     : s.count+(s.slot==='passive'?0:Math.floor(l/2)+(recipe?2:0));
   return {...s,name:recipe?.name||s.name,pattern:recipe?.pattern||s.pattern,level:l,evolved:!!recipe,
     count,coefficient:s.coefficient*(1+.16*rank)*(recipe?1.32:1),range:Math.round(s.range*(1+.06*rank)*(recipe?1.2:1)),
@@ -164,6 +172,7 @@ function delivery(skill,profile) {
   const passiveLevel=id=>passive.includes(id)?profile.skillLevels?.[id]||0:0;
   const reach=1+.05*passiveLevel('passive_reach');
   const long=skill.range*reach,shortRadius=(slot==='r'?156:66)*(1+.07*level)*reach;
+  if(skill.remastered)return remasterDelivery(skill,long);
   const direction=movementPatterns.has(pattern)?'move':pattern==='swap'?'swap':groundPatterns.has(pattern)?'ground':selfPatterns.has(pattern)?'self':'angle';
   const aimLabel={move:'입력 방향 · 정지 시 마지막 이동 방향',swap:'범위 안 가장 먼 편성 그림자',ground:'표적 지점 · 없을 때 전방',self:'시전자 중심',angle:'표적 방향 · 없을 때 전방'}[direction];
   const shape=direction==='move'||['flurry','focus','bolt','volley','pierce','wall'].includes(pattern)?'strip':
@@ -222,7 +231,7 @@ export function describeSkill(id,level=1,evolved=false,profile={}) {
     swap:'사거리 안에서 가장 먼 편성 그림자와 위치를 바꾼 뒤 착지 지점을 공격한다'
   };
   s.description=special[s.pattern]||descriptions[s.pattern]||s.description;
-  s.requirementLabel='Lv.'+s.unlockLevel+(s.requiresShadow?' · 성진우 첫 전직 · 스토리 '+s.needChapter+'장 완료':'');
+  s.requirementLabel='Lv.'+s.unlockLevel+(s.requiresShadow?' · 성진우 첫 전직':'')+(s.needChapter?' · 스토리 '+s.needChapter+'장 완료':'')+(id==='jinwoo_r5'?' · 시전 시 베르 편성':'');
   if(s.slot==='passive'){
     s.passiveBonusText=passiveBonus[s.pattern](s.level);
     s.durationText='장착 중 지속';s.aimLabel='장착 중 발동';s.hitsText='지속 효과';s.damageText=s.passiveBonusText;s.rangeText='자신';

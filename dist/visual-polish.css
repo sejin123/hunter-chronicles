@@ -118,3 +118,5 @@ body :is(button,a,input,select,summary):focus-visible{outline-color:#e4edff;box-
 @media(max-width:390px){.loadout-card{gap:6px;padding:8px}.loadout-card img{width:39px;height:39px}.loadout-copy strong{font-size:.8rem}.loadout-copy small{font-size:.7rem}.loadout-level{display:none}.feature-copy{max-width:85%}}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.lobby-guides{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;justify-content:flex-end}.practice-link{display:inline-flex;align-items:center;min-height:38px;padding:.35rem .75rem;border:1px solid #6c6984;border-radius:5px;text-decoration:none;color:#ece5ff;font-size:.875rem;background:#1d2032}.practice-link:focus-visible{outline:2px solid #e7cdfc;outline-offset:2px}

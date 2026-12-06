@@ -5,12 +5,12 @@ import {AdventureRun} from '../dist/adventure-run.js';
 import {applyCommand,awardBattleXp,battleProfile,beginExpedition,createSave,xpNeeded} from '../dist/progression.js';
 
 const hunters=['jinwoo','haein','jongin','yoonho'];
-assert.equal(SKILLS.length,100);
-assert.equal(Object.keys(SKILL_BY_ID).length,100);
+assert.equal(SKILLS.length,120);
+assert.equal(Object.keys(SKILL_BY_ID).length,120);
 assert.equal(EVOLUTIONS.length,6);
 for(const hunter of hunters) {
   const counts=Object.fromEntries(['q','w','e','r','auto'].map(slot=>[slot,SKILLS.filter(s=>s.hunter===hunter&&s.slot===slot).length]));
-  assert.deepEqual(counts,{q:4,w:4,e:4,r:3,auto:6});
+  assert.deepEqual(counts,{q:5,w:5,e:5,r:5,auto:6});
 }
 for(const s of SKILLS){
   await access(new URL('../dist/'+s.icon,import.meta.url));
@@ -26,7 +26,7 @@ function hero(hunter,legacy=false) {
   const p=createSave().profiles[hunter];
   if(!legacy)return p;
   p.level=83;p.cleared=13;p.jobChange=hunter==='jinwoo';p.promotion.tier=3;
-  if(p.jobChange){p.shadows=['igris','iron','tusk','tank','beru'];p.squad=['igris','iron','tusk'];}
+  if(p.jobChange){p.shadows=['igris','iron','tusk','tank','beru'];p.squad=['igris','iron','beru'];}
   return p;
 }
 function runFor(p,options={}) {
@@ -119,4 +119,4 @@ capped.levels=Object.fromEntries(SKILLS.map(s=>[s.id,5]));
 capped.evolutions=new Set(EVOLUTIONS.map(e=>e.id));capped.player.xp=capped.player.nextXp;
 capped.offerUpgrades();assert.equal(capped.choices.length,3);
 assert(capped.choices.every(c=>c.fallback));assert(capped.choose(1));
-console.log(JSON.stringify({catalog:100,manualCasts:manualCount,autoCasts:autoCount,evolutions:6,storySave:true,temporaryIsolation:true,shadowDeployment:true,perfectDodge:true,burnBurst:true,allMaxFallback:true}));
+console.log(JSON.stringify({catalog:SKILLS.length,manualCasts:manualCount,autoCasts:autoCount,evolutions:6,storySave:true,temporaryIsolation:true,shadowDeployment:true,perfectDodge:true,burnBurst:true,allMaxFallback:true}));

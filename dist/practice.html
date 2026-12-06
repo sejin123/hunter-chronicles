@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101522"><title>스킬 연습장 · 헌터 연대기</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="./practice.css">
+</head>
+<body>
+<main>
+  <header class="page-head"><div><a href="./">← 작전 본부</a><h1>스킬 연습장</h1><p>연습 전용 · 성장 기록에 저장하지 않습니다.</p></div>
+    <div class="preferences"><label><input type="checkbox" id="sound"> 소리</label><label><input type="checkbox" id="reduced"> 움직임 줄이기</label></div>
+  </header>
+  <nav class="hunters" id="hunters" aria-label="헌터 선택"></nav>
+  <div class="arena-layout">
+    <section class="arena" aria-label="연습 전장">
+      <div class="stage-frame"><canvas id="field" width="640" height="360" tabindex="0" aria-label="연습 전장. 방향키로 이동하고 Q W E R로 기술을 사용합니다."></canvas></div>
+      <div class="skill-info"><div><small id="slotLabel"></small><h2 id="skillName"></h2></div><button id="cast" class="cast">다시 시전</button></div>
+      <p id="description"></p><p id="feedback" role="status"></p>
+      <div class="controls"><label><input id="loop" type="checkbox"> 자동 반복</label><button id="dodge" type="button">회피</button></div>
+      <p class="instructions">방향키 또는 전장 드래그로 이동하고 Q · W · E · R로 시전합니다. Space는 회피입니다. 기술을 다시 시전하면 표적과 자원, 대기시간이 초기화됩니다.</p>
+    </section>
+    <section class="options" aria-label="연습할 스킬"><h2>스킬 선택</h2><div class="slots" id="slots" role="group" aria-label="스킬 슬롯"></div><div class="picks" id="picks" role="group" aria-label="스킬 시안"></div></section>
+  </div>
+</main>
+<script type="module" src="./practice.js"></script>
+</body>
+</html>

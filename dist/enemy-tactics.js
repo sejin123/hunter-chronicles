@@ -141,7 +141,7 @@ function queuePattern(run,e,t){
 export function resolveWarning(run,e,w,hitsPlayer,hitsObjective){
  const p=run.player;
  const danger=hitsPlayer && (w.action!=='gaze'||p.moving);
- const source={attacker:w.attacker||e.kind, attack:w.label, type:w.action==='gaze'?'gaze':w.shape};
+ const source={enemy:e,action:w.action,attacker:w.attacker||e.kind, attack:w.label, type:w.action==='gaze'?'gaze':w.shape};
  if(danger && run.takeEncounterHit(w.damage,source)){
    if(e.eliteTrait==='drain')e.hp=Math.min(e.maxHp,e.hp+w.damage*.45);
    if(w.action==='frost'||e.eliteTrait==='frost')p.chillUntil=run.time+1.35;

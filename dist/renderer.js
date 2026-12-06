@@ -1,3 +1,6 @@
+import { drawRemasteredImpact, isRemasteredImpact } from './impact-remaster.js';
+import { drawTechniqueInk } from './technique-ink.js';
+
 const TAU = Math.PI * 2;
 const HUNTER_POSES = ['idle', 'walk_a', 'walk_b', 'back_idle', 'back_walk_a', 'back_walk_b',
   'attack_windup', 'attack_hit', 'evade'];
@@ -164,6 +167,7 @@ export class Renderer {
 
   preload(run) {
     const hunter = this.hunterId(run);
+    this.asset('remaster', hunter.replace(/_early$/, ''));
     for (const id of new Set([hunter, 'beast', ...(hunter === 'jinwoo_early' ? ['jinwoo'] : [])])) {
       for (const pose of HUNTER_POSES) {
         this.asset('hunters', this.poseId(id, pose));
@@ -591,7 +595,9 @@ export class Renderer {
       : this.asset(shadow ? 'shadows' : boss ? 'bosses' : 'enemies', spriteId);
     const height = player ? (unit.transformed ? 70 : 61) : boss ? clamp(r * 2.8, 78, 126)
       : clamp(r * (shadow ? 2.5 : 2.75), 35, 72);
-    const foot = y + r * 0.18 + pose.bob;
+    const lifted = !reduced && layer==='enemy' && !boss && unit.liftUntil>time;
+    const lift = lifted ? 14*Math.sin(Math.PI*clamp((unit.liftUntil-time)/.52,0,1)) : 0;
+    const foot = y + r * 0.18 + pose.bob - lift;
     const tier = player ? run.profile?.promotion?.tier || 0 : 0;
     const teamColor = player ? AURA[run.hunter] || '#b9b8ff' : shadow ? '#9c8cf8' : boss ? '#ffa07e' : '#ff8297';
     if(this.quality&&!this.crowded&&(player||boss||unit.elite)){
@@ -878,7 +884,8 @@ export class Renderer {
     }
     const suffix=p<.23?'start':p<.64?'peak':'fade';
     const id=effect.sprite?.replace(/((?:stone|frost|_[ab])_)(?:start|peak|fade)(?=\.webp$|$)/,`$1${suffix}`);
-    if(id&&!effect.windup && !(quiet&&this.crowded)){
+    const manualArt = effect.source==='manual' && effect.skillId;
+    if(id&&!manualArt&&!effect.windup && !(quiet&&this.crowded)){
       const image=this.asset('vfx',id);
       if(image){
         ctx.save();
@@ -895,7 +902,9 @@ export class Renderer {
         ctx.restore();
       }
     }
-    if(attack&&effect.shape&&!hostile&&!effect.windup&&!shadow){
+    // Footprints stay beneath actors. The four illustrated impacts are composited in the foreground.
+    const painted = manualArt && (isRemasteredImpact(effect) || drawTechniqueInk(ctx,effect,run,p,reduced,this.crowded||!this.quality||!this.showParticles,shapePath));
+    if(!painted&&attack&&effect.shape&&!hostile&&!effect.windup&&!shadow){
       ctx.globalAlpha=fade*(quiet?.46:.95);
       this.drawWeaponTrace(effect,hunter,p,reduced);
     }
@@ -935,8 +944,10 @@ export class Renderer {
       const heavy=manual && (event.heavy||event.finale||event.critical||event.pattern==='push'||event.pattern==='meteor');
       if((finale || heavy || type==='hurt') && time-this.lastImpulse>(finale?.15:.36)){
         this.lastImpulse=time;
-        this.shakeStrength=finale?2.1:heavy?1.35:.75;
-        this.shakeThrough=time+(finale?.13:.085);
+        if ((event.hunter ?? this.lastRun?.hunter) !== 'jongin') {
+          this.shakeStrength=finale?2.1:heavy?1.35:.75;
+          this.shakeThrough=time+(finale?.13:.085);
+        }
         if(heavy||finale){this.poseHeldAt=time;this.stillThrough=time+(finale?.065:.036);}
       }
       if(this.showParticles!==false && !quiet && type==='hit' && this.bursts.length<22){
@@ -1099,6 +1110,9 @@ export class Renderer {
       else this.drawUnit(unit, kind, run, time, reducedMotion);
     }
     for (const projectile of run.projectiles ?? []) this.drawProjectile(projectile, reducedMotion);
+    for (const effect of run.effects ?? []) {
+      if (isRemasteredImpact(effect)) drawRemasteredImpact(this, effect, phaseOf(effect), reducedMotion);
+    }
     this.drawMarkers(run);
     this.drawBursts(time, reducedMotion);
     this.drawDamage(time, reducedMotion);
